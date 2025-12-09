@@ -1,4 +1,4 @@
-# x64
+# rexcode
 
 A high-performance x86-64 instruction encoder/decoder written in Odin.
 
