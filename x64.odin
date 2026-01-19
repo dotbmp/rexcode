@@ -30,12 +30,12 @@ package x64
 // │      2.2  Memory Operand (Mem) - Packed Representation                    │
 // │      2.3  Memory Utility Functions                                        │
 // │      2.4  Memory Convenience Constructors                                 │
-// │      2.5  Operand ST_Regruct and Flags                                        │
+// │      2.5  Operand STruct and Flags                                        │
 // │      2.6  Operand Constructors                                            │
 // │                                                                           │
 // │  SECTION: 3. INSTRUCTION                                                  │
 // │      3.1  Instruction Flags and Rep Prefix                                │
-// │      3.2  Instruction ST_Regruct                                              │
+// │      3.2  Instruction STruct                                              │
 // │                                                                           │
 // │  SECTION: 4. MNEMONICS                                                    │
 // │      4.1  Data Transfer Instructions                                      │
@@ -46,7 +46,7 @@ package x64
 // │      4.6  Control Flow Instructions                                       │
 // │      4.7  Conditional Set Instructions (SETcc)                            │
 // │      4.8  Conditional Move Instructions (CMOVcc)                          │
-// │      4.9  ST_Regring Operations                                               │
+// │      4.9  STring Operations                                               │
 // │      4.10 Flag Operations                                                 │
 // │      4.11 Miscellaneous Instructions                                      │
 // │      4.12 Conversion Instructions                                         │
@@ -68,8 +68,8 @@ package x64
 // │                                                                           │
 // │  SECTION: 5. LABELS AND REFERENCES                                        │
 // │      5.1  Label Type                                                      │
-// │      5.2  Reference Kind and ST_Regruct                                       │
-// │      5.3  Label ST_Regate Management                                          │
+// │      5.2  Reference Kind and STruct                                       │
+// │      5.3  Label STate Management                                          │
 // │      5.4  Label Resolution                                                │
 // │                                                                           │
 // │  SECTION: 6. ENCODING TABLES                                              │
@@ -78,7 +78,7 @@ package x64
 // │      6.3  Opcode Escape Sequences                                         │
 // │      6.4  VEX/EVEX Prefix Types                                           │
 // │      6.5  Encoding Flags                                                  │
-// │      6.6  Encoding ST_Regruct (Enc)                                           │
+// │      6.6  Encoding STruct (Encoding)                                      │
 // │      6.7  Helper Functions                                                │
 // │                                                                           │
 // │  SECTION: 7. HIGH-PERFORMANCE ENCODER                                     │
@@ -87,7 +87,7 @@ package x64
 // │      7.3  Label and Symbol Management                                     │
 // │      7.4  Encoder Input Types                                             │
 // │      7.5  Encoder Output and Result                                       │
-// │      7.6  Encoder ST_Regate (Thread-Local Working Memory)                     │
+// │      7.6  Encoder STate (Thread-Local Working Memory)                     │
 // │      7.7  Core Encoding Engine                                            │
 // │      7.8  Instruction Encoding Core                                       │
 // │      7.9  REX Prefix Computation                                          │
@@ -101,7 +101,7 @@ package x64
 // │                                                                           │
 // │  SECTION: 8. DECODER                                                      │
 // │      8.1  Instruction Info                                                │
-// │      8.2  Decoder ST_Regate                                                   │
+// │      8.2  Decoder STate                                                   │
 // │      8.3  Prefix Decoding                                                 │
 // │      8.4  VEX/EVEX Prefix Decoding                                        │
 // │      8.5  Opcode Decoding                                                 │
@@ -182,21 +182,21 @@ GPR8 :: enum u8 {
 // Hardware numbers 4-7 (not 0-3) because they share encoding space with SPL/BPL/SIL/DIL
 GPR8H :: enum u8 { AH=4, CH=5, DH=6, BH=7 }
 
-XMM_Reg :: enum u8 {
+XMM :: enum u8 {
     XMM0=0, XMM1=1, XMM2=2, XMM3=3, XMM4=4, XMM5=5, XMM6=6, XMM7=7,
     XMM8=8, XMM9=9, XMM10=10, XMM11=11, XMM12=12, XMM13=13, XMM14=14, XMM15=15,
     XMM16=16, XMM17=17, XMM18=18, XMM19=19, XMM20=20, XMM21=21, XMM22=22, XMM23=23,
     XMM24=24, XMM25=25, XMM26=26, XMM27=27, XMM28=28, XMM29=29, XMM30=30, XMM31=31,
 }
 
-YMM_Reg :: enum u8 {
+YMM :: enum u8 {
     YMM0=0, YMM1=1, YMM2=2, YMM3=3, YMM4=4, YMM5=5, YMM6=6, YMM7=7,
     YMM8=8, YMM9=9, YMM10=10, YMM11=11, YMM12=12, YMM13=13, YMM14=14, YMM15=15,
     YMM16=16, YMM17=17, YMM18=18, YMM19=19, YMM20=20, YMM21=21, YMM22=22, YMM23=23,
     YMM24=24, YMM25=25, YMM26=26, YMM27=27, YMM28=28, YMM29=29, YMM30=30, YMM31=31,
 }
 
-ZMM_Reg :: enum u8 {
+ZMM :: enum u8 {
     ZMM0=0, ZMM1=1, ZMM2=2, ZMM3=3, ZMM4=4, ZMM5=5, ZMM6=6, ZMM7=7,
     ZMM8=8, ZMM9=9, ZMM10=10, ZMM11=11, ZMM12=12, ZMM13=13, ZMM14=14, ZMM15=15,
     ZMM16=16, ZMM17=17, ZMM18=18, ZMM19=19, ZMM20=20, ZMM21=21, ZMM22=22, ZMM23=23,
@@ -207,7 +207,7 @@ KREG :: enum u8 { K0=0, K1=1, K2=2, K3=3, K4=4, K5=5, K6=6, K7=7 }
 
 SREG :: enum u8 { ES=0, CS=1, SS=2, DS=3, FS=4, GS=5 }
 
-MM_Reg :: enum u8 { MM0=0, MM1=1, MM2=2, MM3=3, MM4=4, MM5=5, MM6=6, MM7=7 }
+MM :: enum u8 { MM0=0, MM1=1, MM2=2, MM3=3, MM4=4, MM5=5, MM6=6, MM7=7 }
 
 // Control registers (non-contiguous: CR0, CR2, CR3, CR4, CR8)
 CREG :: enum u8 { CR0=0, CR2=2, CR3=3, CR4=4, CR8=8 }
@@ -216,10 +216,10 @@ CREG :: enum u8 { CR0=0, CR2=2, CR3=3, CR4=4, CR8=8 }
 DREG :: enum u8 { DR0=0, DR1=1, DR2=2, DR3=3, DR6=6, DR7=7 }
 
 // x87 FPU registers
-ST_Reg :: enum u8 { ST0=0, ST1=1, ST2=2, ST3=3, ST4=4, ST5=5, ST6=6, ST7=7 }
+ST :: enum u8 { ST0=0, ST1=1, ST2=2, ST3=3, ST4=4, ST5=5, ST6=6, ST7=7 }
 
 // Bound registers (MPX)
-BND_Reg :: enum u8 { BND0=0, BND1=1, BND2=2, BND3=3 }
+BND :: enum u8 { BND0=0, BND1=1, BND2=2, BND3=3 }
 
 // -----------------------------------------------------------------------------
 // SECTION: 1.2 GPR 64-bit Registers (RAX-R15)
@@ -240,42 +240,42 @@ R14 :: Register(REG_GPR64 | 14); R15 :: Register(REG_GPR64 | 15)
 // -----------------------------------------------------------------------------
 
 // GPR 32-bit
-EAX :: Register(REG_GPR32 | 0);  ECX :: Register(REG_GPR32 | 1)
-EDX :: Register(REG_GPR32 | 2);  EBX :: Register(REG_GPR32 | 3)
-ESP :: Register(REG_GPR32 | 4);  EBP :: Register(REG_GPR32 | 5)
-ESI :: Register(REG_GPR32 | 6);  EDI :: Register(REG_GPR32 | 7)
-R8D :: Register(REG_GPR32 | 8);  R9D :: Register(REG_GPR32 | 9)
-R10D:: Register(REG_GPR32 | 10); R11D:: Register(REG_GPR32 | 11)
-R12D:: Register(REG_GPR32 | 12); R13D:: Register(REG_GPR32 | 13)
-R14D:: Register(REG_GPR32 | 14); R15D:: Register(REG_GPR32 | 15)
+EAX  :: Register(REG_GPR32 | 0);  ECX  :: Register(REG_GPR32 | 1)
+EDX  :: Register(REG_GPR32 | 2);  EBX  :: Register(REG_GPR32 | 3)
+ESP  :: Register(REG_GPR32 | 4);  EBP  :: Register(REG_GPR32 | 5)
+ESI  :: Register(REG_GPR32 | 6);  EDI  :: Register(REG_GPR32 | 7)
+R8D  :: Register(REG_GPR32 | 8);  R9D  :: Register(REG_GPR32 | 9)
+R10D :: Register(REG_GPR32 | 10); R11D :: Register(REG_GPR32 | 11)
+R12D :: Register(REG_GPR32 | 12); R13D :: Register(REG_GPR32 | 13)
+R14D :: Register(REG_GPR32 | 14); R15D :: Register(REG_GPR32 | 15)
 
 // -----------------------------------------------------------------------------
 // SECTION: 1.4 GPR 16-bit Registers (AX-R15W)
 // -----------------------------------------------------------------------------
 
 // GPR 16-bit
-AX :: Register(REG_GPR16 | 0);   CX :: Register(REG_GPR16 | 1)
-DX :: Register(REG_GPR16 | 2);   BX :: Register(REG_GPR16 | 3)
-SP :: Register(REG_GPR16 | 4);   BP :: Register(REG_GPR16 | 5)
-SI :: Register(REG_GPR16 | 6);   DI :: Register(REG_GPR16 | 7)
-R8W :: Register(REG_GPR16 | 8);  R9W :: Register(REG_GPR16 | 9)
-R10W:: Register(REG_GPR16 | 10); R11W:: Register(REG_GPR16 | 11)
-R12W:: Register(REG_GPR16 | 12); R13W:: Register(REG_GPR16 | 13)
-R14W:: Register(REG_GPR16 | 14); R15W:: Register(REG_GPR16 | 15)
+AX   :: Register(REG_GPR16 | 0);  CX   :: Register(REG_GPR16 | 1)
+DX   :: Register(REG_GPR16 | 2);  BX   :: Register(REG_GPR16 | 3)
+SP   :: Register(REG_GPR16 | 4);  BP   :: Register(REG_GPR16 | 5)
+SI   :: Register(REG_GPR16 | 6);  DI   :: Register(REG_GPR16 | 7)
+R8W  :: Register(REG_GPR16 | 8);  R9W  :: Register(REG_GPR16 | 9)
+R10W :: Register(REG_GPR16 | 10); R11W :: Register(REG_GPR16 | 11)
+R12W :: Register(REG_GPR16 | 12); R13W :: Register(REG_GPR16 | 13)
+R14W :: Register(REG_GPR16 | 14); R15W :: Register(REG_GPR16 | 15)
 
 // -----------------------------------------------------------------------------
 // SECTION: 1.5 GPR 8-bit Registers (AL-R15B, AH-BH)
 // -----------------------------------------------------------------------------
 
 // GPR 8-bit (low)
-AL :: Register(REG_GPR8 | 0);    CL :: Register(REG_GPR8 | 1)
-DL :: Register(REG_GPR8 | 2);    BL :: Register(REG_GPR8 | 3)
-SPL:: Register(REG_GPR8 | 4);    BPL:: Register(REG_GPR8 | 5)
-SIL:: Register(REG_GPR8 | 6);    DIL:: Register(REG_GPR8 | 7)
-R8B :: Register(REG_GPR8 | 8);   R9B :: Register(REG_GPR8 | 9)
-R10B:: Register(REG_GPR8 | 10);  R11B:: Register(REG_GPR8 | 11)
-R12B:: Register(REG_GPR8 | 12);  R13B:: Register(REG_GPR8 | 13)
-R14B:: Register(REG_GPR8 | 14);  R15B:: Register(REG_GPR8 | 15)
+AL   :: Register(REG_GPR8 | 0);   CL   :: Register(REG_GPR8 | 1)
+DL   :: Register(REG_GPR8 | 2);   BL   :: Register(REG_GPR8 | 3)
+SPL  :: Register(REG_GPR8 | 4);   BPL  :: Register(REG_GPR8 | 5)
+SIL  :: Register(REG_GPR8 | 6);   DIL  :: Register(REG_GPR8 | 7)
+R8B  :: Register(REG_GPR8 | 8);   R9B  :: Register(REG_GPR8 | 9)
+R10B :: Register(REG_GPR8 | 10);  R11B :: Register(REG_GPR8 | 11)
+R12B :: Register(REG_GPR8 | 12);  R13B :: Register(REG_GPR8 | 13)
+R14B :: Register(REG_GPR8 | 14);  R15B :: Register(REG_GPR8 | 15)
 
 // GPR 8-bit (high) - no REX allowed with these
 AH :: Register(REG_GPR8H | 4);   CH :: Register(REG_GPR8H | 5)
@@ -286,66 +286,66 @@ DH :: Register(REG_GPR8H | 6);   BH :: Register(REG_GPR8H | 7)
 // -----------------------------------------------------------------------------
 
 // XMM (0-31)
-XMM0 :: Register(REG_XMM | 0);   XMM1 :: Register(REG_XMM | 1)
-XMM2 :: Register(REG_XMM | 2);   XMM3 :: Register(REG_XMM | 3)
-XMM4 :: Register(REG_XMM | 4);   XMM5 :: Register(REG_XMM | 5)
-XMM6 :: Register(REG_XMM | 6);   XMM7 :: Register(REG_XMM | 7)
-XMM8 :: Register(REG_XMM | 8);   XMM9 :: Register(REG_XMM | 9)
-XMM10:: Register(REG_XMM | 10);  XMM11:: Register(REG_XMM | 11)
-XMM12:: Register(REG_XMM | 12);  XMM13:: Register(REG_XMM | 13)
-XMM14:: Register(REG_XMM | 14);  XMM15:: Register(REG_XMM | 15)
-XMM16:: Register(REG_XMM | 16);  XMM17:: Register(REG_XMM | 17)
-XMM18:: Register(REG_XMM | 18);  XMM19:: Register(REG_XMM | 19)
-XMM20:: Register(REG_XMM | 20);  XMM21:: Register(REG_XMM | 21)
-XMM22:: Register(REG_XMM | 22);  XMM23:: Register(REG_XMM | 23)
-XMM24:: Register(REG_XMM | 24);  XMM25:: Register(REG_XMM | 25)
-XMM26:: Register(REG_XMM | 26);  XMM27:: Register(REG_XMM | 27)
-XMM28:: Register(REG_XMM | 28);  XMM29:: Register(REG_XMM | 29)
-XMM30:: Register(REG_XMM | 30);  XMM31:: Register(REG_XMM | 31)
+XMM0  :: Register(REG_XMM | 0);   XMM1  :: Register(REG_XMM | 1)
+XMM2  :: Register(REG_XMM | 2);   XMM3  :: Register(REG_XMM | 3)
+XMM4  :: Register(REG_XMM | 4);   XMM5  :: Register(REG_XMM | 5)
+XMM6  :: Register(REG_XMM | 6);   XMM7  :: Register(REG_XMM | 7)
+XMM8  :: Register(REG_XMM | 8);   XMM9  :: Register(REG_XMM | 9)
+XMM10 :: Register(REG_XMM | 10);  XMM11 :: Register(REG_XMM | 11)
+XMM12 :: Register(REG_XMM | 12);  XMM13 :: Register(REG_XMM | 13)
+XMM14 :: Register(REG_XMM | 14);  XMM15 :: Register(REG_XMM | 15)
+XMM16 :: Register(REG_XMM | 16);  XMM17 :: Register(REG_XMM | 17)
+XMM18 :: Register(REG_XMM | 18);  XMM19 :: Register(REG_XMM | 19)
+XMM20 :: Register(REG_XMM | 20);  XMM21 :: Register(REG_XMM | 21)
+XMM22 :: Register(REG_XMM | 22);  XMM23 :: Register(REG_XMM | 23)
+XMM24 :: Register(REG_XMM | 24);  XMM25 :: Register(REG_XMM | 25)
+XMM26 :: Register(REG_XMM | 26);  XMM27 :: Register(REG_XMM | 27)
+XMM28 :: Register(REG_XMM | 28);  XMM29 :: Register(REG_XMM | 29)
+XMM30 :: Register(REG_XMM | 30);  XMM31 :: Register(REG_XMM | 31)
 
 // -----------------------------------------------------------------------------
 // SECTION: 1.7 YMM Registers (YMM0-YMM31)
 // -----------------------------------------------------------------------------
 
 // YMM (0-31)
-YMM0 :: Register(REG_YMM | 0);   YMM1 :: Register(REG_YMM | 1)
-YMM2 :: Register(REG_YMM | 2);   YMM3 :: Register(REG_YMM | 3)
-YMM4 :: Register(REG_YMM | 4);   YMM5 :: Register(REG_YMM | 5)
-YMM6 :: Register(REG_YMM | 6);   YMM7 :: Register(REG_YMM | 7)
-YMM8 :: Register(REG_YMM | 8);   YMM9 :: Register(REG_YMM | 9)
-YMM10:: Register(REG_YMM | 10);  YMM11:: Register(REG_YMM | 11)
-YMM12:: Register(REG_YMM | 12);  YMM13:: Register(REG_YMM | 13)
-YMM14:: Register(REG_YMM | 14);  YMM15:: Register(REG_YMM | 15)
-YMM16:: Register(REG_YMM | 16);  YMM17:: Register(REG_YMM | 17)
-YMM18:: Register(REG_YMM | 18);  YMM19:: Register(REG_YMM | 19)
-YMM20:: Register(REG_YMM | 20);  YMM21:: Register(REG_YMM | 21)
-YMM22:: Register(REG_YMM | 22);  YMM23:: Register(REG_YMM | 23)
-YMM24:: Register(REG_YMM | 24);  YMM25:: Register(REG_YMM | 25)
-YMM26:: Register(REG_YMM | 26);  YMM27:: Register(REG_YMM | 27)
-YMM28:: Register(REG_YMM | 28);  YMM29:: Register(REG_YMM | 29)
-YMM30:: Register(REG_YMM | 30);  YMM31:: Register(REG_YMM | 31)
+YMM0  :: Register(REG_YMM | 0);   YMM1  :: Register(REG_YMM | 1)
+YMM2  :: Register(REG_YMM | 2);   YMM3  :: Register(REG_YMM | 3)
+YMM4  :: Register(REG_YMM | 4);   YMM5  :: Register(REG_YMM | 5)
+YMM6  :: Register(REG_YMM | 6);   YMM7  :: Register(REG_YMM | 7)
+YMM8  :: Register(REG_YMM | 8);   YMM9  :: Register(REG_YMM | 9)
+YMM10 :: Register(REG_YMM | 10);  YMM11 :: Register(REG_YMM | 11)
+YMM12 :: Register(REG_YMM | 12);  YMM13 :: Register(REG_YMM | 13)
+YMM14 :: Register(REG_YMM | 14);  YMM15 :: Register(REG_YMM | 15)
+YMM16 :: Register(REG_YMM | 16);  YMM17 :: Register(REG_YMM | 17)
+YMM18 :: Register(REG_YMM | 18);  YMM19 :: Register(REG_YMM | 19)
+YMM20 :: Register(REG_YMM | 20);  YMM21 :: Register(REG_YMM | 21)
+YMM22 :: Register(REG_YMM | 22);  YMM23 :: Register(REG_YMM | 23)
+YMM24 :: Register(REG_YMM | 24);  YMM25 :: Register(REG_YMM | 25)
+YMM26 :: Register(REG_YMM | 26);  YMM27 :: Register(REG_YMM | 27)
+YMM28 :: Register(REG_YMM | 28);  YMM29 :: Register(REG_YMM | 29)
+YMM30 :: Register(REG_YMM | 30);  YMM31 :: Register(REG_YMM | 31)
 
 // -----------------------------------------------------------------------------
 // SECTION: 1.8 ZMM Registers (ZMM0-ZMM31)
 // -----------------------------------------------------------------------------
 
 // ZMM (0-31)
-ZMM0 :: Register(REG_ZMM | 0);   ZMM1 :: Register(REG_ZMM | 1)
-ZMM2 :: Register(REG_ZMM | 2);   ZMM3 :: Register(REG_ZMM | 3)
-ZMM4 :: Register(REG_ZMM | 4);   ZMM5 :: Register(REG_ZMM | 5)
-ZMM6 :: Register(REG_ZMM | 6);   ZMM7 :: Register(REG_ZMM | 7)
-ZMM8 :: Register(REG_ZMM | 8);   ZMM9 :: Register(REG_ZMM | 9)
-ZMM10:: Register(REG_ZMM | 10);  ZMM11:: Register(REG_ZMM | 11)
-ZMM12:: Register(REG_ZMM | 12);  ZMM13:: Register(REG_ZMM | 13)
-ZMM14:: Register(REG_ZMM | 14);  ZMM15:: Register(REG_ZMM | 15)
-ZMM16:: Register(REG_ZMM | 16);  ZMM17:: Register(REG_ZMM | 17)
-ZMM18:: Register(REG_ZMM | 18);  ZMM19:: Register(REG_ZMM | 19)
-ZMM20:: Register(REG_ZMM | 20);  ZMM21:: Register(REG_ZMM | 21)
-ZMM22:: Register(REG_ZMM | 22);  ZMM23:: Register(REG_ZMM | 23)
-ZMM24:: Register(REG_ZMM | 24);  ZMM25:: Register(REG_ZMM | 25)
-ZMM26:: Register(REG_ZMM | 26);  ZMM27:: Register(REG_ZMM | 27)
-ZMM28:: Register(REG_ZMM | 28);  ZMM29:: Register(REG_ZMM | 29)
-ZMM30:: Register(REG_ZMM | 30);  ZMM31:: Register(REG_ZMM | 31)
+ZMM0  :: Register(REG_ZMM | 0);   ZMM1  :: Register(REG_ZMM | 1)
+ZMM2  :: Register(REG_ZMM | 2);   ZMM3  :: Register(REG_ZMM | 3)
+ZMM4  :: Register(REG_ZMM | 4);   ZMM5  :: Register(REG_ZMM | 5)
+ZMM6  :: Register(REG_ZMM | 6);   ZMM7  :: Register(REG_ZMM | 7)
+ZMM8  :: Register(REG_ZMM | 8);   ZMM9  :: Register(REG_ZMM | 9)
+ZMM10 :: Register(REG_ZMM | 10);  ZMM11 :: Register(REG_ZMM | 11)
+ZMM12 :: Register(REG_ZMM | 12);  ZMM13 :: Register(REG_ZMM | 13)
+ZMM14 :: Register(REG_ZMM | 14);  ZMM15 :: Register(REG_ZMM | 15)
+ZMM16 :: Register(REG_ZMM | 16);  ZMM17 :: Register(REG_ZMM | 17)
+ZMM18 :: Register(REG_ZMM | 18);  ZMM19 :: Register(REG_ZMM | 19)
+ZMM20 :: Register(REG_ZMM | 20);  ZMM21 :: Register(REG_ZMM | 21)
+ZMM22 :: Register(REG_ZMM | 22);  ZMM23 :: Register(REG_ZMM | 23)
+ZMM24 :: Register(REG_ZMM | 24);  ZMM25 :: Register(REG_ZMM | 25)
+ZMM26 :: Register(REG_ZMM | 26);  ZMM27 :: Register(REG_ZMM | 27)
+ZMM28 :: Register(REG_ZMM | 28);  ZMM29 :: Register(REG_ZMM | 29)
+ZMM30 :: Register(REG_ZMM | 30);  ZMM31 :: Register(REG_ZMM | 31)
 
 // -----------------------------------------------------------------------------
 // SECTION: 1.9 Opmask Registers (K0-K7)
@@ -473,10 +473,10 @@ reg_size :: proc "contextless" (r: Register) -> u16 {
 
 Operand_Kind :: enum u8 {
     None,
-    Reg,        // register operand
-    Mem,        // memory operand
-    Imm,        // immediate value
-    Rel,        // relative offset (for jumps/calls)
+    Register,   // register operand
+    Memory,     // memory operand
+    Immediate,  // immediate value
+    Relative,   // relative offset (for jumps/calls)
 }
 
 // -----------------------------------------------------------------------------
@@ -501,14 +501,13 @@ MEM_BASE_RIP  :: 30
 MEM_BASE_NONE :: 31
 MEM_INDEX_NONE :: 31
 
-Mem :: distinct u64
-
-mem_make :: proc "contextless" (
+Memory :: distinct u64
+memory_make :: proc "contextless" (
     base: Register,
     index: Register,
     scale: u8,
-    disp: i32,
-    seg: Register,
+    displacement: i32,
+    segment: Register,
 ) -> Mem {
     base_hw: u64 = MEM_BASE_NONE
     base_ext: u64 = 0
@@ -539,9 +538,9 @@ mem_make :: proc "contextless" (
     case: scale_enc = 0
     }
 
-    seg_enc: u64 = 0
-    if seg != NONE && reg_class(seg) == REG_SEG {
-        seg_enc = u64(reg_hw(seg)) + 1
+    segment_enc: u64 = 0
+    if segment != NONE && reg_class(segment) == REG_SEG {
+        segment_enc = u64(reg_hw(segment)) + 1
     }
 
     return Mem(
@@ -550,8 +549,8 @@ mem_make :: proc "contextless" (
         ((index_hw & 0x1F) << 6) |
         (index_ext << 11) |
         (scale_enc << 12) |
-        (u64(transmute(u32)disp) << 14) |
-        (seg_enc << 46) |
+        (u64(transmute(u32)displacement) << 14) |
+        (segment_enc << 46) |
         (base_class << 50) |
         (index_class << 55),
     )
@@ -561,49 +560,49 @@ mem_make :: proc "contextless" (
 // SECTION: 2.3 Memory Utility Functions
 // -----------------------------------------------------------------------------
 
-mem_base_hw :: #force_inline proc "contextless" (m: Mem) -> u8 {
+memory_base_hw :: #force_inline proc "contextless" (m: Mem) -> u8 {
     return u8(u64(m) & 0x1F)
 }
 
-mem_base_ext :: #force_inline proc "contextless" (m: Mem) -> bool {
+memory_base_ext :: #force_inline proc "contextless" (m: Mem) -> bool {
     return ((u64(m) >> 5) & 1) != 0
 }
 
-mem_index_hw :: #force_inline proc "contextless" (m: Mem) -> u8 {
+memory_index_hw :: #force_inline proc "contextless" (m: Mem) -> u8 {
     return u8((u64(m) >> 6) & 0x1F)
 }
 
-mem_index_ext :: #force_inline proc "contextless" (m: Mem) -> bool {
+memory_index_ext :: #force_inline proc "contextless" (m: Mem) -> bool {
     return ((u64(m) >> 11) & 1) != 0
 }
 
-mem_scale :: #force_inline proc "contextless" (m: Mem) -> u8 {
+memory_scale :: #force_inline proc "contextless" (m: Mem) -> u8 {
     return 1 << u8((u64(m) >> 12) & 0x3)
 }
 
-mem_disp :: #force_inline proc "contextless" (m: Mem) -> i32 {
+memory_displacement :: #force_inline proc "contextless" (m: Mem) -> i32 {
     return transmute(i32)u32((u64(m) >> 14) & 0xFFFFFFFF)
 }
 
-mem_seg :: #force_inline proc "contextless" (m: Mem) -> u8 {
+memory_segment :: #force_inline proc "contextless" (m: Mem) -> u8 {
     return u8((u64(m) >> 46) & 0x7)
 }
 
-mem_is_rip_relative :: #force_inline proc "contextless" (m: Mem) -> bool {
-    return mem_base_hw(m) == MEM_BASE_RIP
+memory_is_rip_relative :: #force_inline proc "contextless" (m: Mem) -> bool {
+    return memory_base_hw(m) == MEM_BASE_RIP
 }
 
-mem_has_base :: #force_inline proc "contextless" (m: Mem) -> bool {
-    return mem_base_hw(m) != MEM_BASE_NONE
+memory_has_base :: #force_inline proc "contextless" (m: Mem) -> bool {
+    return memory_base_hw(m) != MEM_BASE_NONE
 }
 
-mem_has_index :: #force_inline proc "contextless" (m: Mem) -> bool {
-    return mem_index_hw(m) != MEM_INDEX_NONE
+memory_has_index :: #force_inline proc "contextless" (m: Mem) -> bool {
+    return memory_index_hw(m) != MEM_INDEX_NONE
 }
 
 // Reconstruct full base Register from packed mem
-mem_base :: proc "contextless" (m: Mem) -> Register {
-    hw := mem_base_hw(m)
+memory_base :: proc "contextless" (m: Mem) -> Register {
+    hw := memory_base_hw(m)
     if hw == MEM_BASE_NONE { return NONE }
     if hw == MEM_BASE_RIP { return RIP }
     class := u16((u64(m) >> 50) & 0x1F) << 8
@@ -611,8 +610,8 @@ mem_base :: proc "contextless" (m: Mem) -> Register {
 }
 
 // Reconstruct full index Register from packed mem
-mem_index :: proc "contextless" (m: Mem) -> Register {
-    hw := mem_index_hw(m)
+memory_index :: proc "contextless" (m: Mem) -> Register {
+    hw := memory_index_hw(m)
     if hw == MEM_INDEX_NONE { return NONE }
     class := u16((u64(m) >> 55) & 0x1F) << 8
     return Register(class | u16(hw))
@@ -623,37 +622,37 @@ mem_index :: proc "contextless" (m: Mem) -> Register {
 // -----------------------------------------------------------------------------
 
 // Convenience constructors for common memory patterns
-mem_base_only :: #force_inline proc "contextless" (base: Register) -> Mem {
-    return mem_make(base, NONE, 1, 0, NONE)
+memory_base_only :: #force_inline proc "contextless" (base: Register) -> Mem {
+    return memory_make(base, NONE, 1, 0, NONE)
 }
 
-mem_base_disp :: #force_inline proc "contextless" (base: Register, disp: i32) -> Mem {
-    return mem_make(base, NONE, 1, disp, NONE)
+memory_base_displacement :: #force_inline proc "contextless" (base: Register, displacement: i32) -> Mem {
+    return memory_make(base, NONE, 1, displacement, NONE)
 }
 
-mem_base_index :: #force_inline proc "contextless" (base, index: Register, scale: u8) -> Mem {
-    return mem_make(base, index, scale, 0, NONE)
+memory_base_index :: #force_inline proc "contextless" (base, index: Register, scale: u8) -> Mem {
+    return memory_make(base, index, scale, 0, NONE)
 }
 
-mem_base_index_disp :: #force_inline proc "contextless" (base, index: Register, scale: u8, disp: i32) -> Mem {
-    return mem_make(base, index, scale, disp, NONE)
+memory_base_index_displacement :: #force_inline proc "contextless" (base, index: Register, scale: u8, displacement: i32) -> Mem {
+    return memory_make(base, index, scale, displacement, NONE)
 }
 
-mem_rip_disp :: #force_inline proc "contextless" (disp: i32) -> Mem {
-    return mem_make(RIP, NONE, 1, disp, NONE)
+memory_rip_displacement :: #force_inline proc "contextless" (displacement: i32) -> Mem {
+    return memory_make(RIP, NONE, 1, displacement, NONE)
 }
 
 // -----------------------------------------------------------------------------
-// SECTION: 2.5 Operand ST_Regruct and Flags
+// SECTION: 2.5 Operand STruct and Flags
 // -----------------------------------------------------------------------------
 
 // The unified Operand type
 Operand :: struct #packed {
     using _: struct #raw_union {
-        reg: Register,  // for Reg kind
-        mem: Mem,       // for Mem kind (packed)
-        imm: i64,       // for Imm kind
-        rel: i64,       // for Rel kind (offset or label id)
+        reg: Register,        // for Register kind
+        mem: Mem,             // for Memory kind (packed)
+        immediate: i64,       // for Immediate kind
+        relative: i64,        // for Relative kind (offset or label id)
     },
     kind: Operand_Kind,
     size: u8,           // operand size in bytes (1, 2, 4, 8, 16, 32, 64)
@@ -686,45 +685,45 @@ Operand_Flags :: bit_field u16 {
 
 // Operand constructors
 op_reg :: #force_inline proc "contextless" (r: Register) -> Operand {
-    return Operand{reg = r, kind = .Reg, size = u8(reg_size(r) / 8)}
+    return Operand{reg = r, kind = .Register, size = u8(reg_size(r) / 8)}
 }
 
 op_mem :: #force_inline proc "contextless" (m: Mem, size: u8) -> Operand {
-    return Operand{mem = m, kind = .Mem, size = size}
+    return Operand{mem = m, kind = .Memory, size = size}
 }
 
 op_mem_from_parts :: #force_inline proc "contextless" (
     base: Register,
     index: Register,
     scale: u8,
-    disp: i32,
+    displacement: i32,
     size: u8,
 ) -> Operand {
-    return op_mem(mem_make(base, index, scale, disp, NONE), size)
+    return op_mem(memory_make(base, index, scale, displacement, NONE), size)
 }
 
 op_imm8 :: #force_inline proc "contextless" (v: i8) -> Operand {
-    return Operand{imm = i64(v), kind = .Imm, size = 1}
+    return Operand{immediate = i64(v), kind = .Immediate, size = 1}
 }
 
 op_imm16 :: #force_inline proc "contextless" (v: i16) -> Operand {
-    return Operand{imm = i64(v), kind = .Imm, size = 2}
+    return Operand{immediate = i64(v), kind = .Immediate, size = 2}
 }
 
 op_imm32 :: #force_inline proc "contextless" (v: i32) -> Operand {
-    return Operand{imm = i64(v), kind = .Imm, size = 4}
+    return Operand{immediate = i64(v), kind = .Immediate, size = 4}
 }
 
 op_imm64 :: #force_inline proc "contextless" (v: i64) -> Operand {
-    return Operand{imm = v, kind = .Imm, size = 8}
+    return Operand{immediate = v, kind = .Immediate, size = 8}
 }
 
 op_rel8 :: #force_inline proc "contextless" (offset: i8) -> Operand {
-    return Operand{rel = i64(offset), kind = .Rel, size = 1}
+    return Operand{relative = i64(offset), kind = .Relative, size = 1}
 }
 
 op_rel32 :: #force_inline proc "contextless" (offset: i32) -> Operand {
-    return Operand{rel = i64(offset), kind = .Rel, size = 4}
+    return Operand{relative = i64(offset), kind = .Relative, size = 4}
 }
 
 // -----------------------------------------------------------------------------
@@ -734,63 +733,63 @@ op_rel32 :: #force_inline proc "contextless" (offset: i32) -> Operand {
 // The enum value IS the hardware number, so we just cast - no table lookup.
 
 op_gpr64 :: #force_inline proc "contextless" (r: GPR64) -> Operand {
-    return Operand{reg = Register(REG_GPR64 | u16(r)), kind = .Reg, size = 8}
+    return Operand{reg = Register(REG_GPR64 | u16(r)), kind = .Register, size = 8}
 }
 
 op_gpr32 :: #force_inline proc "contextless" (r: GPR32) -> Operand {
-    return Operand{reg = Register(REG_GPR32 | u16(r)), kind = .Reg, size = 4}
+    return Operand{reg = Register(REG_GPR32 | u16(r)), kind = .Register, size = 4}
 }
 
 op_gpr16 :: #force_inline proc "contextless" (r: GPR16) -> Operand {
-    return Operand{reg = Register(REG_GPR16 | u16(r)), kind = .Reg, size = 2}
+    return Operand{reg = Register(REG_GPR16 | u16(r)), kind = .Register, size = 2}
 }
 
 op_gpr8 :: #force_inline proc "contextless" (r: GPR8) -> Operand {
-    return Operand{reg = Register(REG_GPR8 | u16(r)), kind = .Reg, size = 1}
+    return Operand{reg = Register(REG_GPR8 | u16(r)), kind = .Register, size = 1}
 }
 
 op_gpr8h :: #force_inline proc "contextless" (r: GPR8H) -> Operand {
-    return Operand{reg = Register(REG_GPR8H | u16(r)), kind = .Reg, size = 1}
+    return Operand{reg = Register(REG_GPR8H | u16(r)), kind = .Register, size = 1}
 }
 
-op_xmm :: #force_inline proc "contextless" (r: XMM_Reg) -> Operand {
-    return Operand{reg = Register(REG_XMM | u16(r)), kind = .Reg, size = 16}
+op_xmm :: #force_inline proc "contextless" (r: XMM) -> Operand {
+    return Operand{reg = Register(REG_XMM | u16(r)), kind = .Register, size = 16}
 }
 
-op_ymm :: #force_inline proc "contextless" (r: YMM_Reg) -> Operand {
-    return Operand{reg = Register(REG_YMM | u16(r)), kind = .Reg, size = 32}
+op_ymm :: #force_inline proc "contextless" (r: YMM) -> Operand {
+    return Operand{reg = Register(REG_YMM | u16(r)), kind = .Register, size = 32}
 }
 
-op_zmm :: #force_inline proc "contextless" (r: ZMM_Reg) -> Operand {
-    return Operand{reg = Register(REG_ZMM | u16(r)), kind = .Reg, size = 64}
+op_zmm :: #force_inline proc "contextless" (r: ZMM) -> Operand {
+    return Operand{reg = Register(REG_ZMM | u16(r)), kind = .Register, size = 64}
 }
 
 op_kreg :: #force_inline proc "contextless" (r: KREG) -> Operand {
-    return Operand{reg = Register(REG_K | u16(r)), kind = .Reg, size = 8}
+    return Operand{reg = Register(REG_K | u16(r)), kind = .Register, size = 8}
 }
 
 op_sreg :: #force_inline proc "contextless" (r: SREG) -> Operand {
-    return Operand{reg = Register(REG_SEG | u16(r)), kind = .Reg, size = 2}
+    return Operand{reg = Register(REG_SEG | u16(r)), kind = .Register, size = 2}
 }
 
-op_mm :: #force_inline proc "contextless" (r: MM_Reg) -> Operand {
-    return Operand{reg = Register(REG_MM | u16(r)), kind = .Reg, size = 8}
+op_mm :: #force_inline proc "contextless" (r: MM) -> Operand {
+    return Operand{reg = Register(REG_MM | u16(r)), kind = .Register, size = 8}
 }
 
 op_creg :: #force_inline proc "contextless" (r: CREG) -> Operand {
-    return Operand{reg = Register(REG_CR | u16(r)), kind = .Reg, size = 8}
+    return Operand{reg = Register(REG_CR | u16(r)), kind = .Register, size = 8}
 }
 
 op_dreg :: #force_inline proc "contextless" (r: DREG) -> Operand {
-    return Operand{reg = Register(REG_DR | u16(r)), kind = .Reg, size = 8}
+    return Operand{reg = Register(REG_DR | u16(r)), kind = .Register, size = 8}
 }
 
-op_st :: #force_inline proc "contextless" (r: ST_Reg) -> Operand {
-    return Operand{reg = Register(REG_ST | u16(r)), kind = .Reg, size = 10}
+op_st :: #force_inline proc "contextless" (r: ST) -> Operand {
+    return Operand{reg = Register(REG_ST | u16(r)), kind = .Register, size = 10}
 }
 
-op_bnd :: #force_inline proc "contextless" (r: BND_Reg) -> Operand {
-    return Operand{reg = Register(REG_BND | u16(r)), kind = .Reg, size = 16}
+op_bnd :: #force_inline proc "contextless" (r: BND) -> Operand {
+    return Operand{reg = Register(REG_BND | u16(r)), kind = .Register, size = 16}
 }
 
 
@@ -803,7 +802,7 @@ op_bnd :: #force_inline proc "contextless" (r: BND_Reg) -> Operand {
 // -----------------------------------------------------------------------------
 
 // Instruction flags for prefixes and modifiers
-Inst_Flags :: bit_field u8 {
+Instruction_Flags :: bit_field u8 {
     lock: bool | 1,
     rep: Rep | 2,
     segment: u8 | 3,     // 0=none, 1=ES, 2=CS, 3=SS, 4=DS, 5=FS, 6=GS
@@ -818,14 +817,14 @@ Rep :: enum u8 {
 }
 
 // -----------------------------------------------------------------------------
-// SECTION: 3.2 Instruction ST_Regruct
+// SECTION: 3.2 Instruction STruct
 // -----------------------------------------------------------------------------
 
 Instruction :: struct #packed {
     ops: [4]Operand,     // 64 bytes
     mnemonic: Mnemonic,  // 2 bytes
-    op_count: u8,        // 1 byte
-    flags: Inst_Flags,   // 1 byte
+    operand_count: u8,        // 1 byte
+    flags: Instruction_Flags,   // 1 byte
     length: u8,          // 1 byte (filled by decoder, used for iteration)
     _pad: [3]u8,         // 3 bytes
 }
@@ -1025,7 +1024,7 @@ Mnemonic :: enum u16 {
     CMOVZ,
 
     // -------------------------------------------------------------------------
-    // SECTION: 4.9 ST_Regring Operations
+    // SECTION: 4.9 STring Operations
     // -------------------------------------------------------------------------
     MOVS,
     MOVSB,
@@ -2138,7 +2137,7 @@ Mnemonic :: enum u16 {
 Label :: distinct u32
 
 // -----------------------------------------------------------------------------
-// SECTION: 5.2 Reference Kind and ST_Regruct
+// SECTION: 5.2 Reference Kind and STruct
 // -----------------------------------------------------------------------------
 
 Reference_Kind :: enum u8 {
@@ -2157,40 +2156,40 @@ Reference :: struct #packed {
 }
 
 // -----------------------------------------------------------------------------
-// SECTION: 5.3 Label ST_Regate Management
+// SECTION: 5.3 Label STate Management
 // -----------------------------------------------------------------------------
 
-Label_ST_Regate :: struct {
+Label_STate :: struct {
     labels: map[Label]u32,           // label -> offset (only defined labels)
     references: [dynamic]Reference,   // unresolved references
     next_label: Label,
 }
 
-label_state_init :: proc(allocator := context.allocator) -> Label_ST_Regate {
-    return Label_ST_Regate{
+label_state_init :: proc(allocator := context.allocator) -> Label_STate {
+    return Label_STate{
         labels = make(map[Label]u32, 64, allocator),
         references = make([dynamic]Reference, 0, 64, allocator),
         next_label = Label(1),
     }
 }
 
-label_state_destroy :: proc(state: ^Label_ST_Regate) {
+label_state_destroy :: proc(state: ^Label_STate) {
     delete(state.labels)
     delete(state.references)
 }
 
-label_create :: proc(state: ^Label_ST_Regate) -> Label {
+label_create :: proc(state: ^Label_STate) -> Label {
     l := state.next_label
     state.next_label = Label(u32(state.next_label) + 1)
     return l
 }
 
-label_define :: proc(state: ^Label_ST_Regate, label: Label, offset: u32) {
+label_define :: proc(state: ^Label_STate, label: Label, offset: u32) {
     state.labels[label] = offset
 }
 
-label_reference :: proc(state: ^Label_ST_Regate, ref: Reference) {
-    append(&state.references, ref)
+label_reference :: proc(state: ^Label_STate, reference: Reference) {
+    append(&state.references, reference)
 }
 
 // -----------------------------------------------------------------------------
@@ -2198,27 +2197,27 @@ label_reference :: proc(state: ^Label_ST_Regate, ref: Reference) {
 // -----------------------------------------------------------------------------
 
 // Resolve all references. Returns false if any label is undefined.
-labels_resolve :: proc(state: ^Label_ST_Regate, code: []u8) -> bool {
-    for ref in state.references {
-        target_offset, ok := state.labels[ref.target]
+labels_resolve :: proc(state: ^Label_STate, code: []u8) -> bool {
+    for reference in state.references {
+        target_offset, ok := state.labels[reference.target]
         if !ok {
             return false  // undefined label
         }
 
-        patch_offset := ref.offset + u32(ref.ref_offset)
+        patch_offset := reference.offset + u32(reference.ref_offset)
 
-        switch ref.kind {
+        switch reference.kind {
         case .Rel8:
             // relative offset from end of instruction
-            rel := i32(target_offset) - i32(ref.offset) - i32(ref.size)
-            if rel < -128 || rel > 127 {
+            relative := i32(target_offset) - i32(reference.offset) - i32(reference.size)
+            if relative < -128 || relative > 127 {
                 return false  // out of range for rel8
             }
-            code[patch_offset] = u8(i8(rel))
+            code[patch_offset] = u8(i8(relative))
 
         case .Rel32:
-            rel := i32(target_offset) - i32(ref.offset) - i32(ref.size)
-            (cast(^i32)&code[patch_offset])^ = rel
+            relative := i32(target_offset) - i32(reference.offset) - i32(reference.size)
+            (cast(^i32)&code[patch_offset])^ = relative
 
         case .Abs64:
             (cast(^u64)&code[patch_offset])^ = u64(target_offset)
@@ -2411,7 +2410,7 @@ Vex_L :: enum u8 {
 // SECTION: 6.5 Encoding Flags
 // -----------------------------------------------------------------------------
 
-Enc_Flags :: bit_field u16 {
+Encoding_Flags :: bit_field u16 {
     esc: Esc | 2,           // escape sequence
     prefix: u8 | 2,         // mandatory prefix: 0=none, 1=66, 2=F3, 3=F2
     vex_type: Vex_Type | 2, // VEX/EVEX/XOP
@@ -2426,18 +2425,18 @@ Enc_Flags :: bit_field u16 {
 }
 
 // -----------------------------------------------------------------------------
-// SECTION: 6.6 Encoding ST_Regruct (Enc)
+// SECTION: 6.6 Encoding STruct (Encoding)
 // -----------------------------------------------------------------------------
 
-Enc :: struct #packed {
+Encoding :: struct #packed {
     mnemonic: Mnemonic,     // 2 bytes
     ops: [4]Op,             // 4 bytes - operand types
     enc: [4]Op_En,          // 4 bytes - operand encodings
     opcode: u8,             // 1 byte - primary opcode byte
     ext: u8,                // 1 byte - ModR/M reg extension (/0-/7) or secondary opcode
-    flags: Enc_Flags,       // 2 bytes
+    flags: Encoding_Flags,       // 2 bytes
 }
-#assert(size_of(Enc) == 14)
+#assert(size_of(Encoding) == 14)
 
 // Prefix byte constants
 PREFIX_66 :: 1
@@ -2448,7 +2447,7 @@ PREFIX_F2 :: 3
 // SECTION: 6.7 Helper Functions
 // -----------------------------------------------------------------------------
 
-enc_flags :: #force_inline proc "contextless" (
+encoding_flags :: #force_inline proc "contextless" (
     esc: Esc = .None,
     prefix: u8 = 0,
     vex_type: Vex_Type = .None,
@@ -2460,8 +2459,8 @@ enc_flags :: #force_inline proc "contextless" (
     lock_ok: bool = false,
     rep_ok: bool = false,
     modrm_reg_ext: bool = false,
-) -> Enc_Flags {
-    return Enc_Flags{
+) -> Encoding_Flags {
+    return Encoding_Flags{
         esc = esc,
         prefix = prefix,
         vex_type = vex_type,
@@ -2492,7 +2491,7 @@ enc_flags :: #force_inline proc "contextless" (
 // - instructions: []Instruction to encode
 // - label_defs: []Label_Def mapping label_id -> instruction_index
 // - code: []u8 output buffer for machine code
-// - relocs: []Reloc output buffer for relocations
+// - relocs: []Relocation output buffer for relocations
 // - errors: []Error output buffer for errors
 //
 // Returns Encode_Result with counts and success status.
@@ -2519,15 +2518,15 @@ Reloc_Type :: enum u8 {
 }
 
 // Relocation entry: 16 bytes, cache-line friendly
-Reloc :: struct #packed {
+Relocation :: struct #packed {
     offset:   u32,        // Byte offset in output where fixup needed
     label_id: u32,        // Label ID this references
     addend:   i32,        // Addend for relocation calculation
     type:     Reloc_Type, // Type of relocation
     size:     u8,         // Bytes to patch (1, 4, or 8)
-    inst_idx: u16,        // Instruction index (for error reporting)
+    instruction_index: u16,        // Instruction index (for error reporting)
 }
-#assert(size_of(Reloc) == 16)
+#assert(size_of(Relocation) == 16)
 
 // -----------------------------------------------------------------------------
 // SECTION: 7.3 Label Definition
@@ -2554,7 +2553,7 @@ Error_Code :: enum u8 {
     Immediate_Out_Of_Range,
     Buffer_Overflow,
     Label_Out_Of_Range,
-    Invalid_Op_Count,       // op_count > 4 or doesn't match operands
+    Invalid_Operand_Count,       // operand_count > 4 or doesn't match operands
     // Decoding errors
     Buffer_Too_Short,
     Invalid_Opcode,
@@ -2567,7 +2566,7 @@ Error_Code :: enum u8 {
 }
 
 Error :: struct #packed {
-    inst_idx: u32,           // Which instruction failed (or byte offset for decode)
+    instruction_index: u32,           // Which instruction failed (or byte offset for decode)
     code:     Error_Code,
     _pad:     [3]u8,
 }
@@ -2608,151 +2607,151 @@ encode :: proc(
     instructions: []Instruction,
     label_defs:   []Label_Def,            // Input: inst index. Modified to byte offset.
     code:         []u8,
-    relocs:       ^[dynamic]Reloc,        // Unresolved relocations appended here
+    relocs:       ^[dynamic]Relocation,        // Unresolved relocations appended here
     errors:       ^[dynamic]Error, // Errors appended here
     resolve:      bool       = true,
     base_address: u64        = 0,
 ) -> Encode_Result {
     code_pos: u32 = 0
     has_errors := false
-    
+
     // Temp storage for pending relocations (before resolution)
-    pending_relocs: [dynamic]Reloc
-    defer delete(pending_relocs)
-    
+    pending_relocations: [dynamic]Relocation
+    defer delete(pending_relocations)
+
     // Temp storage for instruction byte offsets
     inst_offsets: [dynamic]u32
     defer delete(inst_offsets)
     resize(&inst_offsets, len(instructions))
-    
+
     // =========================================================================
     // PASS 1: Encode all instructions, collect relocations
     // =========================================================================
-    
-    for &inst, inst_idx in instructions {
-        // Record this instruction's byte offset
-        inst_offsets[inst_idx] = code_pos
 
-        // Validate op_count bounds
-        if inst.op_count > 4 {
-            append(errors, Error{u32(inst_idx), .Invalid_Op_Count, {}})
+    for &inst, instruction_index in instructions {
+        // Record this instruction's byte offset
+        inst_offsets[instruction_index] = code_pos
+
+        // Validate operand_count bounds
+        if inst.operand_count > 4 {
+            append(errors, Error{u32(instruction_index), .Invalid_Operand_Count, {}})
             has_errors = true
             continue
         }
 
         // Check buffer space
         if code_pos + MAX_INST_SIZE > u32(len(code)) {
-            append(errors, Error{u32(inst_idx), .Buffer_Overflow, {}})
+            append(errors, Error{u32(instruction_index), .Buffer_Overflow, {}})
             has_errors = true
             continue
         }
-        
+
         // Find matching encoding from table (O(1) mnemonic lookup)
-        encodings := ENC_TABLE[inst.mnemonic]
+        encodings := ENCODING_TABLE[inst.mnemonic]
         if len(encodings) == 0 {
-            append(errors, Error{u32(inst_idx), .Invalid_Mnemonic, {}})
+            append(errors, Error{u32(instruction_index), .Invalid_Mnemonic, {}})
             has_errors = true
             continue
         }
-        
+
         // Find the first encoding that matches operands
-        matched_enc: ^Enc = nil
+        matched_enc: ^Encoding = nil
         for &e in encodings {
             if encoding_matches_inline(&inst, &e) {
                 matched_enc = &e
                 break
             }
         }
-        
+
         if matched_enc == nil {
-            append(errors, Error{u32(inst_idx), .No_Matching_Encoding, {}})
+            append(errors, Error{u32(instruction_index), .No_Matching_Encoding, {}})
             has_errors = true
             continue
         }
-        
+
         // =====================================================================
         // ENCODE INSTRUCTION (fully inlined hot path)
         // =====================================================================
-        
+
         enc := matched_enc
         out := code[code_pos:]
         pos: u32 = 0
-        
+
         // --- Legacy Prefixes ---
-        
+
         // Lock prefix (F0)
         if inst.flags.lock && enc.flags.lock_ok {
             out[pos] = 0xF0
             pos += 1
         }
-        
+
         // Rep/Repne prefix
         #partial switch inst.flags.rep {
         case .Rep:   out[pos] = 0xF3; pos += 1
         case .Repne: out[pos] = 0xF2; pos += 1
         }
-        
+
         // Segment override
         if inst.flags.segment != 0 {
             seg_prefix := [8]u8{0, 0x26, 0x2E, 0x36, 0x3E, 0x64, 0x65, 0}
             out[pos] = seg_prefix[inst.flags.segment]
             pos += 1
         }
-        
+
         // Address size override (67h)
         if inst.flags.addr32 {
             out[pos] = 0x67
             pos += 1
         }
-        
+
         // --- VEX/EVEX or Legacy Encoding ---
-        
+
         if enc.flags.vex_type == .VEX {
             // VEX prefix encoding
             r: u8 = 1; x: u8 = 1; b: u8 = 1
             vvvv: u8 = 0xF; l: u8 = 0; pp: u8 = 0; mmmmm: u8 = 1; w: u8 = 0
-            
+
             #partial switch enc.flags.esc {
             case ._0F:   mmmmm = 1
             case ._0F38: mmmmm = 2
             case ._0F3A: mmmmm = 3
             }
-            
+
             switch enc.flags.prefix {
             case 1: pp = 1  // 66
             case 2: pp = 2  // F3
             case 3: pp = 3  // F2
             }
-            
+
             #partial switch enc.flags.vex_l {
             case .L1: l = 1
             }
-            
+
             #partial switch enc.flags.vex_w {
             case .W1: w = 1
             }
-            
+
             // Check operands for REX bits
             for i in 0..<4 {
                 user_op := get_user_op_inline(&inst, enc, i)
                 if user_op == nil { continue }
-                
+
                 #partial switch enc.enc[i] {
-                case .Reg:
-                    if user_op.kind == .Reg && reg_needs_rex(user_op.reg) { r = 0 }
+                case .Register:
+                    if user_op.kind == .Register && reg_needs_rex(user_op.reg) { r = 0 }
                 case .MR:
-                    if user_op.kind == .Reg {
+                    if user_op.kind == .Register {
                         if reg_needs_rex(user_op.reg) { b = 0 }
-                    } else if user_op.kind == .Mem {
+                    } else if user_op.kind == .Memory {
                         m := user_op.mem
-                        if mem_has_base(m) && mem_base_ext(m) { b = 0 }
-                        if mem_has_index(m) && mem_index_ext(m) { x = 0 }
+                        if memory_has_base(m) && memory_base_ext(m) { b = 0 }
+                        if memory_has_index(m) && memory_index_ext(m) { x = 0 }
                     }
                 case .Vvvv:
-                    if user_op.kind == .Reg { vvvv = ~reg_hw(user_op.reg) & 0xF }
+                    if user_op.kind == .Register { vvvv = ~reg_hw(user_op.reg) & 0xF }
                 }
             }
-            
+
             // 2-byte or 3-byte VEX
             if x == 1 && b == 1 && w == 0 && mmmmm == 1 {
                 out[pos] = 0xC5
@@ -2764,80 +2763,80 @@ encode :: proc(
                 out[pos+2] = (w << 7) | (vvvv << 3) | (l << 2) | pp
                 pos += 3
             }
-            
+
         } else if enc.flags.vex_type == .EVEX {
             // EVEX prefix encoding (4 bytes)
             r: u8 = 1; x: u8 = 1; b: u8 = 1; rr: u8 = 1
             mm: u8 = 1; w: u8 = 0; vvvv: u8 = 0xF; pp: u8 = 0
             z: u8 = 0; ll: u8 = 0; bb: u8 = 0; vvv: u8 = 1; aaa: u8 = 0
-            
+
             #partial switch enc.flags.esc {
             case ._0F:   mm = 1
             case ._0F38: mm = 2
             case ._0F3A: mm = 3
             }
-            
+
             switch enc.flags.prefix {
             case 1: pp = 1
             case 2: pp = 2
             case 3: pp = 3
             }
-            
+
             #partial switch enc.flags.vex_l {
             case .L1: ll = 1
             case .L2: ll = 2
             }
-            
+
             #partial switch enc.flags.vex_w {
             case .W1: w = 1
             }
-            
+
             for i in 0..<4 {
                 user_op := get_user_op_inline(&inst, enc, i)
                 if user_op == nil { continue }
-                
+
                 #partial switch enc.enc[i] {
-                case .Reg:
-                    if user_op.kind == .Reg {
+                case .Register:
+                    if user_op.kind == .Register {
                         hw := reg_hw(user_op.reg)
                         if hw >= 8 { r = 0 }
                         if hw >= 16 { rr = 0 }
                     }
                 case .MR:
-                    if user_op.kind == .Reg {
+                    if user_op.kind == .Register {
                         hw := reg_hw(user_op.reg)
                         if hw >= 8 { b = 0 }
-                    } else if user_op.kind == .Mem {
+                    } else if user_op.kind == .Memory {
                         m := user_op.mem
-                        if mem_has_base(m) && mem_base_ext(m) { b = 0 }
-                        if mem_has_index(m) && mem_index_ext(m) { x = 0 }
+                        if memory_has_base(m) && memory_base_ext(m) { b = 0 }
+                        if memory_has_index(m) && memory_index_ext(m) { x = 0 }
                         if user_op.flags.broadcast != .None { bb = 1 }
                     }
                 case .Vvvv:
-                    if user_op.kind == .Reg {
+                    if user_op.kind == .Register {
                         hw := reg_hw(user_op.reg)
                         vvvv = ~hw & 0xF
                         if hw >= 16 { vvv = 0 }
                     }
                 case .AAA:
-                    if user_op.kind == .Reg { aaa = reg_hw(user_op.reg) & 0x7 }
+                    if user_op.kind == .Register { aaa = reg_hw(user_op.reg) & 0x7 }
                 }
                 if user_op.flags.zeroing { z = 1 }
             }
-            
+
             out[pos] = 0x62
             out[pos+1] = (r << 7) | (x << 6) | (b << 5) | (rr << 4) | mm
             out[pos+2] = (w << 7) | (vvvv << 3) | 0x04 | pp
             out[pos+3] = (z << 7) | (ll << 5) | (bb << 4) | (vvv << 3) | aaa
             pos += 4
-            
+
         } else {
             // Legacy encoding
-            
+
             // Operand size override (66h)
             needs_66 := false
-            for i in 0..<inst.op_count {
-                if inst.ops[i].kind == .Reg && reg_class(inst.ops[i].reg) == REG_GPR16 {
+            for i in 0..<inst.operand_count {
+                if inst.ops[i].kind == .Register && reg_class(inst.ops[i].reg) == REG_GPR16 {
                     needs_66 = enc.flags.prefix != 1  // PREFIX_66
                     break
                 }
@@ -2846,7 +2845,7 @@ encode :: proc(
                 out[pos] = 0x66
                 pos += 1
             }
-            
+
             // Mandatory prefix
             if enc.flags.prefix != 0 && !needs_66 {
                 mand_prefix := [4]u8{0, 0x66, 0xF3, 0xF2}
@@ -2857,36 +2856,36 @@ encode :: proc(
                 out[pos] = mand_prefix[enc.flags.prefix]
                 pos += 1
             }
-            
+
             // REX prefix
             rex: u8 = 0
             if enc.flags.force_rex_w { rex |= 0x48 }
-            
+
             for i in 0..<4 {
                 if enc.enc[i] == .None { continue }
                 user_op := get_user_op_inline(&inst, enc, i)
                 if user_op == nil { continue }
-                
+
                 #partial switch enc.enc[i] {
-                case .Reg:
-                    if user_op.kind == .Reg && reg_needs_rex(user_op.reg) { rex |= 0x44 }
+                case .Register:
+                    if user_op.kind == .Register && reg_needs_rex(user_op.reg) { rex |= 0x44 }
                 case .MR:
-                    if user_op.kind == .Reg {
+                    if user_op.kind == .Register {
                         if reg_needs_rex(user_op.reg) { rex |= 0x41 }
-                    } else if user_op.kind == .Mem {
+                    } else if user_op.kind == .Memory {
                         m := user_op.mem
-                        if mem_has_base(m) && mem_base_ext(m) { rex |= 0x41 }
-                        if mem_has_index(m) && mem_index_ext(m) { rex |= 0x42 }
+                        if memory_has_base(m) && memory_base_ext(m) { rex |= 0x41 }
+                        if memory_has_index(m) && memory_index_ext(m) { rex |= 0x42 }
                     }
                 case .Op_R:
-                    if user_op.kind == .Reg && reg_needs_rex(user_op.reg) { rex |= 0x41 }
+                    if user_op.kind == .Register && reg_needs_rex(user_op.reg) { rex |= 0x41 }
                 }
             }
-            
+
             // SPL, BPL, SIL, DIL require REX
-            for i in 0..<inst.op_count {
+            for i in 0..<inst.operand_count {
                 op := &inst.ops[i]
-                if op.kind == .Reg {
+                if op.kind == .Register {
                     class := reg_class(op.reg)
                     hw := reg_hw(op.reg)
                     if class == REG_GPR8 && hw >= 4 && hw <= 7 {
@@ -2894,12 +2893,12 @@ encode :: proc(
                     }
                 }
             }
-            
+
             if rex != 0 {
                 out[pos] = rex
                 pos += 1
             }
-            
+
             // Escape bytes
             #partial switch enc.flags.esc {
             case ._0F:
@@ -2913,278 +2912,278 @@ encode :: proc(
                 pos += 2
             }
         }
-        
+
         // --- Opcode ---
         opcode := enc.opcode
-        
+
         // Handle +rb/+rw/+rd/+ro (register in opcode)
         for i in 0..<4 {
             if enc.enc[i] == .Op_R {
                 user_op := get_user_op_inline(&inst, enc, i)
-                if user_op != nil && user_op.kind == .Reg {
+                if user_op != nil && user_op.kind == .Register {
                     opcode += reg_hw(user_op.reg) & 0x07
                 }
                 break
             }
         }
-        
+
         out[pos] = opcode
         pos += 1
-        
+
         // --- ModR/M and SIB ---
         has_modrm := false
         mr_slot: int = -1
         reg_slot: int = -1
-        
+
         for i in 0..<4 {
             #partial switch enc.enc[i] {
             case .MR:  mr_slot = i; has_modrm = true
-            case .Reg: reg_slot = i; has_modrm = true
+            case .Register: reg_slot = i; has_modrm = true
             }
         }
-        
+
         if has_modrm {
             mod: u8 = 0
             reg_field: u8 = 0
             rm: u8 = 0
             has_sib := false
             sib: u8 = 0
-            disp: i32 = 0
-            disp_size: u8 = 0
-            
+            displacement: i32 = 0
+            displacement_size: u8 = 0
+
             // Reg field
             if enc.flags.modrm_reg_ext {
                 reg_field = enc.ext & 0x07
             } else if reg_slot >= 0 {
                 reg_op := get_user_op_inline(&inst, enc, reg_slot)
-                if reg_op != nil && reg_op.kind == .Reg {
+                if reg_op != nil && reg_op.kind == .Register {
                     reg_field = reg_hw(reg_op.reg) & 0x07
                 }
             }
-            
+
             // R/M field
             if mr_slot >= 0 {
                 mr_op := get_user_op_inline(&inst, enc, mr_slot)
                 if mr_op != nil {
-                    if mr_op.kind == .Reg {
+                    if mr_op.kind == .Register {
                         mod = 0b11
                         rm = reg_hw(mr_op.reg) & 0x07
-                    } else if mr_op.kind == .Mem {
+                    } else if mr_op.kind == .Memory {
                         m := mr_op.mem
-                        
-                        if mem_is_rip_relative(m) {
+
+                        if memory_is_rip_relative(m) {
                             mod = 0b00
                             rm = 0b101
-                            disp = mem_disp(m)
-                            disp_size = 4
-                        } else if !mem_has_base(m) && !mem_has_index(m) {
+                            displacement = memory_displacement(m)
+                            displacement_size = 4
+                        } else if !memory_has_base(m) && !memory_has_index(m) {
                             mod = 0b00
                             rm = 0b100
                             has_sib = true
                             sib = 0b00_100_101
-                            disp = mem_disp(m)
-                            disp_size = 4
+                            displacement = memory_displacement(m)
+                            displacement_size = 4
                         } else {
-                            base_hw := mem_base_hw(m)
-                            has_index := mem_has_index(m)
-                            d := mem_disp(m)
-                            
+                            base_hw := memory_base_hw(m)
+                            has_index := memory_has_index(m)
+                            disp_value := memory_displacement(m)
+
                             needs_sib := has_index || (base_hw & 0x07) == 4
-                            
+
                             if needs_sib {
                                 has_sib = true
                                 rm = 0b100
-                                
+
                                 scale: u8 = 0
-                                switch mem_scale(m) {
+                                switch memory_scale(m) {
                                 case 2: scale = 1
                                 case 4: scale = 2
                                 case 8: scale = 3
                                 }
-                                
+
                                 idx: u8 = 0b100
-                                if has_index { idx = mem_index_hw(m) & 0x07 }
-                                
+                                if has_index { idx = memory_index_hw(m) & 0x07 }
+
                                 base_sib := base_hw & 0x07
-                                if !mem_has_base(m) { base_sib = 0b101 }
-                                
+                                if !memory_has_base(m) { base_sib = 0b101 }
+
                                 sib = (scale << 6) | (idx << 3) | base_sib
-                                
-                                if mem_has_base(m) && (base_hw & 0x07) == 5 && d == 0 {
-                                    mod = 0b01; disp = 0; disp_size = 1
-                                } else if !mem_has_base(m) {
-                                    mod = 0b00; disp = d; disp_size = 4
-                                } else if d == 0 {
+
+                                if memory_has_base(m) && (base_hw & 0x07) == 5 && disp_value == 0 {
+                                    mod = 0b01; displacement = 0; displacement_size = 1
+                                } else if !memory_has_base(m) {
+                                    mod = 0b00; displacement = disp_value; displacement_size = 4
+                                } else if disp_value == 0 {
                                     mod = 0b00
-                                } else if d >= -128 && d <= 127 {
-                                    mod = 0b01; disp = d; disp_size = 1
+                                } else if disp_value >= -128 && disp_value <= 127 {
+                                    mod = 0b01; displacement = disp_value; displacement_size = 1
                                 } else {
-                                    mod = 0b10; disp = d; disp_size = 4
+                                    mod = 0b10; displacement = disp_value; displacement_size = 4
                                 }
                             } else {
                                 rm = base_hw & 0x07
-                                
-                                if (base_hw & 0x07) == 5 && d == 0 {
-                                    mod = 0b01; disp = 0; disp_size = 1
-                                } else if d == 0 {
+
+                                if (base_hw & 0x07) == 5 && disp_value == 0 {
+                                    mod = 0b01; displacement = 0; displacement_size = 1
+                                } else if disp_value == 0 {
                                     mod = 0b00
-                                } else if d >= -128 && d <= 127 {
-                                    mod = 0b01; disp = d; disp_size = 1
+                                } else if disp_value >= -128 && disp_value <= 127 {
+                                    mod = 0b01; displacement = disp_value; displacement_size = 1
                                 } else {
-                                    mod = 0b10; disp = d; disp_size = 4
+                                    mod = 0b10; displacement = disp_value; displacement_size = 4
                                 }
                             }
                         }
                     }
                 }
             }
-            
+
             out[pos] = (mod << 6) | (reg_field << 3) | rm
             pos += 1
-            
+
             if has_sib {
                 out[pos] = sib
                 pos += 1
             }
-            
-            for i in 0..<disp_size {
-                out[pos] = u8(disp & 0xFF)
-                disp >>= 8
+
+            for i in 0..<displacement_size {
+                out[pos] = u8(displacement & 0xFF)
+                displacement >>= 8
                 pos += 1
             }
         }
-        
+
         // Fixed ModR/M for special instructions
         if enc.ext >= 0xC0 && !has_modrm && enc.flags.esc != .None {
             out[pos] = enc.ext
             pos += 1
         }
-        
+
         // --- Immediates ---
         for i in 0..<4 {
             #partial switch enc.enc[i] {
             case .Ib:
                 user_op := get_user_op_inline(&inst, enc, i)
                 if user_op != nil {
-                    if user_op.kind == .Imm {
-                        out[pos] = u8(user_op.imm)
+                    if user_op.kind == .Immediate {
+                        out[pos] = u8(user_op.immediate)
                         pos += 1
-                    } else if user_op.kind == .Rel {
+                    } else if user_op.kind == .Relative {
                         // Relative reference - record relocation
-                        label_id := u32(user_op.rel)
-                        append(&pending_relocs, Reloc{code_pos + pos, label_id, 0, .Rel8, 1, u16(inst_idx)})
+                        label_id := u32(user_op.relative)
+                        append(&pending_relocations, Relocation{code_pos + pos, label_id, 0, .Rel8, 1, u16(instruction_index)})
                         out[pos] = 0
                         pos += 1
                     }
                 }
-                
+
             case .Iw:
                 user_op := get_user_op_inline(&inst, enc, i)
-                if user_op != nil && user_op.kind == .Imm {
-                    imm := u16(user_op.imm)
-                    out[pos] = u8(imm); out[pos+1] = u8(imm >> 8)
+                if user_op != nil && user_op.kind == .Immediate {
+                    immediate_val := u16(user_op.immediate)
+                    out[pos] = u8(immediate_val); out[pos+1] = u8(immediate_val >> 8)
                     pos += 2
                 }
-                
+
             case .Id:
                 user_op := get_user_op_inline(&inst, enc, i)
                 if user_op != nil {
-                    if user_op.kind == .Imm {
-                        imm := u32(user_op.imm)
-                        out[pos] = u8(imm); out[pos+1] = u8(imm >> 8)
-                        out[pos+2] = u8(imm >> 16); out[pos+3] = u8(imm >> 24)
+                    if user_op.kind == .Immediate {
+                        immediate_val := u32(user_op.immediate)
+                        out[pos] = u8(immediate_val); out[pos+1] = u8(immediate_val >> 8)
+                        out[pos+2] = u8(immediate_val >> 16); out[pos+3] = u8(immediate_val >> 24)
                         pos += 4
-                    } else if user_op.kind == .Rel {
-                        label_id := u32(user_op.rel)
-                        append(&pending_relocs, Reloc{code_pos + pos, label_id, 0, .Rel32, 4, u16(inst_idx)})
+                    } else if user_op.kind == .Relative {
+                        label_id := u32(user_op.relative)
+                        append(&pending_relocations, Relocation{code_pos + pos, label_id, 0, .Rel32, 4, u16(instruction_index)})
                         out[pos] = 0; out[pos+1] = 0; out[pos+2] = 0; out[pos+3] = 0
                         pos += 4
                     }
                 }
-                
+
             case .Iq:
                 user_op := get_user_op_inline(&inst, enc, i)
-                if user_op != nil && user_op.kind == .Imm {
-                    imm := u64(user_op.imm)
-                    for j in u32(0)..<8 { out[pos + j] = u8(imm >> (j * 8)) }
+                if user_op != nil && user_op.kind == .Immediate {
+                    immediate_val := u64(user_op.immediate)
+                    for j in u32(0)..<8 { out[pos + j] = u8(immediate_val >> (j * 8)) }
                     pos += 8
                 }
             }
         }
-        
+
         code_pos += pos
     }
-    
+
     // =========================================================================
     // PASS 1.5: Convert label_defs from instruction indices to byte offsets
     // =========================================================================
-    
+
     for &label in label_defs {
         if label != LABEL_UNDEFINED {
-            inst_idx := u32(label)
-            if inst_idx < u32(len(inst_offsets)) {
-                label = Label_Def(inst_offsets[inst_idx])
+            instruction_index := u32(label)
+            if instruction_index < u32(len(inst_offsets)) {
+                label = Label_Def(inst_offsets[instruction_index])
             } else {
                 label = LABEL_UNDEFINED
             }
         }
     }
-    
+
     // =========================================================================
     // PASS 2: Resolve relocations
     // =========================================================================
-    
-    for &rel in pending_relocs {
-        label_id := rel.label_id
-        
+
+    for &relocation in pending_relocations {
+        label_id := relocation.label_id
+
         // O(1) label lookup - label_defs now contains byte offsets
         if label_id >= u32(len(label_defs)) || label_defs[label_id] == LABEL_UNDEFINED {
             // Unresolved - append to user's relocs array
-            append(relocs, rel)
+            append(relocs, relocation)
             continue
         }
-        
+
         target_offset := u32(label_defs[label_id])
-        patch_offset := rel.offset
-        
+        patch_offset := relocation.offset
+
         if !resolve {
             // User wants all relocations, even resolvable ones
-            append(relocs, rel)
+            append(relocs, relocation)
             continue
         }
-        
+
         // Resolve and patch
-        #partial switch rel.type {
+        #partial switch relocation.type {
         case .Rel8:
-            rel_val := i32(target_offset) - i32(patch_offset) - 1 + rel.addend
-            if rel_val < -128 || rel_val > 127 {
-                append(errors, Error{u32(rel.inst_idx), .Label_Out_Of_Range, {}})
+            relative_value := i32(target_offset) - i32(patch_offset) - 1 + relocation.addend
+            if relative_value < -128 || relative_value > 127 {
+                append(errors, Error{u32(relocation.instruction_index), .Label_Out_Of_Range, {}})
                 has_errors = true
             }
-            code[patch_offset] = u8(i8(rel_val))
-            
+            code[patch_offset] = u8(i8(relative_value))
+
         case .Rel32:
-            rel_val := i32(target_offset) - i32(patch_offset) - 4 + rel.addend
-            code[patch_offset] = u8(rel_val)
-            code[patch_offset + 1] = u8(rel_val >> 8)
-            code[patch_offset + 2] = u8(rel_val >> 16)
-            code[patch_offset + 3] = u8(rel_val >> 24)
-            
+            relative_value := i32(target_offset) - i32(patch_offset) - 4 + relocation.addend
+            code[patch_offset] = u8(relative_value)
+            code[patch_offset + 1] = u8(relative_value >> 8)
+            code[patch_offset + 2] = u8(relative_value >> 16)
+            code[patch_offset + 3] = u8(relative_value >> 24)
+
         case .Abs32:
-            abs := u32(base_address) + target_offset + u32(rel.addend)
-            code[patch_offset] = u8(abs)
-            code[patch_offset + 1] = u8(abs >> 8)
-            code[patch_offset + 2] = u8(abs >> 16)
-            code[patch_offset + 3] = u8(abs >> 24)
-            
+            absolute := u32(base_address) + target_offset + u32(relocation.addend)
+            code[patch_offset] = u8(absolute)
+            code[patch_offset + 1] = u8(absolute >> 8)
+            code[patch_offset + 2] = u8(absolute >> 16)
+            code[patch_offset + 3] = u8(absolute >> 24)
+
         case .Abs64:
-            abs := base_address + u64(target_offset) + u64(rel.addend)
+            absolute := base_address + u64(target_offset) + u64(relocation.addend)
             for j in u32(0)..<8 {
-                code[patch_offset + j] = u8(abs >> (j * 8))
+                code[patch_offset + j] = u8(absolute >> (j * 8))
             }
         }
     }
-    
+
     return Encode_Result{
         byte_count = code_pos,
         success   = !has_errors,
@@ -3196,20 +3195,20 @@ encode :: proc(
 // -----------------------------------------------------------------------------
 
 // Check if instruction matches encoding (inlined for hot path)
-encoding_matches_inline :: #force_inline proc "contextless" (inst: ^Instruction, enc: ^Enc) -> bool {
+encoding_matches_inline :: #force_inline proc "contextless" (inst: ^Instruction, enc: ^Encoding) -> bool {
     // Count non-implicit encoding operands
-    enc_op_count: u8 = 0
+    encoding_operand_count: u8 = 0
     for i in 0..<4 {
         op_type := enc.ops[i]
         if op_type == .None { break }
-        if !is_implicit_op_inline(op_type) { enc_op_count += 1 }
+        if !is_implicit_op_inline(op_type) { encoding_operand_count += 1 }
     }
-    
+
     // Special case: if user provides exactly one more operand than non-implicit count,
     // check if the extra operand matches an implicit operand (e.g., CL for shifts)
-    if inst.op_count == enc_op_count + 1 {
+    if inst.operand_count == encoding_operand_count + 1 {
         // Check if the last user operand matches an implicit operand in the encoding
-        last_user_op := &inst.ops[inst.op_count - 1]
+        last_user_op := &inst.ops[inst.operand_count - 1]
         found_matching_implicit := false
         for i in 0..<4 {
             op_type := enc.ops[i]
@@ -3220,42 +3219,42 @@ encoding_matches_inline :: #force_inline proc "contextless" (inst: ^Instruction,
             }
         }
         if !found_matching_implicit { return false }
-        
-        // Match the first (op_count - 1) user operands against non-implicit encoding operands
+
+        // Match the first (operand_count - 1) user operands against non-implicit encoding operands
         user_idx: u8 = 0
         for i in 0..<4 {
             op_type := enc.ops[i]
             if op_type == .None { break }
             if is_implicit_op_inline(op_type) { continue }
-            
-            if user_idx >= inst.op_count - 1 { return false }
+
+            if user_idx >= inst.operand_count - 1 { return false }
             if !operand_matches_inline(&inst.ops[user_idx], op_type) { return false }
             user_idx += 1
         }
-        return user_idx == inst.op_count - 1
+        return user_idx == inst.operand_count - 1
     }
-    
-    // ST_Regandard case: operand count must match non-implicit count
-    if inst.op_count != enc_op_count { return false }
-    
+
+    // STandard case: operand count must match non-implicit count
+    if inst.operand_count != encoding_operand_count { return false }
+
     // Match each user operand against non-implicit encoding operands
     user_idx: u8 = 0
     for i in 0..<4 {
         op_type := enc.ops[i]
         if op_type == .None { break }
         if is_implicit_op_inline(op_type) { continue }
-        
-        if user_idx >= inst.op_count { return false }
+
+        if user_idx >= inst.operand_count { return false }
         if !operand_matches_inline(&inst.ops[user_idx], op_type) { return false }
         user_idx += 1
     }
-    
+
     return true
 }
 
 // Check if a user operand matches an implicit operand type (for explicit implicit operand matching)
 implicit_operand_matches :: #force_inline proc "contextless" (op: ^Operand, op_type: Op) -> bool {
-    if op.kind != .Reg { return false }
+    if op.kind != .Register { return false }
     #partial switch op_type {
     case .CL_Impl:   return op.reg == CL
     case .DX_Impl:   return op.reg == DX
@@ -3279,10 +3278,10 @@ is_implicit_op_inline :: #force_inline proc "contextless" (op: Op) -> bool {
 operand_matches_inline :: #force_inline proc "contextless" (op: ^Operand, op_type: Op) -> bool {
     switch op.kind {
     case .None: return op_type == .None
-    case .Reg:  return reg_matches_inline(op, op_type)
-    case .Mem:  return mem_matches_inline(op, op_type)
-    case .Imm:  return imm_matches_inline(op, op_type)
-    case .Rel:
+    case .Register:  return reg_matches_inline(op, op_type)
+    case .Memory:  return memory_matches_inline(op, op_type)
+    case .Immediate:  return imm_matches_inline(op, op_type)
+    case .Relative:
         // Respect user's size preference: size=1 -> Rel8, size=4 -> Rel32
         if op.size == 1 { return op_type == .Rel8 }
         if op.size == 4 { return op_type == .Rel32 }
@@ -3312,7 +3311,7 @@ reg_matches_inline :: #force_inline proc "contextless" (op: ^Operand, op_type: O
     return false
 }
 
-mem_matches_inline :: #force_inline proc "contextless" (op: ^Operand, op_type: Op) -> bool {
+memory_matches_inline :: #force_inline proc "contextless" (op: ^Operand, op_type: Op) -> bool {
     #partial switch op_type {
     case .M:        return true  // Any size memory
     case .RM8:      return op.size == 1
@@ -3350,29 +3349,29 @@ imm_matches_inline :: #force_inline proc "contextless" (op: ^Operand, op_type: O
     #partial switch op_type {
     case .Imm8:
         // Full 8-bit range: signed [-128, 127] OR unsigned [0, 255]
-        return op.imm >= -128 && op.imm <= 255
+        return op.immediate >= -128 && op.immediate <= 255
     case .Imm8sx:
         // Sign-extended 8-bit: must be in signed 8-bit range
-        return op.imm >= -128 && op.imm <= 127
+        return op.immediate >= -128 && op.immediate <= 127
     case .Imm16:
         // Full 16-bit range: signed [-32768, 32767] OR unsigned [0, 65535]
-        return op.imm >= -32768 && op.imm <= 65535
+        return op.immediate >= -32768 && op.immediate <= 65535
     case .Imm32:
         // Full 32-bit range: signed [-2147483648, 2147483647] OR unsigned [0, 4294967295]
-        return op.imm >= -2147483648 && op.imm <= 4294967295
+        return op.immediate >= -2147483648 && op.immediate <= 4294967295
     case .Imm64:
         return true  // Any i64 value fits
     }
     return false
 }
 
-get_user_op_inline :: #force_inline proc "contextless" (inst: ^Instruction, enc: ^Enc, slot: int) -> ^Operand {
+get_user_op_inline :: #force_inline proc "contextless" (inst: ^Instruction, enc: ^Encoding, slot: int) -> ^Operand {
     user_idx := 0
     for i in 0..<4 {
         if enc.ops[i] == .None { break }
         if is_implicit_op_inline(enc.ops[i]) { continue }
         if i == slot {
-            if user_idx < int(inst.op_count) {
+            if user_idx < int(inst.operand_count) {
                 return &inst.ops[user_idx]
             }
             return nil
@@ -3391,56 +3390,56 @@ encode_max_code_size :: #force_inline proc "contextless" (n: int) -> int {
     return n * MAX_INST_SIZE
 }
 
-encode_max_reloc_count :: #force_inline proc "contextless" (n: int) -> int {
+encode_max_relocation_count :: #force_inline proc "contextless" (n: int) -> int {
     return n  // At most 1 reloc per instruction
 }
 
 // Create a relative operand referencing a label
 op_label :: #force_inline proc "contextless" (label_id: u32, size: u8 = 4) -> Operand {
-    return Operand{rel = i64(label_id), kind = .Rel, size = size}
+    return Operand{relative = i64(label_id), kind = .Relative, size = size}
 }
 
 // -----------------------------------------------------------------------------
-// SECTION: 7.9 Instruction Builder Helpers  
+// SECTION: 7.9 Instruction Builder Helpers
 // -----------------------------------------------------------------------------
 
 // Convenient instruction builders for common patterns
-inst_r_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, dst, src: Register) -> Instruction {
+inst_r_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination, source: Register) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
-        op_count = 2,
-        ops = {op_reg(dst), op_reg(src), {}, {}},
+        operand_count = 2,
+        ops = {op_reg(destination), op_reg(source), {}, {}},
     }
 }
 
-inst_r_m :: #force_inline proc "contextless" (mnemonic: Mnemonic, dst: Register, src: Mem, size: u8) -> Instruction {
+inst_r_m :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination: Register, source: Mem, size: u8) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
-        op_count = 2,
-        ops = {op_reg(dst), op_mem(src, size), {}, {}},
+        operand_count = 2,
+        ops = {op_reg(destination), op_mem(source, size), {}, {}},
     }
 }
 
-inst_m_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, dst: Mem, size: u8, src: Register) -> Instruction {
+inst_m_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination: Mem, size: u8, source: Register) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
-        op_count = 2,
-        ops = {op_mem(dst, size), op_reg(src), {}, {}},
+        operand_count = 2,
+        ops = {op_mem(destination, size), op_reg(source), {}, {}},
     }
 }
 
-inst_r_i :: #force_inline proc "contextless" (mnemonic: Mnemonic, dst: Register, imm: i64, imm_size: u8) -> Instruction {
+inst_r_i :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination: Register, immediate: i64, immediate_size: u8) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
-        op_count = 2,
-        ops = {op_reg(dst), Operand{imm = imm, kind = .Imm, size = imm_size}, {}, {}},
+        operand_count = 2,
+        ops = {op_reg(destination), Operand{immediate = immediate, kind = .Immediate, size = immediate_size}, {}, {}},
     }
 }
 
 inst_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, r: Register) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
-        op_count = 1,
+        operand_count = 1,
         ops = {op_reg(r), {}, {}, {}},
     }
 }
@@ -3448,7 +3447,7 @@ inst_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, r: Register) -> 
 inst_m :: #force_inline proc "contextless" (mnemonic: Mnemonic, m: Mem, size: u8) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
-        op_count = 1,
+        operand_count = 1,
         ops = {op_mem(m, size), {}, {}, {}},
     }
 }
@@ -3456,66 +3455,62 @@ inst_m :: #force_inline proc "contextless" (mnemonic: Mnemonic, m: Mem, size: u8
 inst_none :: #force_inline proc "contextless" (mnemonic: Mnemonic) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
-        op_count = 0,
+        operand_count = 0,
     }
 }
 
 inst_rel :: #force_inline proc "contextless" (mnemonic: Mnemonic, label_id: u32, size: u8 = 4) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
-        op_count = 1,
+        operand_count = 1,
         ops = {op_label(label_id, size), {}, {}, {}},
     }
 }
 
 // 3-operand register instructions (VEX/EVEX: VADDPS xmm0, xmm1, xmm2)
-inst_r_r_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, dst, src1, src2: Register) -> Instruction {
+inst_r_r_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination, source1, source2: Register) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
-        op_count = 3,
-        ops = {op_reg(dst), op_reg(src1), op_reg(src2), {}},
+        operand_count = 3,
+        ops = {op_reg(destination), op_reg(source1), op_reg(source2), {}},
     }
 }
 
 // 3-operand register-register-memory (VEX/EVEX: VADDPS xmm0, xmm1, [mem])
-inst_r_r_m :: #force_inline proc "contextless" (mnemonic: Mnemonic, dst, src1: Register, src2: Mem, size: u8) -> Instruction {
+inst_r_r_m :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination, source1: Register, source2: Mem, size: u8) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
-        op_count = 3,
-        ops = {op_reg(dst), op_reg(src1), op_mem(src2, size), {}},
+        operand_count = 3,
+        ops = {op_reg(destination), op_reg(source1), op_mem(source2, size), {}},
     }
 }
 
 // 3-operand register-register-immediate (e.g., SHLD r64, r64, imm8)
-inst_r_r_i :: #force_inline proc "contextless" (mnemonic: Mnemonic, dst, src: Register, imm: i64, imm_size: u8) -> Instruction {
+inst_r_r_i :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination, source: Register, immediate: i64, immediate_size: u8) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
-        op_count = 3,
-        ops = {op_reg(dst), op_reg(src), Operand{imm = imm, kind = .Imm, size = imm_size}, {}},
+        operand_count = 3,
+        ops = {op_reg(destination), op_reg(source), Operand{immediate = immediate, kind = .Immediate, size = immediate_size}, {}},
     }
 }
 
 // Memory-immediate (MOV [mem], imm32)
-inst_m_i :: #force_inline proc "contextless" (mnemonic: Mnemonic, dst: Mem, size: u8, imm: i64, imm_size: u8) -> Instruction {
+inst_m_i :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination: Mem, size: u8, immediate: i64, immediate_size: u8) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
-        op_count = 2,
-        ops = {op_mem(dst, size), Operand{imm = imm, kind = .Imm, size = imm_size}, {}, {}},
+        operand_count = 2,
+        ops = {op_mem(destination, size), Operand{immediate = immediate, kind = .Immediate, size = immediate_size}, {}, {}},
     }
 }
 
 // 4-operand register instructions (EVEX with 4 operands)
-inst_r_r_r_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, dst, src1, src2, src3: Register) -> Instruction {
+inst_r_r_r_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination, source1, source2, source3: Register) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
-        op_count = 4,
-        ops = {op_reg(dst), op_reg(src1), op_reg(src2), op_reg(src3)},
+        operand_count = 4,
+        ops = {op_reg(destination), op_reg(source1), op_reg(source2), op_reg(source3)},
     }
 }
-
-// Legacy compatibility type alias
-Relocation :: Reloc
-
 // -----------------------------------------------------------------------------
 // SECTION: 7.10 Dynamic Array Builders
 // -----------------------------------------------------------------------------
@@ -3584,48 +3579,48 @@ emit_r :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnem
     append(instructions, inst_r(mnemonic, r))
 }
 
-emit_rr :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, dst, src: Register) {
-    append(instructions, inst_r_r(mnemonic, dst, src))
+emit_rr :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, destination, source: Register) {
+    append(instructions, inst_r_r(mnemonic, destination, source))
 }
 
-emit_ri :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, dst: Register, imm: i64, imm_size: u8) {
-    append(instructions, inst_r_i(mnemonic, dst, imm, imm_size))
+emit_ri :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, destination: Register, immediate: i64, immediate_size: u8) {
+    append(instructions, inst_r_i(mnemonic, destination, immediate, immediate_size))
 }
 
-emit_rm :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, dst: Register, src: Mem, size: u8) {
-    append(instructions, inst_r_m(mnemonic, dst, src, size))
+emit_rm :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, destination: Register, source: Mem, size: u8) {
+    append(instructions, inst_r_m(mnemonic, destination, source, size))
 }
 
-emit_mr :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, dst: Mem, size: u8, src: Register) {
-    append(instructions, inst_m_r(mnemonic, dst, size, src))
+emit_mr :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, destination: Mem, size: u8, source: Register) {
+    append(instructions, inst_m_r(mnemonic, destination, size, source))
 }
 
 emit_m :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, m: Mem, size: u8) {
     append(instructions, inst_m(mnemonic, m, size))
 }
 
-emit_mi :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, dst: Mem, size: u8, imm: i64, imm_size: u8) {
-    append(instructions, inst_m_i(mnemonic, dst, size, imm, imm_size))
+emit_mi :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, destination: Mem, size: u8, immediate: i64, immediate_size: u8) {
+    append(instructions, inst_m_i(mnemonic, destination, size, immediate, immediate_size))
 }
 
 emit_rel :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, label_id: u32, size: u8 = 4) {
     append(instructions, inst_rel(mnemonic, label_id, size))
 }
 
-emit_rrr :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, dst, src1, src2: Register) {
-    append(instructions, inst_r_r_r(mnemonic, dst, src1, src2))
+emit_rrr :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, destination, source1, source2: Register) {
+    append(instructions, inst_r_r_r(mnemonic, destination, source1, source2))
 }
 
-emit_rrm :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, dst, src1: Register, src2: Mem, size: u8) {
-    append(instructions, inst_r_r_m(mnemonic, dst, src1, src2, size))
+emit_rrm :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, destination, source1: Register, source2: Mem, size: u8) {
+    append(instructions, inst_r_r_m(mnemonic, destination, source1, source2, size))
 }
 
-emit_rri :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, dst, src: Register, imm: i64, imm_size: u8) {
-    append(instructions, inst_r_r_i(mnemonic, dst, src, imm, imm_size))
+emit_rri :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, destination, source: Register, immediate: i64, immediate_size: u8) {
+    append(instructions, inst_r_r_i(mnemonic, destination, source, immediate, immediate_size))
 }
 
-emit_rrrr :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, dst, src1, src2, src3: Register) {
-    append(instructions, inst_r_r_r_r(mnemonic, dst, src1, src2, src3))
+emit_rrrr :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, destination, source1, source2, source3: Register) {
+    append(instructions, inst_r_r_r_r(mnemonic, destination, source1, source2, source3))
 }
 
 
@@ -3653,9 +3648,9 @@ Instruction_Info :: struct {
     // Prefix info
     rex: u8,                // REX byte (0 if none)
     has_lock: bool,
-    rep: Rep,               // Rep prefix (uses same enum as Inst_Flags)
+    rep: Rep,               // Rep prefix (uses same enum as Instruction_Flags)
     segment: Register,      // Segment override (NONE if none)
-    
+
     // VEX/EVEX info
     vex_type: Vex_Type,
     vex_l: Vex_L,
@@ -3668,13 +3663,13 @@ Instruction_Info :: struct {
 
 
 // -----------------------------------------------------------------------------
-// 8.2 Decoder ST_Regate
+// 8.2 Decoder STate
 // -----------------------------------------------------------------------------
 
-Decoder_ST_Regate :: struct {
+Decoder_STate :: struct {
     data: []u8,             // Input bytes
-    pos: int,               // Current position
-    
+    position: int,          // Current position
+
     // Decoded prefix state
     rex: u8,
     prefix_66: bool,
@@ -3683,10 +3678,10 @@ Decoder_ST_Regate :: struct {
     prefix_67: bool,        // Address size override
     segment: Register,
     has_lock: bool,
-    
+
     // +r opcode encoding
     opcode_reg: u8,         // Register encoded in low 3 bits of opcode
-    
+
     // VEX/EVEX state
     vex_type: Vex_Type,
     vex_r: bool,            // VEX.R (inverted)
@@ -3697,7 +3692,7 @@ Decoder_ST_Regate :: struct {
     vex_vvvv: u8,           // VEX.vvvv register
     vex_pp: u8,             // VEX.pp (implied prefix)
     vex_mmmmm: u8,          // VEX.mmmmm (implied escape)
-    
+
     // EVEX specific
     evex_r2: bool,          // EVEX.R'
     evex_v2: bool,          // EVEX.V'
@@ -3741,19 +3736,19 @@ PREFIX_TYPE_TABLE := [256]u8{
 // Segment register lookup for prefix types 4-9
 PREFIX_SEGMENT_TABLE := [6]Register{ES, CS, SS, DS, FS, GS}
 
-decode_prefixes :: #force_inline proc(state: ^Decoder_ST_Regate) -> Error_Code {
+decode_prefixes :: #force_inline proc(state: ^Decoder_STate) -> Error_Code {
     data := state.data
-    pos := state.pos
-    data_len := len(data)
-    
-    for prefix_count := 0; pos < data_len && prefix_count < 15; prefix_count += 1 {
+    pos := state.position
+    data_length := len(data)
+
+    for prefix_count := 0; pos < data_length && prefix_count < 15; prefix_count += 1 {
         b := data[pos]
         ptype := PREFIX_TYPE_TABLE[b]
-        
+
         switch ptype {
         case 0:
             // Not a prefix, done
-            state.pos = pos
+            state.position = pos
             return .None
         case 1:
             state.has_lock = true
@@ -3777,33 +3772,33 @@ decode_prefixes :: #force_inline proc(state: ^Decoder_ST_Regate) -> Error_Code {
             state.rex = b
             pos += 1
         case 13:
-            state.pos = pos
+            state.position = pos
             return decode_vex2(state)
         case 14:
-            state.pos = pos
+            state.position = pos
             return decode_vex3(state)
         case 15:
-            state.pos = pos
+            state.position = pos
             return decode_evex(state)
         }
     }
-    
-    state.pos = pos
-    return pos < data_len ? .None : .Too_Many_Prefixes
+
+    state.position = pos
+    return pos < data_length ? .None : .Too_Many_Prefixes
 }
 
 // -----------------------------------------------------------------------------
 // 8.4 VEX/EVEX Prefix Decoding
 // -----------------------------------------------------------------------------
 
-decode_vex2 :: #force_inline proc(state: ^Decoder_ST_Regate) -> Error_Code {
-    if state.pos + 2 > len(state.data) {
+decode_vex2 :: #force_inline proc(state: ^Decoder_STate) -> Error_Code {
+    if state.position + 2 > len(state.data) {
         return .Buffer_Too_Short
     }
-    
-    b1 := state.data[state.pos + 1]
-    state.pos += 2
-    
+
+    b1 := state.data[state.position + 1]
+    state.position += 2
+
     state.vex_type = .VEX
     state.vex_r = (b1 & 0x80) == 0      // true = extend (bit was 0)
     state.vex_x = false                  // Implied 1 in 2-byte VEX = no extend
@@ -3813,21 +3808,21 @@ decode_vex2 :: #force_inline proc(state: ^Decoder_ST_Regate) -> Error_Code {
     state.vex_pp = b1 & 0x03
     state.vex_mmmmm = 1                  // Implied 0F escape
     state.vex_w = false                  // Implied 0 in 2-byte VEX
-    
+
     return .None
 }
 
-decode_vex3 :: #force_inline proc(state: ^Decoder_ST_Regate) -> Error_Code {
-    if state.pos + 3 > len(state.data) {
+decode_vex3 :: #force_inline proc(state: ^Decoder_STate) -> Error_Code {
+    if state.position + 3 > len(state.data) {
         return .Buffer_Too_Short
     }
-    
+
     data := state.data
-    pos := state.pos
+    pos := state.position
     b1 := data[pos + 1]
     b2 := data[pos + 2]
-    state.pos = pos + 3
-    
+    state.position = pos + 3
+
     state.vex_type = .VEX
     state.vex_r = (b1 & 0x80) == 0      // Inverted
     state.vex_x = (b1 & 0x40) == 0      // Inverted
@@ -3837,22 +3832,22 @@ decode_vex3 :: #force_inline proc(state: ^Decoder_ST_Regate) -> Error_Code {
     state.vex_vvvv = (b2 >> 3) & 0x0F
     state.vex_l = (b2 >> 2) & 0x01
     state.vex_pp = b2 & 0x03
-    
+
     return .None
 }
 
-decode_evex :: #force_inline proc(state: ^Decoder_ST_Regate) -> Error_Code {
-    if state.pos + 4 > len(state.data) {
+decode_evex :: #force_inline proc(state: ^Decoder_STate) -> Error_Code {
+    if state.position + 4 > len(state.data) {
         return .Buffer_Too_Short
     }
-    
+
     data := state.data
-    pos := state.pos
+    pos := state.position
     b1 := data[pos + 1]
     b2 := data[pos + 2]
     b3 := data[pos + 3]
-    state.pos = pos + 4
-    
+    state.position = pos + 4
+
     state.vex_type = .EVEX
     // Byte 1: R, X, B, R', 0, 0, m, m
     state.vex_r = (b1 & 0x80) == 0      // Inverted
@@ -3870,7 +3865,7 @@ decode_evex :: #force_inline proc(state: ^Decoder_ST_Regate) -> Error_Code {
     state.evex_b = (b3 & 0x10) != 0
     state.evex_v2 = (b3 & 0x08) == 0    // Inverted (V')
     state.evex_aaa = b3 & 0x07
-    
+
     return .None
 }
 
@@ -3878,49 +3873,49 @@ decode_evex :: #force_inline proc(state: ^Decoder_ST_Regate) -> Error_Code {
 // 8.5 Opcode Decoding
 // -----------------------------------------------------------------------------
 
-decode_opcode :: proc(state: ^Decoder_ST_Regate) -> (entry: ^Decode_Entry, vex_entry: ^VEX_Decode_Entry, err: Error_Code) {
-    if state.pos >= len(state.data) {
+decode_opcode :: proc(state: ^Decoder_STate) -> (entry: ^Decode_Entry, vex_entry: ^VEX_Decode_Entry, err: Error_Code) {
+    if state.position >= len(state.data) {
         return nil, nil, .Buffer_Too_Short
     }
-    
+
     // Handle VEX/EVEX encoded instructions
     if state.vex_type != .None {
         return decode_opcode_vex(state)
     }
-    
+
     // Legacy instruction decoding
-    opcode := state.data[state.pos]
-    state.pos += 1
-    
+    opcode := state.data[state.position]
+    state.position += 1
+
     esc := Esc.None
-    
+
     // Check for escape sequences
     if opcode == 0x0F {
-        if state.pos >= len(state.data) {
+        if state.position >= len(state.data) {
             return nil, nil, .Buffer_Too_Short
         }
-        opcode = state.data[state.pos]
-        state.pos += 1
-        
+        opcode = state.data[state.position]
+        state.position += 1
+
         if opcode == 0x38 {
-            if state.pos >= len(state.data) {
+            if state.position >= len(state.data) {
                 return nil, nil, .Buffer_Too_Short
             }
-            opcode = state.data[state.pos]
-            state.pos += 1
+            opcode = state.data[state.position]
+            state.position += 1
             esc = ._0F38
         } else if opcode == 0x3A {
-            if state.pos >= len(state.data) {
+            if state.position >= len(state.data) {
                 return nil, nil, .Buffer_Too_Short
             }
-            opcode = state.data[state.pos]
-            state.pos += 1
+            opcode = state.data[state.position]
+            state.position += 1
             esc = ._0F3A
         } else {
             esc = ._0F
         }
     }
-    
+
     // Determine mandatory prefix
     // For legacy (no escape), 0x66 is operand size override, not mandatory prefix
     // For 0F/0F38/0F3A, 0x66 can be mandatory prefix - try with prefix first, fallback to no prefix
@@ -3928,7 +3923,7 @@ decode_opcode :: proc(state: ^Decoder_ST_Regate) -> (entry: ^Decode_Entry, vex_e
     if state.prefix_66 { prefix = 1 }
     else if state.prefix_f3 { prefix = 2 }
     else if state.prefix_f2 { prefix = 3 }
-    
+
     // Look up in index table
     idx: Decode_Index
     switch esc {
@@ -3952,26 +3947,26 @@ decode_opcode :: proc(state: ^Decoder_ST_Regate) -> (entry: ^Decode_Entry, vex_e
             idx = DECODE_INDEX_ESC_0F3A[0][opcode]
         }
     }
-    
+
     // If not found, try +r encoding (opcode with register in low 3 bits)
     if idx.count == 0 && esc == .None {
         base_opcode := opcode & 0xF8  // Mask off low 3 bits
         idx = DECODE_INDEX_LEGACY[prefix][base_opcode]
-        
+
         // Check if this is actually an Op_R encoding
         if idx.count > 0 {
             first := &LEGACY_DECODE_ENTRIES[idx.start]
             if first.enc[0] == .Op_R {
-                // ST_Regore the register number for later operand decoding
+                // STore the register number for later operand decoding
                 state.opcode_reg = opcode & 0x07
-                
+
                 // For Op_R with multiple entries (e.g., PUSH/POP with R64 and R16),
                 // select based on prefix_66 and default_64 flag
                 if idx.count > 1 {
                     for i in 0..<int(idx.count) {
                         e := &LEGACY_DECODE_ENTRIES[int(idx.start) + i]
                         op0 := e.ops[0]
-                        
+
                         if state.prefix_66 {
                             if op0 == .R16 {
                                 return e, nil, .None
@@ -3989,11 +3984,11 @@ decode_opcode :: proc(state: ^Decoder_ST_Regate) -> (entry: ^Decode_Entry, vex_e
         }
         return nil, nil, .Invalid_Opcode
     }
-    
+
     if idx.count == 0 {
         return nil, nil, .Invalid_Opcode
     }
-    
+
     // Check if this is a +r encoding (register in low 3 bits of opcode)
     // This needs to be checked BEFORE the ModR/M disambiguation
     first_entry := &LEGACY_DECODE_ENTRIES[idx.start]
@@ -4016,7 +4011,7 @@ decode_opcode :: proc(state: ^Decoder_ST_Regate) -> (entry: ^Decode_Entry, vex_e
                 }
             }
         }
-        
+
         // For Op_R with multiple entries (e.g., PUSH/POP with R64 and R16 variants),
         // we need to select based on prefix_66 and default_64 flag
         if idx.count > 1 {
@@ -4025,7 +4020,7 @@ decode_opcode :: proc(state: ^Decoder_ST_Regate) -> (entry: ^Decode_Entry, vex_e
             for i in 0..<int(idx.count) {
                 e := &LEGACY_DECODE_ENTRIES[int(idx.start) + i]
                 op0 := e.ops[0]
-                
+
                 if state.prefix_66 {
                     // 16-bit operand requested
                     if op0 == .R16 {
@@ -4042,17 +4037,17 @@ decode_opcode :: proc(state: ^Decoder_ST_Regate) -> (entry: ^Decode_Entry, vex_e
         }
         return first_entry, nil, .None
     }
-    
+
     // If there's a ModR/M extension, we need to peek at it
     if idx.count > 1 {
         // Multiple entries - need to disambiguate by ModR/M.reg field and operand size
         // Peek at ModR/M byte (don't consume it yet)
-        if state.pos >= len(state.data) {
+        if state.position >= len(state.data) {
             return nil, nil, .Buffer_Too_Short
         }
-        modrm := state.data[state.pos]
+        modrm := state.data[state.position]
         modrm_reg := (modrm >> 3) & 0x07
-        
+
         // Determine target operand size based on prefixes
         // REX.W -> 64-bit, 0x66 -> 16-bit, default -> 32-bit
         target_size: Op = .RM32  // default
@@ -4061,19 +4056,19 @@ decode_opcode :: proc(state: ^Decoder_ST_Regate) -> (entry: ^Decode_Entry, vex_e
         } else if state.prefix_66 {
             target_size = .RM16
         }
-        
+
         // Search for matching entry based on extension field AND operand size
         for i in 0..<int(idx.count) {
             e := &LEGACY_DECODE_ENTRIES[int(idx.start) + i]
-            
+
             // Check if extension matches (or entry doesn't use extension)
             ext_matches := e.ext == 0xFF || e.ext == modrm_reg
             if !ext_matches { continue }
-            
+
             // Check if operand size matches
             op0 := e.ops[0]
             size_matches := false
-            
+
             #partial switch target_size {
             case .RM64:
                 size_matches = op0 == .RM64 || op0 == .R64 || op0 == .RAX_Impl
@@ -4082,12 +4077,12 @@ decode_opcode :: proc(state: ^Decoder_ST_Regate) -> (entry: ^Decode_Entry, vex_e
             case .RM32:
                 size_matches = op0 == .RM32 || op0 == .R32 || op0 == .EAX_Impl
             }
-            
+
             if size_matches {
                 return e, nil, .None
             }
         }
-        
+
         // Fall back to first entry with matching extension
         for i in 0..<int(idx.count) {
             e := &LEGACY_DECODE_ENTRIES[int(idx.start) + i]
@@ -4095,34 +4090,34 @@ decode_opcode :: proc(state: ^Decoder_ST_Regate) -> (entry: ^Decode_Entry, vex_e
                 return e, nil, .None
             }
         }
-        
+
         return &LEGACY_DECODE_ENTRIES[idx.start], nil, .None
     }
-    
+
     return &LEGACY_DECODE_ENTRIES[idx.start], nil, .None
 }
 
-decode_opcode_vex :: #force_inline proc(state: ^Decoder_ST_Regate) -> (entry: ^Decode_Entry, vex_entry: ^VEX_Decode_Entry, err: Error_Code) {
-    if state.pos >= len(state.data) {
+decode_opcode_vex :: #force_inline proc(state: ^Decoder_STate) -> (entry: ^Decode_Entry, vex_entry: ^VEX_Decode_Entry, err: Error_Code) {
+    if state.position >= len(state.data) {
         return nil, nil, .Buffer_Too_Short
     }
-    
-    opcode := state.data[state.pos]
-    state.pos += 1
-    
+
+    opcode := state.data[state.position]
+    state.position += 1
+
     // Determine escape index from VEX.mmmmm (1=0F, 2=0F38, 3=0F3A -> 0, 1, 2)
     esc_idx := state.vex_mmmmm - 1
     if esc_idx > 2 {
         return nil, nil, .Invalid_VEX
     }
-    
+
     // Determine prefix from VEX.pp (0=none, 1=66, 2=F3, 3=F2)
     prefix := state.vex_pp
-    
+
     // Use indexed lookup for O(1) opcode resolution
     idx: Decode_Index
     entries: []VEX_Decode_Entry
-    
+
     if state.vex_type == .EVEX {
         switch esc_idx {
         case 0: idx = EVEX_INDEX_0F[prefix][opcode]
@@ -4138,31 +4133,31 @@ decode_opcode_vex :: #force_inline proc(state: ^Decoder_ST_Regate) -> (entry: ^D
         }
         entries = VEX_DECODE_ENTRIES[:]
     }
-    
+
     if idx.count == 0 {
         return nil, nil, .Invalid_Opcode
     }
-    
+
     // Search within the indexed range for VEX.W and VEX.L match
     for i in 0..<int(idx.count) {
         e := &entries[int(idx.start) + i]
-        
+
         // Check VEX.W constraint
-        w_match := e.vex_w == .WIG || 
+        w_match := e.vex_w == .WIG ||
                    (e.vex_w == .W0 && !state.vex_w) ||
                    (e.vex_w == .W1 && state.vex_w)
         if !w_match { continue }
-        
+
         // Check VEX.L constraint
         l_match := e.vex_l == .LIG ||
                    (e.vex_l == .L0 && state.vex_l == 0) ||
                    (e.vex_l == .L1 && state.vex_l == 1) ||
                    (e.vex_l == .L2 && state.vex_l == 2)
         if !l_match { continue }
-        
+
         return nil, e, .None
     }
-    
+
     return nil, nil, .Invalid_Opcode
 }
 
@@ -4170,9 +4165,9 @@ decode_opcode_vex :: #force_inline proc(state: ^Decoder_ST_Regate) -> (entry: ^D
 // 8.6 Operand Decoding
 // -----------------------------------------------------------------------------
 
-decode_operands :: proc(state: ^Decoder_ST_Regate, entry: ^Decode_Entry) -> (inst: Instruction, err: Error_Code) {
+decode_operands :: proc(state: ^Decoder_STate, entry: ^Decode_Entry) -> (inst: Instruction, err: Error_Code) {
     inst.mnemonic = entry.mnemonic
-    
+
     // Check if we need ModR/M
     needs_modrm := false
     for i in 0..<4 {
@@ -4182,266 +4177,266 @@ decode_operands :: proc(state: ^Decoder_ST_Regate, entry: ^Decode_Entry) -> (ins
             break
         }
     }
-    
+
     modrm: u8 = 0
     modrm_info: ModRM_Info
     sib: u8 = 0
     sib_info: SIB_Info
     has_sib := false
-    
+
     if needs_modrm {
-        if state.pos >= len(state.data) {
+        if state.position >= len(state.data) {
             return {}, .Buffer_Too_Short
         }
-        modrm = state.data[state.pos]
-        state.pos += 1
+        modrm = state.data[state.position]
+        state.position += 1
         modrm_info = MODRM_TABLE[modrm]
-        
+
         // Check for ModR/M reg extension match
         if entry.ext != 0xFF {
             if modrm_info.reg != entry.ext {
                 return {}, .Invalid_ModRM
             }
         }
-        
+
         // Parse SIB if needed
         if modrm_info.has_sib {
-            if state.pos >= len(state.data) {
+            if state.position >= len(state.data) {
                 return {}, .Buffer_Too_Short
             }
-            sib = state.data[state.pos]
-            state.pos += 1
+            sib = state.data[state.position]
+            state.position += 1
             sib_info = SIB_TABLE[sib]
             has_sib = true
         }
     }
-    
+
     // Decode each operand
     for i in 0..<4 {
         op_type := entry.ops[i]
         op_enc := entry.enc[i]
-        
+
         if op_type == .None {
             break
         }
-        
+
         inst.ops[i], err = decode_single_operand(state, op_type, op_enc, modrm_info, sib_info, has_sib)
         if err != .None {
             return {}, err
         }
-        inst.op_count += 1
+        inst.operand_count += 1
     }
-    
+
     return inst, .None
 }
 
-decode_operands_vex :: proc(state: ^Decoder_ST_Regate, entry: ^VEX_Decode_Entry) -> (inst: Instruction, err: Error_Code) {
+decode_operands_vex :: proc(state: ^Decoder_STate, entry: ^VEX_Decode_Entry) -> (inst: Instruction, err: Error_Code) {
     inst.mnemonic = entry.mnemonic
-    
+
     // VEX instructions always have ModR/M
-    if state.pos >= len(state.data) {
+    if state.position >= len(state.data) {
         return {}, .Buffer_Too_Short
     }
-    modrm := state.data[state.pos]
-    state.pos += 1
+    modrm := state.data[state.position]
+    state.position += 1
     modrm_info := MODRM_TABLE[modrm]
-    
+
     sib: u8 = 0
     sib_info: SIB_Info
     has_sib := false
-    
+
     if modrm_info.has_sib {
-        if state.pos >= len(state.data) {
+        if state.position >= len(state.data) {
             return {}, .Buffer_Too_Short
         }
-        sib = state.data[state.pos]
-        state.pos += 1
+        sib = state.data[state.position]
+        state.position += 1
         sib_info = SIB_TABLE[sib]
         has_sib = true
     }
-    
+
     // Decode each operand
     for i in 0..<4 {
         op_type := entry.ops[i]
         op_enc := entry.enc[i]
-        
+
         if op_type == .None {
             break
         }
-        
+
         inst.ops[i], err = decode_single_operand_vex(state, op_type, op_enc, modrm_info, sib_info, has_sib)
         if err != .None {
             return {}, err
         }
-        inst.op_count += 1
+        inst.operand_count += 1
     }
-    
+
     return inst, .None
 }
 
-decode_single_operand :: proc(state: ^Decoder_ST_Regate, op_type: Op, op_enc: Op_En, 
+decode_single_operand :: proc(state: ^Decoder_STate, op_type: Op, op_enc: Op_En,
                                modrm_info: ModRM_Info, sib_info: SIB_Info, has_sib: bool) -> (op: Operand, err: Error_Code) {
-    
+
     #partial switch op_enc {
     case .None:
         return {}, .None
-        
-    case .Reg:
+
+    case .Register:
         // Register encoded in ModR/M.reg
-        reg_num := modrm_info.reg
+        register_number := modrm_info.reg
         if state.rex & 0x04 != 0 {  // REX.R
-            reg_num += 8
+            register_number += 8
         }
-        reg := decode_register(reg_num, op_type, state.rex)
+        reg := decode_register(register_number, op_type, state.rex)
         return op_reg(reg), .None
-        
+
     case .MR:
         // Register or memory in ModR/M.rm
         if modrm_info.mod == 3 {
             // Register
-            reg_num := modrm_info.rm
+            register_number := modrm_info.rm
             if state.rex & 0x01 != 0 {  // REX.B
-                reg_num += 8
+                register_number += 8
             }
-            reg := decode_register(reg_num, op_type, state.rex)
+            reg := decode_register(register_number, op_type, state.rex)
             return op_reg(reg), .None
         } else {
             // Memory
             return decode_memory_operand(state, modrm_info, sib_info, has_sib, op_type)
         }
-        
+
     case .Ib:
         // 8-bit immediate or rel8
-        if state.pos >= len(state.data) {
+        if state.position >= len(state.data) {
             return {}, .Buffer_Too_Short
         }
-        imm := i64(i8(state.data[state.pos]))
-        state.pos += 1
+        immediate_value := i64(i8(state.data[state.position]))
+        state.position += 1
         if op_type == .Rel8 {
-            return Operand{kind = .Rel, rel = imm, size = 1}, .None
+            return Operand{kind = .Relative, relative = immediate_value, size = 1}, .None
         }
-        return Operand{kind = .Imm, imm = imm, size = 1}, .None
-        
+        return Operand{kind = .Immediate, immediate = immediate_value, size = 1}, .None
+
     case .Iw:
         // 16-bit immediate
-        if state.pos + 2 > len(state.data) {
+        if state.position + 2 > len(state.data) {
             return {}, .Buffer_Too_Short
         }
-        imm := i64(i16(u16(state.data[state.pos]) | u16(state.data[state.pos+1]) << 8))
-        state.pos += 2
-        return Operand{kind = .Imm, imm = imm, size = 2}, .None
-        
+        immediate_value := i64(i16(u16(state.data[state.position]) | u16(state.data[state.position+1]) << 8))
+        state.position += 2
+        return Operand{kind = .Immediate, immediate = immediate_value, size = 2}, .None
+
     case .Id:
         // 32-bit immediate or rel32
-        if state.pos + 4 > len(state.data) {
+        if state.position + 4 > len(state.data) {
             return {}, .Buffer_Too_Short
         }
-        imm := i64(i32(u32(state.data[state.pos]) | 
-                       u32(state.data[state.pos+1]) << 8 |
-                       u32(state.data[state.pos+2]) << 16 |
-                       u32(state.data[state.pos+3]) << 24))
-        state.pos += 4
+        immediate_value := i64(i32(u32(state.data[state.position]) |
+                       u32(state.data[state.position+1]) << 8 |
+                       u32(state.data[state.position+2]) << 16 |
+                       u32(state.data[state.position+3]) << 24))
+        state.position += 4
         if op_type == .Rel32 {
-            return Operand{kind = .Rel, rel = imm, size = 4}, .None
+            return Operand{kind = .Relative, relative = immediate_value, size = 4}, .None
         }
-        return Operand{kind = .Imm, imm = imm, size = 4}, .None
-        
+        return Operand{kind = .Immediate, immediate = immediate_value, size = 4}, .None
+
     case .Iq:
         // 64-bit immediate
-        if state.pos + 8 > len(state.data) {
+        if state.position + 8 > len(state.data) {
             return {}, .Buffer_Too_Short
         }
-        imm := i64(u64(state.data[state.pos]) |
-                   u64(state.data[state.pos+1]) << 8 |
-                   u64(state.data[state.pos+2]) << 16 |
-                   u64(state.data[state.pos+3]) << 24 |
-                   u64(state.data[state.pos+4]) << 32 |
-                   u64(state.data[state.pos+5]) << 40 |
-                   u64(state.data[state.pos+6]) << 48 |
-                   u64(state.data[state.pos+7]) << 56)
-        state.pos += 8
-        return Operand{kind = .Imm, imm = imm, size = 8}, .None
-        
+        immediate_value := i64(u64(state.data[state.position]) |
+                   u64(state.data[state.position+1]) << 8 |
+                   u64(state.data[state.position+2]) << 16 |
+                   u64(state.data[state.position+3]) << 24 |
+                   u64(state.data[state.position+4]) << 32 |
+                   u64(state.data[state.position+5]) << 40 |
+                   u64(state.data[state.position+6]) << 48 |
+                   u64(state.data[state.position+7]) << 56)
+        state.position += 8
+        return Operand{kind = .Immediate, immediate = immediate_value, size = 8}, .None
+
     case .Impl:
         // Implicit register - decode from operand type
         return decode_implicit_operand(op_type), .None
-        
+
     case .Op_R:
         // Register encoded in low 3 bits of opcode
-        reg_num := state.opcode_reg
+        register_number := state.opcode_reg
         if state.rex & 0x01 != 0 {  // REX.B extends the register
-            reg_num += 8
+            register_number += 8
         }
-        reg := decode_register(reg_num, op_type, state.rex)
+        reg := decode_register(register_number, op_type, state.rex)
         return op_reg(reg), .None
-        
+
     case .Vvvv:
         // VEX.vvvv register
-        reg_num := 15 - state.vex_vvvv
+        register_number := 15 - state.vex_vvvv
         if state.evex_v2 {
-            reg_num += 16
+            register_number += 16
         }
-        reg := decode_register(reg_num, op_type, state.rex)
+        reg := decode_register(register_number, op_type, state.rex)
         return op_reg(reg), .None
-        
+
     case .IS4:
         // Immediate byte with register in high 4 bits
-        if state.pos >= len(state.data) {
+        if state.position >= len(state.data) {
             return {}, .Buffer_Too_Short
         }
-        imm := state.data[state.pos]
-        state.pos += 1
-        reg_num := (imm >> 4) & 0x0F
-        reg := decode_register(reg_num, op_type, state.rex)
+        immediate_byte := state.data[state.position]
+        state.position += 1
+        register_number := (immediate_byte >> 4) & 0x0F
+        reg := decode_register(register_number, op_type, state.rex)
         return op_reg(reg), .None
-        
+
     case .AAA:
         // EVEX opmask - already decoded in state
         return {}, .None
     }
-    
+
     return {}, .None
 }
 
-decode_single_operand_vex :: proc(state: ^Decoder_ST_Regate, op_type: Op, op_enc: Op_En,
+decode_single_operand_vex :: proc(state: ^Decoder_STate, op_type: Op, op_enc: Op_En,
                                    modrm_info: ModRM_Info, sib_info: SIB_Info, has_sib: bool) -> (op: Operand, err: Error_Code) {
-    
+
     #partial switch op_enc {
-    case .Reg:
+    case .Register:
         // Register in ModR/M.reg, extended by VEX.R
         // vex_r is true when the encoded bit is 0, meaning extension is active
-        reg_num := modrm_info.reg
+        register_number := modrm_info.reg
         if state.vex_r {  // vex_r=true means extend (bit was 0 in inverted encoding)
-            reg_num += 8
+            register_number += 8
         }
         if state.vex_type == .EVEX && state.evex_r2 {  // evex_r2=true means extend
-            reg_num += 16
+            register_number += 16
         }
-        reg := decode_register(reg_num, op_type, 0)
+        reg := decode_register(register_number, op_type, 0)
         return op_reg(reg), .None
-        
+
     case .MR:
         if modrm_info.mod == 3 {
             // Register in ModR/M.rm, extended by VEX.B
             // vex_b is true when the encoded bit is 0, meaning extension is active
-            reg_num := modrm_info.rm
+            register_number := modrm_info.rm
             if state.vex_b {  // vex_b=true means extend
-                reg_num += 8
+                register_number += 8
             }
-            reg := decode_register(reg_num, op_type, 0)
+            reg := decode_register(register_number, op_type, 0)
             return op_reg(reg), .None
         } else {
             return decode_memory_operand(state, modrm_info, sib_info, has_sib, op_type)
         }
-        
+
     case .Vvvv:
-        reg_num := 15 - state.vex_vvvv
+        register_number := 15 - state.vex_vvvv
         if state.vex_type == .EVEX && state.evex_v2 {
-            reg_num += 16
+            register_number += 16
         }
-        reg := decode_register(reg_num, op_type, 0)
+        reg := decode_register(register_number, op_type, 0)
         return op_reg(reg), .None
-        
+
     case:
         // Fall back to legacy handling
         return decode_single_operand(state, op_type, op_enc, modrm_info, sib_info, has_sib)
@@ -4452,35 +4447,35 @@ decode_single_operand_vex :: proc(state: ^Decoder_ST_Regate, op_type: Op, op_enc
 // 8.7 Memory Operand Decoding
 // -----------------------------------------------------------------------------
 
-decode_memory_operand :: proc(state: ^Decoder_ST_Regate, modrm_info: ModRM_Info, 
+decode_memory_operand :: proc(state: ^Decoder_STate, modrm_info: ModRM_Info,
                                sib_info: SIB_Info, has_sib: bool, op_type: Op) -> (op: Operand, err: Error_Code) {
-    
+
     base_reg := NONE
     index_reg := NONE
     scale: u8 = 1
-    disp: i32 = 0
-    
+    displacement: i32 = 0
+
     if has_sib {
         // SIB addressing
-        base_num := sib_info.base
+        base_number := sib_info.base
         if state.rex & 0x01 != 0 {  // REX.B
-            base_num += 8
+            base_number += 8
         }
-        
-        // Special case: base=5 with mod=0 means no base (disp32 only)
+
+        // Special case: base=5 with mod=0 means no base (displacement32 only)
         if sib_info.base == 5 && modrm_info.mod == 0 {
             base_reg = NONE
         } else {
-            base_reg = gpr64_from_num(base_num)
+            base_reg = gpr64_from_num(base_number)
         }
-        
+
         // Index register (0xFF means no index)
         if sib_info.index != 0xFF {
-            index_num := sib_info.index
+            index_number := sib_info.index
             if state.rex & 0x02 != 0 {  // REX.X
-                index_num += 8
+                index_number += 8
             }
-            index_reg = gpr64_from_num(index_num)
+            index_reg = gpr64_from_num(index_number)
             scale = sib_info.scale
         }
     } else {
@@ -4489,37 +4484,37 @@ decode_memory_operand :: proc(state: ^Decoder_ST_Regate, modrm_info: ModRM_Info,
             // RIP-relative
             base_reg = RIP
         } else {
-            base_num := modrm_info.rm
+            base_number := modrm_info.rm
             if state.rex & 0x01 != 0 {  // REX.B
-                base_num += 8
+                base_number += 8
             }
-            base_reg = gpr64_from_num(base_num)
+            base_reg = gpr64_from_num(base_number)
         }
     }
-    
+
     // Read displacement
-    if modrm_info.disp_size == 1 {
-        if state.pos >= len(state.data) {
+    if modrm_info.displacement_size == 1 {
+        if state.position >= len(state.data) {
             return {}, .Buffer_Too_Short
         }
-        disp = i32(i8(state.data[state.pos]))
-        state.pos += 1
-    } else if modrm_info.disp_size == 4 {
-        if state.pos + 4 > len(state.data) {
+        displacement = i32(i8(state.data[state.position]))
+        state.position += 1
+    } else if modrm_info.displacement_size == 4 {
+        if state.position + 4 > len(state.data) {
             return {}, .Buffer_Too_Short
         }
-        disp = i32(u32(state.data[state.pos]) |
-                   u32(state.data[state.pos+1]) << 8 |
-                   u32(state.data[state.pos+2]) << 16 |
-                   u32(state.data[state.pos+3]) << 24)
-        state.pos += 4
+        displacement = i32(u32(state.data[state.position]) |
+                   u32(state.data[state.position+1]) << 8 |
+                   u32(state.data[state.position+2]) << 16 |
+                   u32(state.data[state.position+3]) << 24)
+        state.position += 4
     }
-    
+
     // Determine operand size from op_type
     size := op_type_to_size(op_type)
-    
-    mem := mem_make(base_reg, index_reg, scale, disp, NONE)
-    
+
+    mem := memory_make(base_reg, index_reg, scale, displacement, NONE)
+
     return op_mem(mem, size), .None
 }
 
@@ -4676,7 +4671,7 @@ Decode_Result :: struct {
 //
 decode :: proc(
     data:         []u8,
-    relocs:       []Reloc,
+    relocs:       []Relocation,
     instructions: ^[dynamic]Instruction,
     inst_info:    ^[dynamic]Instruction_Info,
     label_defs:   ^[dynamic]Label_Def,
@@ -4685,74 +4680,74 @@ decode :: proc(
     if len(data) == 0 {
         return Decode_Result{success = true}
     }
-    
-    data_len := len(data)
+
+    data_length := len(data)
     pos: u32 = 0
     has_errors := false
-    
+
     // Track branch targets for label inference (offset -> label_id)
     Branch_Target :: struct {
-        inst_idx: u32,  // Which instruction has this branch
+        instruction_index: u32,  // Which instruction has this branch
         op_idx:   u8,   // Which operand is the branch target
         target:   u32,  // Absolute target offset
     }
     pending_branches: [dynamic]Branch_Target
     defer delete(pending_branches)
-    
+
     // =========================================================================
     // PASS 1: Decode all instructions, collect branch targets
     // =========================================================================
-    
-    for pos < u32(data_len) {
+
+    for pos < u32(data_length) {
         inst: Instruction
         info: Instruction_Info
-        
+
         // Record offset
         info.offset = pos
-        
+
         // Initialize decoder state
-        state := Decoder_ST_Regate{
+        state := Decoder_STate{
             data = data[pos:],
             pos = 0,
             segment = NONE,
         }
-        
+
         // Phase 1: Parse prefixes
         err := decode_prefixes(&state)
         if err != .None {
-            append(errors, Error{inst_idx = u32(len(instructions)), code = err})
+            append(errors, Error{instruction_index = u32(len(instructions)), code = err})
             has_errors = true
             break
         }
-        
+
         // Phase 2: Decode opcode and find instruction entry
         entry: ^Decode_Entry
         vex_entry: ^VEX_Decode_Entry
         entry, vex_entry, err = decode_opcode(&state)
         if err != .None {
-            append(errors, Error{inst_idx = u32(len(instructions)), code = err})
+            append(errors, Error{instruction_index = u32(len(instructions)), code = err})
             has_errors = true
             break
         }
-        
+
         // Phase 3: Decode operands
         if vex_entry != nil {
             inst, err = decode_operands_vex(&state, vex_entry)
         } else if entry != nil {
             inst, err = decode_operands(&state, entry)
         } else {
-            append(errors, Error{inst_idx = u32(len(instructions)), code = .Invalid_Opcode})
+            append(errors, Error{instruction_index = u32(len(instructions)), code = .Invalid_Opcode})
             has_errors = true
             break
         }
         if err != .None {
-            append(errors, Error{inst_idx = u32(len(instructions)), code = err})
+            append(errors, Error{instruction_index = u32(len(instructions)), code = err})
             has_errors = true
             break
         }
-        
+
         // Fill instruction length and flags (for round-trip encode/decode)
-        inst.length = u8(state.pos)
+        inst.length = u8(state.position)
         inst.flags.lock = state.has_lock
         inst.flags.rep = state.prefix_f2 ? .Repne : (state.prefix_f3 ? .Rep : .None)
         inst.flags.addr32 = state.prefix_67
@@ -4790,30 +4785,30 @@ decode :: proc(
             info.evex_z = state.evex_z
             info.opmask = state.evex_aaa
         }
-        
+
         // Check for relative operands and record pending branch targets
-        inst_end := pos + u32(state.pos)
-        for op_idx in 0..<inst.op_count {
+        inst_end := pos + u32(state.position)
+        for op_idx in 0..<inst.operand_count {
             op := &inst.ops[op_idx]
-            if op.kind == .Rel {
+            if op.kind == .Relative {
                 // Compute absolute target address
-                target := i64(inst_end) + op.rel
+                target := i64(inst_end) + op.relative
                 if target >= 0 {
                     append(&pending_branches, Branch_Target{
-                        inst_idx = u32(len(instructions)),
+                        instruction_index = u32(len(instructions)),
                         op_idx   = op_idx,
                         target   = u32(target),
                     })
                 }
             }
         }
-        
+
         append(instructions, inst)
         append(inst_info, info)
-        
-        pos += u32(state.pos)
+
+        pos += u32(state.position)
     }
-    
+
     // =========================================================================
     // PASS 2: Infer labels from branch targets within the decoded region
     // =========================================================================
@@ -4828,10 +4823,10 @@ decode :: proc(
     }
 
     // Build offset->label_id lookup from relocs (for named labels)
-    reloc_offset_to_label: map[u32]u32
-    defer delete(reloc_offset_to_label)
-    for rel in relocs {
-        reloc_offset_to_label[rel.offset] = rel.label_id
+    relocation_offset_to_label: map[u32]u32
+    defer delete(relocation_offset_to_label)
+    for relocation in relocs {
+        relocation_offset_to_label[relocation.offset] = relocation.label_id
     }
 
     for branch in pending_branches {
@@ -4843,13 +4838,13 @@ decode :: proc(
             }
 
             // O(1) lookup: Check if relocs provide a label_id for this offset
-            if reloc_label_id, ok := reloc_offset_to_label[branch.target]; ok {
+            if relocation_label_id, ok := relocation_offset_to_label[branch.target]; ok {
                 // Ensure label_defs is large enough for this ID
-                for u32(len(label_defs)) <= reloc_label_id {
+                for u32(len(label_defs)) <= relocation_label_id {
                     append(label_defs, LABEL_UNDEFINED)
                 }
-                label_defs[reloc_label_id] = Label_Def(branch.target)
-                offset_to_label[branch.target] = reloc_label_id
+                label_defs[relocation_label_id] = Label_Def(branch.target)
+                offset_to_label[branch.target] = relocation_label_id
             } else {
                 // Create new label at this offset
                 new_id := u32(len(label_defs))
@@ -4858,7 +4853,7 @@ decode :: proc(
             }
         }
     }
-    
+
     return Decode_Result{
         byte_count = pos,
         success    = !has_errors,
@@ -4874,7 +4869,7 @@ decode :: proc(
 //   - User-provided allocator for output string
 //   - Size suffixes on mnemonic instead of PTR notation:
 //     .b = byte (8-bit)
-//     .w = word (16-bit)  
+//     .w = word (16-bit)
 //     .d = dword (32-bit)
 //     .q = qword (64-bit)
 //     .x = xmmword (128-bit)
@@ -4922,7 +4917,7 @@ Token :: struct {
     offset: u32,      // Byte offset in output string
     length: u16,      // Length in bytes
     kind:   Token_Kind,
-    inst_idx: u16,    // Which instruction this token belongs to (0xFFFF for labels/whitespace)
+    instruction_index: u16,    // Which instruction this token belongs to (0xFFFF for labels/whitespace)
 }
 
 // Print_Options controls formatting of disassembly output
@@ -4997,11 +4992,11 @@ REG_NAMES_K := [8]string{"k0", "k1", "k2", "k3", "k4", "k5", "k6", "k7"}
 
 print_mnemonic :: proc(b: ^strings.Builder, inst: ^Instruction, opts: ^Print_Options) {
     mnem_str := mnemonic_to_string(inst.mnemonic)
-    
+
     // Determine if we need a size suffix
     // We add suffix when there's a memory operand and size isn't implicit from register
     suffix := get_size_suffix(inst)
-    
+
     if opts.uppercase {
         for c in mnem_str { strings.write_byte(b, upper(u8(c))) }
         if suffix != 0 {
@@ -5019,16 +5014,16 @@ print_mnemonic :: proc(b: ^strings.Builder, inst: ^Instruction, opts: ^Print_Opt
 
 print_mnemonic_decoded :: proc(b: ^strings.Builder, inst: ^Instruction, opts: ^Print_Options) {
     mnem_str := mnemonic_to_string(inst.mnemonic)
-    
+
     // For decoded instructions, check for memory operands
     suffix: u8 = 0
-    for i in 0..<inst.op_count {
-        if inst.ops[i].kind == .Mem {
+    for i in 0..<inst.operand_count {
+        if inst.ops[i].kind == .Memory {
             suffix = size_to_suffix(inst.ops[i].size)
             break
         }
     }
-    
+
     if opts.uppercase {
         for c in mnem_str { strings.write_byte(b, upper(u8(c))) }
         if suffix != 0 {
@@ -5046,8 +5041,8 @@ print_mnemonic_decoded :: proc(b: ^strings.Builder, inst: ^Instruction, opts: ^P
 
 get_size_suffix :: proc(inst: ^Instruction) -> u8 {
     // Find memory operand
-    for i in 0..<inst.op_count {
-        if inst.ops[i].kind == .Mem {
+    for i in 0..<inst.operand_count {
+        if inst.ops[i].kind == .Memory {
             return size_to_suffix(inst.ops[i].size)
         }
     }
@@ -5079,14 +5074,14 @@ print_operand :: proc(b: ^strings.Builder, op: ^Operand, opts: ^Print_Options) {
     switch op.kind {
     case .None:
         // Nothing
-    case .Reg:
+    case .Register:
         print_register(b, op.reg, opts)
-    case .Mem:
+    case .Memory:
         print_memory(b, op.mem, opts)
-    case .Imm:
-        print_immediate(b, op.imm, op.size, opts)
-    case .Rel:
-        print_relative(b, op.rel, op.size, opts)
+    case .Immediate:
+        print_immediate(b, op.immediate, op.size, opts)
+    case .Relative:
+        print_relative(b, op.relative, op.size, opts)
     }
 }
 
@@ -5106,10 +5101,10 @@ print_register :: proc(b: ^strings.Builder, r: Register, opts: ^Print_Options) {
 register_name :: proc(r: Register) -> string {
     if r == NONE { return "???" }
     if r == RIP { return "rip" }
-    
+
     class := reg_class(r)
     hw := reg_hw(r)
-    
+
     switch class {
     case REG_GPR64:
         return hw < 16 ? REG_NAMES_GPR64[hw] : "???"
@@ -5205,71 +5200,71 @@ st_name :: proc(n: u8) -> string {
 
 print_memory :: proc(b: ^strings.Builder, m: Mem, opts: ^Print_Options) {
     strings.write_byte(b, '[')
-    
+
     has_content := false
-    
+
     // RIP-relative
-    if mem_is_rip_relative(m) {
+    if memory_is_rip_relative(m) {
         if opts.uppercase {
             strings.write_string(b, "RIP")
         } else {
             strings.write_string(b, "rip")
         }
         has_content = true
-        
-        disp := mem_disp(m)
-        if disp != 0 {
-            if disp > 0 {
+
+        displacement := memory_displacement(m)
+        if displacement != 0 {
+            if displacement > 0 {
                 strings.write_string(b, " + ")
-                print_hex(b, u64(disp), opts)
+                print_hex(b, u64(displacement), opts)
             } else {
                 strings.write_string(b, " - ")
-                print_hex(b, u64(-disp), opts)
+                print_hex(b, u64(-displacement), opts)
             }
         }
     } else {
         // Base register
-        if mem_has_base(m) {
-            base := mem_base(m)
+        if memory_has_base(m) {
+            base := memory_base(m)
             print_register(b, base, opts)
             has_content = true
         }
-        
+
         // Index register with scale
-        if mem_has_index(m) {
+        if memory_has_index(m) {
             if has_content {
                 strings.write_string(b, " + ")
             }
-            index := mem_index(m)
+            index := memory_index(m)
             print_register(b, index, opts)
-            
-            scale := mem_scale(m)
+
+            scale := memory_scale(m)
             if scale > 1 {
                 strings.write_byte(b, '*')
                 strings.write_byte(b, '0' + scale)
             }
             has_content = true
         }
-        
+
         // Displacement
-        disp := mem_disp(m)
-        if disp != 0 || !has_content {
+        displacement := memory_displacement(m)
+        if displacement != 0 || !has_content {
             if has_content {
-                if disp > 0 {
+                if displacement > 0 {
                     strings.write_string(b, " + ")
-                    print_hex(b, u64(disp), opts)
+                    print_hex(b, u64(displacement), opts)
                 } else {
                     strings.write_string(b, " - ")
-                    print_hex(b, u64(-disp), opts)
+                    print_hex(b, u64(-displacement), opts)
                 }
             } else {
                 // Absolute address
-                print_hex(b, u64(transmute(u32)disp), opts)
+                print_hex(b, u64(transmute(u32)displacement), opts)
                 has_content = true
             }
         }
     }
-    
+
     strings.write_byte(b, ']')
 }
 
@@ -5277,64 +5272,64 @@ print_memory :: proc(b: ^strings.Builder, m: Mem, opts: ^Print_Options) {
 // 9.7 Internal Immediate and Relative Printing
 // -----------------------------------------------------------------------------
 
-print_immediate :: proc(b: ^strings.Builder, imm: i64, size: u8, opts: ^Print_Options) {
+print_immediate :: proc(b: ^strings.Builder, immediate: i64, size: u8, opts: ^Print_Options) {
     // Small positive values: print as decimal
-    if imm >= 0 && imm < 10 {
-        strings.write_byte(b, '0' + u8(imm))
+    if immediate >= 0 && immediate < 10 {
+        strings.write_byte(b, '0' + u8(immediate))
         return
     }
-    
+
     // Negative small values: print as signed decimal
-    if imm < 0 && imm >= -9 {
+    if immediate < 0 && immediate >= -9 {
         strings.write_byte(b, '-')
-        strings.write_byte(b, '0' + u8(-imm))
+        strings.write_byte(b, '0' + u8(-immediate))
         return
     }
-    
+
     // Otherwise print as hex
-    if imm < 0 {
+    if immediate < 0 {
         strings.write_byte(b, '-')
-        print_hex(b, u64(-imm), opts)
+        print_hex(b, u64(-immediate), opts)
     } else {
-        print_hex(b, u64(imm), opts)
+        print_hex(b, u64(immediate), opts)
     }
 }
 
-print_relative :: proc(b: ^strings.Builder, rel: i64, size: u8, opts: ^Print_Options) {
+print_relative :: proc(b: ^strings.Builder, relative: i64, size: u8, opts: ^Print_Options) {
     // Relative offset - print as signed hex offset
-    if rel >= 0 {
+    if relative >= 0 {
         strings.write_byte(b, '+')
-        print_hex(b, u64(rel), opts)
+        print_hex(b, u64(relative), opts)
     } else {
         strings.write_byte(b, '-')
-        print_hex(b, u64(-rel), opts)
+        print_hex(b, u64(-relative), opts)
     }
 }
 
-print_hex :: proc(b: ^strings.Builder, val: u64, opts: ^Print_Options) {
+print_hex :: proc(b: ^strings.Builder, value: u64, opts: ^Print_Options) {
     strings.write_string(b, opts.hex_prefix)
-    print_hex_digits(b, val, opts)
+    print_hex_digits(b, value, opts)
 }
 
-print_hex_digits :: proc(b: ^strings.Builder, val: u64, opts: ^Print_Options) {
-    
+print_hex_digits :: proc(b: ^strings.Builder, value: u64, opts: ^Print_Options) {
+
     // Find the number of hex digits needed
-    if val == 0 {
+    if value == 0 {
         strings.write_byte(b, '0')
         return
     }
-    
+
     // Write digits in reverse order
     buf: [16]u8
     i := 0
-    v := val
+    v := value
     for v > 0 {
         digit := u8(v & 0xF)
         buf[i] = digit < 10 ? '0' + digit : 'a' + digit - 10
         v >>= 4
         i += 1
     }
-    
+
     // Reverse and write
     for j := i - 1; j >= 0; j -= 1 {
         c := buf[j]
@@ -5346,21 +5341,21 @@ print_hex_digits :: proc(b: ^strings.Builder, val: u64, opts: ^Print_Options) {
 }
 
 // print_decimal: Print a decimal number (for label IDs)
-print_decimal :: proc(b: ^strings.Builder, val: u32) {
-    if val == 0 {
+print_decimal :: proc(b: ^strings.Builder, value: u32) {
+    if value == 0 {
         strings.write_byte(b, '0')
         return
     }
-    
+
     buf: [10]u8
     i := 0
-    v := val
+    v := value
     for v > 0 {
         buf[i] = '0' + u8(v % 10)
         v /= 10
         i += 1
     }
-    
+
     // Reverse and write
     for j := i - 1; j >= 0; j -= 1 {
         strings.write_byte(b, buf[j])
@@ -5368,13 +5363,13 @@ print_decimal :: proc(b: ^strings.Builder, val: u32) {
 }
 
 // -----------------------------------------------------------------------------
-// 9.9 Mnemonic to ST_Regring Conversion
+// 9.9 Mnemonic to STring Conversion
 // -----------------------------------------------------------------------------
 
 mnemonic_to_string :: proc(m: Mnemonic) -> string {
     // Direct lookup table would be ideal, but for now use switch
     // In practice this could be a static array indexed by enum value
-    
+
     #partial switch m {
     // Basic
     case .INVALID: return "???"
@@ -5387,7 +5382,7 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .PUSH: return "push"
     case .POP: return "pop"
     case .LEA: return "lea"
-    
+
     // Arithmetic
     case .ADD: return "add"
     case .ADC: return "adc"
@@ -5401,14 +5396,14 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .DEC: return "dec"
     case .NEG: return "neg"
     case .CMP: return "cmp"
-    
+
     // Logical
     case .AND: return "and"
     case .OR: return "or"
     case .XOR: return "xor"
     case .NOT: return "not"
     case .TEST: return "test"
-    
+
     // Shifts
     case .SHL: return "shl"
     case .SHR: return "shr"
@@ -5419,7 +5414,7 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .RCR: return "rcr"
     case .SHLD: return "shld"
     case .SHRD: return "shrd"
-    
+
     // Bit operations
     case .BT: return "bt"
     case .BTS: return "bts"
@@ -5430,7 +5425,7 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .POPCNT: return "popcnt"
     case .LZCNT: return "lzcnt"
     case .TZCNT: return "tzcnt"
-    
+
     // Control flow
     case .JMP: return "jmp"
     case .JA: return "ja"
@@ -5456,7 +5451,7 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .INT3: return "int3"
     case .SYSCALL: return "syscall"
     case .SYSRET: return "sysret"
-    
+
     // Conditional set
     case .SETA: return "seta"
     case .SETAE: return "setae"
@@ -5484,7 +5479,7 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .SETNL: return "setnl"
     case .SETNLE: return "setnle"
     case .SETNA: return "setna"
-    
+
     // Conditional move
     case .CMOVA: return "cmova"
     case .CMOVAE: return "cmovae"
@@ -5513,7 +5508,7 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .CMOVNL: return "cmovnl"
     case .CMOVNLE: return "cmovnle"
     case .CMOVNA: return "cmovna"
-    
+
     // Simple
     case .NOP: return "nop"
     case .HLT: return "hlt"
@@ -5526,7 +5521,7 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .LFENCE: return "lfence"
     case .SFENCE: return "sfence"
     case .MFENCE: return "mfence"
-    
+
     // Conversion
     case .CBW: return "cbw"
     case .CWDE: return "cwde"
@@ -5534,7 +5529,7 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .CWD: return "cwd"
     case .CDQ: return "cdq"
     case .CQO: return "cqo"
-    
+
     // SSE
     case .MOVAPS: return "movaps"
     case .MOVUPS: return "movups"
@@ -5578,7 +5573,7 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .COMISD: return "comisd"
     case .UCOMISS: return "ucomiss"
     case .UCOMISD: return "ucomisd"
-    
+
     // VEX/AVX
     case .VMOVAPS: return "vmovaps"
     case .VMOVUPS: return "vmovups"
@@ -5624,7 +5619,7 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .VUCOMISD: return "vucomisd"
     case .VZEROUPPER: return "vzeroupper"
     case .VZEROALL: return "vzeroall"
-    
+
     // EVEX/AVX-512
     case .VMOVDQA32: return "vmovdqa32"
     case .VMOVDQA64: return "vmovdqa64"
@@ -5632,7 +5627,7 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .VMOVDQU16: return "vmovdqu16"
     case .VMOVDQU32: return "vmovdqu32"
     case .VMOVDQU64: return "vmovdqu64"
-    
+
     // Integer SIMD
     case .PADDB: return "paddb"
     case .PADDW: return "paddw"
@@ -5668,7 +5663,7 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .PSHUFD: return "pshufd"
     case .PSHUFHW: return "pshufhw"
     case .PSHUFLW: return "pshuflw"
-    
+
     // VEX integer
     case .VPADDB: return "vpaddb"
     case .VPADDW: return "vpaddw"
@@ -5704,7 +5699,7 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .VPSHUFD: return "vpshufd"
     case .VPSHUFHW: return "vpshufhw"
     case .VPSHUFLW: return "vpshuflw"
-    
+
     // BMI
     case .ANDN: return "andn"
     case .BEXTR: return "bextr"
@@ -5719,8 +5714,8 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .SHLX: return "shlx"
     case .SHRX: return "shrx"
     case .MULX: return "mulx"
-    
-    // ST_Regring ops
+
+    // STring ops
     case .MOVSB: return "movsb"
     case .MOVSW: return "movsw"
     case .MOVSD: return "movsd"
@@ -5741,7 +5736,7 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .CMPSW: return "cmpsw"
     case .CMPSD: return "cmpsd"
     case .CMPSQ: return "cmpsq"
-    
+
     // Flag ops
     case .CLC: return "clc"
     case .STC: return "stc"
@@ -5756,7 +5751,7 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .PUSHFQ: return "pushfq"
     case .POPF: return "popf"
     case .POPFQ: return "popfq"
-    
+
     // Misc
     case .LEAVE: return "leave"
     case .ENTER: return "enter"
@@ -5773,7 +5768,7 @@ mnemonic_to_string :: proc(m: Mnemonic) -> string {
     case .PREFETCHT2: return "prefetcht2"
     case .PREFETCHNTA: return "prefetchnta"
     case .PREFETCHW: return "prefetchw"
-    
+
     // Default: return enum name lowercased
     case:
         // Fallback - shouldn't happen for common instructions
@@ -5816,7 +5811,7 @@ print :: proc(
     allocator := context.allocator,
 ) -> string {
     options := opts != nil ? opts^ : DEFAULT_PRINT_OPTIONS
-    
+
     // Build reverse map from label ID to name if names provided
     id_to_name: map[u32]string
     if label_names != nil {
@@ -5825,10 +5820,10 @@ print :: proc(
             id_to_name[id] = name
         }
     }
-    
+
     b := strings.builder_make(allocator)
-    
-    emit_token :: proc(tokens: ^[dynamic]Token, b: ^strings.Builder, kind: Token_Kind, inst_idx: u16, start: int) {
+
+    emit_token :: proc(tokens: ^[dynamic]Token, b: ^strings.Builder, kind: Token_Kind, instruction_index: u16, start: int) {
         if tokens != nil {
             length := strings.builder_len(b^) - start
             if length > 0 {
@@ -5836,16 +5831,16 @@ print :: proc(
                     offset = u32(start),
                     length = u16(length),
                     kind = kind,
-                    inst_idx = inst_idx,
+                    instruction_index = instruction_index,
                 })
             }
         }
     }
-    
-    for inst_idx in 0..<len(instructions) {
-        inst := &instructions[inst_idx]
-        info := &inst_info[inst_idx]
-        
+
+    for instruction_index in 0..<len(instructions) {
+        inst := &instructions[instruction_index]
+        info := &inst_info[instruction_index]
+
         // Check if there's a label at this offset
         for lbl_id in 0..<u32(len(label_defs)) {
             if label_defs[lbl_id] != LABEL_UNDEFINED && u32(label_defs[lbl_id]) == info.offset {
@@ -5859,74 +5854,74 @@ print :: proc(
                 }
                 strings.write_byte(&b, ':')
                 emit_token(tokens, &b, .Label_Def, 0xFFFF, start)
-                
+
                 start = strings.builder_len(b)
                 strings.write_string(&b, options.separator)
                 emit_token(tokens, &b, .Newline, 0xFFFF, start)
                 break
             }
         }
-        
+
         // Print offset if requested, otherwise indent
         if options.show_offsets {
             start := strings.builder_len(b)
             print_hex(&b, u64(info.offset), &options)
             strings.write_byte(&b, ':')
-            emit_token(tokens, &b, .Offset, u16(inst_idx), start)
-            
+            emit_token(tokens, &b, .Offset, u16(instruction_index), start)
+
             start = strings.builder_len(b)
             strings.write_byte(&b, ' ')
-            emit_token(tokens, &b, .Whitespace, u16(inst_idx), start)
+            emit_token(tokens, &b, .Whitespace, u16(instruction_index), start)
         } else if len(options.indent) > 0 {
             start := strings.builder_len(b)
             strings.write_string(&b, options.indent)
-            emit_token(tokens, &b, .Whitespace, u16(inst_idx), start)
+            emit_token(tokens, &b, .Whitespace, u16(instruction_index), start)
         }
-        
+
         // Print mnemonic
         {
             start := strings.builder_len(b)
             print_mnemonic_decoded(&b, inst, &options)
-            emit_token(tokens, &b, .Mnemonic, u16(inst_idx), start)
+            emit_token(tokens, &b, .Mnemonic, u16(instruction_index), start)
         }
-        
+
         // Print operands
-        for i in 0..<inst.op_count {
+        for i in 0..<inst.operand_count {
             if i == 0 {
                 start := strings.builder_len(b)
                 strings.write_byte(&b, ' ')
-                emit_token(tokens, &b, .Whitespace, u16(inst_idx), start)
+                emit_token(tokens, &b, .Whitespace, u16(instruction_index), start)
             } else {
                 start := strings.builder_len(b)
                 strings.write_byte(&b, ',')
-                emit_token(tokens, &b, .Punctuation, u16(inst_idx), start)
+                emit_token(tokens, &b, .Punctuation, u16(instruction_index), start)
                 if options.space_after_comma {
                     start = strings.builder_len(b)
                     strings.write_byte(&b, ' ')
-                    emit_token(tokens, &b, .Whitespace, u16(inst_idx), start)
+                    emit_token(tokens, &b, .Whitespace, u16(instruction_index), start)
                 }
             }
-            
+
             op := &inst.ops[i]
             #partial switch op.kind {
-            case .Reg:
+            case .Register:
                 start := strings.builder_len(b)
                 print_register(&b, op.reg, &options)
-                emit_token(tokens, &b, .Register, u16(inst_idx), start)
-                
-            case .Imm:
+                emit_token(tokens, &b, .Register, u16(instruction_index), start)
+
+            case .Immediate:
                 start := strings.builder_len(b)
-                print_immediate(&b, op.imm, op.size, &options)
-                emit_token(tokens, &b, .Immediate, u16(inst_idx), start)
-                
-            case .Mem:
-                print_memory_with_tokens(&b, op.mem, &options, tokens, u16(inst_idx))
-                
-            case .Rel:
+                print_immediate(&b, op.immediate, op.size, &options)
+                emit_token(tokens, &b, .Immediate, u16(instruction_index), start)
+
+            case .Memory:
+                print_memory_with_tokens(&b, op.mem, &options, tokens, u16(instruction_index))
+
+            case .Relative:
                 // Compute absolute target and check if it matches a label
                 inst_end := i64(info.offset) + i64(inst.length)
-                target := inst_end + op.rel
-                
+                target := inst_end + op.relative
+
                 // Find label at this target
                 found_label: u32 = 0
                 found_label_valid := false
@@ -5937,7 +5932,7 @@ print :: proc(
                         break
                     }
                 }
-                
+
                 if found_label_valid {
                     start := strings.builder_len(b)
                     if name, ok := id_to_name[found_label]; ok {
@@ -5946,23 +5941,23 @@ print :: proc(
                         strings.write_string(&b, options.label_prefix)
                         print_decimal(&b, found_label)
                     }
-                    emit_token(tokens, &b, .Label_Ref, u16(inst_idx), start)
+                    emit_token(tokens, &b, .Label_Ref, u16(instruction_index), start)
                 } else {
                     start := strings.builder_len(b)
-                    print_relative(&b, op.rel, op.size, &options)
-                    emit_token(tokens, &b, .Immediate, u16(inst_idx), start)
+                    print_relative(&b, op.relative, op.size, &options)
+                    emit_token(tokens, &b, .Immediate, u16(instruction_index), start)
                 }
             }
         }
-        
+
         // Separator (newline by default)
         if len(options.separator) > 0 {
             start := strings.builder_len(b)
             strings.write_string(&b, options.separator)
-            emit_token(tokens, &b, .Newline, u16(inst_idx), start)
+            emit_token(tokens, &b, .Newline, u16(instruction_index), start)
         }
     }
-    
+
     return strings.to_string(b)
 }
 
@@ -5972,9 +5967,9 @@ print_memory_with_tokens :: proc(
     m: Mem,
     opts: ^Print_Options,
     tokens: ^[dynamic]Token,
-    inst_idx: u16,
+    instruction_index: u16,
 ) {
-    emit_token :: proc(tokens: ^[dynamic]Token, b: ^strings.Builder, kind: Token_Kind, inst_idx: u16, start: int) {
+    emit_token :: proc(tokens: ^[dynamic]Token, b: ^strings.Builder, kind: Token_Kind, instruction_index: u16, start: int) {
         if tokens != nil {
             length := strings.builder_len(b^) - start
             if length > 0 {
@@ -5982,105 +5977,104 @@ print_memory_with_tokens :: proc(
                     offset = u32(start),
                     length = u16(length),
                     kind = kind,
-                    inst_idx = inst_idx,
+                    instruction_index = instruction_index,
                 })
             }
         }
     }
-    
+
     start := strings.builder_len(b^)
     strings.write_byte(b, '[')
-    emit_token(tokens, b, .Memory_Bracket, inst_idx, start)
-    
+    emit_token(tokens, b, .Memory_Bracket, instruction_index, start)
+
     has_content := false
-    
+
     // RIP-relative
-    if mem_is_rip_relative(m) {
+    if memory_is_rip_relative(m) {
         start = strings.builder_len(b^)
         if opts.uppercase {
             strings.write_string(b, "RIP")
         } else {
             strings.write_string(b, "rip")
         }
-        emit_token(tokens, b, .Register, inst_idx, start)
+        emit_token(tokens, b, .Register, instruction_index, start)
         has_content = true
-        
-        disp := mem_disp(m)
-        if disp != 0 {
+
+        displacement := memory_displacement(m)
+        if displacement != 0 {
             start = strings.builder_len(b^)
-            if disp > 0 {
+            if displacement > 0 {
                 strings.write_string(b, " + ")
             } else {
                 strings.write_string(b, " - ")
             }
-            emit_token(tokens, b, .Memory_Operator, inst_idx, start)
-            
+            emit_token(tokens, b, .Memory_Operator, instruction_index, start)
+
             start = strings.builder_len(b^)
-            print_hex(b, u64(disp > 0 ? disp : -disp), opts)
-            emit_token(tokens, b, .Memory_Disp, inst_idx, start)
+            print_hex(b, u64(displacement > 0 ? displacement : -displacement), opts)
+            emit_token(tokens, b, .Memory_Disp, instruction_index, start)
         }
     } else {
         // Base register
-        if mem_has_base(m) {
-            base := mem_base(m)
+        if memory_has_base(m) {
+            base := memory_base(m)
             start = strings.builder_len(b^)
             print_register(b, base, opts)
-            emit_token(tokens, b, .Register, inst_idx, start)
+            emit_token(tokens, b, .Register, instruction_index, start)
             has_content = true
         }
-        
+
         // Index register with scale
-        if mem_has_index(m) {
+        if memory_has_index(m) {
             if has_content {
                 start = strings.builder_len(b^)
                 strings.write_string(b, " + ")
-                emit_token(tokens, b, .Memory_Operator, inst_idx, start)
+                emit_token(tokens, b, .Memory_Operator, instruction_index, start)
             }
-            
-            index := mem_index(m)
+
+            index := memory_index(m)
             start = strings.builder_len(b^)
             print_register(b, index, opts)
-            emit_token(tokens, b, .Register, inst_idx, start)
-            
-            scale := mem_scale(m)
+            emit_token(tokens, b, .Register, instruction_index, start)
+
+            scale := memory_scale(m)
             if scale > 1 {
                 start = strings.builder_len(b^)
                 strings.write_byte(b, '*')
-                emit_token(tokens, b, .Memory_Operator, inst_idx, start)
-                
+                emit_token(tokens, b, .Memory_Operator, instruction_index, start)
+
                 start = strings.builder_len(b^)
                 strings.write_byte(b, '0' + scale)
-                emit_token(tokens, b, .Memory_Scale, inst_idx, start)
+                emit_token(tokens, b, .Memory_Scale, instruction_index, start)
             }
             has_content = true
         }
-        
+
         // Displacement
-        disp := mem_disp(m)
-        if disp != 0 || !has_content {
+        displacement := memory_displacement(m)
+        if displacement != 0 || !has_content {
             if has_content {
                 start = strings.builder_len(b^)
-                if disp > 0 {
+                if displacement > 0 {
                     strings.write_string(b, " + ")
                 } else {
                     strings.write_string(b, " - ")
                 }
-                emit_token(tokens, b, .Memory_Operator, inst_idx, start)
-                
+                emit_token(tokens, b, .Memory_Operator, instruction_index, start)
+
                 start = strings.builder_len(b^)
-                print_hex(b, u64(disp > 0 ? disp : -disp), opts)
-                emit_token(tokens, b, .Memory_Disp, inst_idx, start)
+                print_hex(b, u64(displacement > 0 ? displacement : -displacement), opts)
+                emit_token(tokens, b, .Memory_Disp, instruction_index, start)
             } else {
                 // Absolute address
                 start = strings.builder_len(b^)
-                print_hex(b, u64(transmute(u32)disp), opts)
-                emit_token(tokens, b, .Memory_Disp, inst_idx, start)
+                print_hex(b, u64(transmute(u32)displacement), opts)
+                emit_token(tokens, b, .Memory_Disp, instruction_index, start)
             }
         }
     }
-    
+
     start = strings.builder_len(b^)
     strings.write_byte(b, ']')
-    emit_token(tokens, b, .Memory_Bracket, inst_idx, start)
+    emit_token(tokens, b, .Memory_Bracket, instruction_index, start)
 }
-
