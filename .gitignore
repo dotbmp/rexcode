@@ -14,16 +14,14 @@ out/
 bin/
 
 # =============================================================================
-# Binaries (files without extension that are likely executables)
+# Binaries (extensionless executables in root)
 # =============================================================================
 
-# Common executable names
-main
-test
-tests
-app
-run
-a.out
+# Common executable names (root only, not directories)
+/main
+/app
+/run
+/a.out
 
 # =============================================================================
 # Editor and IDE artifacts
