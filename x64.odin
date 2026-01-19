@@ -69,7 +69,7 @@ package x64
 // │  SECTION: 5. LABELS AND REFERENCES                                        │
 // │      5.1  Label Type                                                      │
 // │      5.2  Reference Kind and STruct                                       │
-// │      5.3  Label STate Management                                          │
+// │      5.3  Label State Management                                          │
 // │      5.4  Label Resolution                                                │
 // │                                                                           │
 // │  SECTION: 6. ENCODING TABLES                                              │
@@ -87,7 +87,7 @@ package x64
 // │      7.3  Label and Symbol Management                                     │
 // │      7.4  Encoder Input Types                                             │
 // │      7.5  Encoder Output and Result                                       │
-// │      7.6  Encoder STate (Thread-Local Working Memory)                     │
+// │      7.6  Encoder State (Thread-Local Working Memory)                     │
 // │      7.7  Core Encoding Engine                                            │
 // │      7.8  Instruction Encoding Core                                       │
 // │      7.9  REX Prefix Computation                                          │
@@ -101,7 +101,7 @@ package x64
 // │                                                                           │
 // │  SECTION: 8. DECODER                                                      │
 // │      8.1  Instruction Info                                                │
-// │      8.2  Decoder STate                                                   │
+// │      8.2  Decoder State                                                   │
 // │      8.3  Prefix Decoding                                                 │
 // │      8.4  VEX/EVEX Prefix Decoding                                        │
 // │      8.5  Opcode Decoding                                                 │
@@ -2156,39 +2156,39 @@ Reference :: struct #packed {
 }
 
 // -----------------------------------------------------------------------------
-// SECTION: 5.3 Label STate Management
+// SECTION: 5.3 Label State Management
 // -----------------------------------------------------------------------------
 
-Label_STate :: struct {
+Label_State :: struct {
     labels: map[Label]u32,           // label -> offset (only defined labels)
     references: [dynamic]Reference,   // unresolved references
     next_label: Label,
 }
 
-label_state_init :: proc(allocator := context.allocator) -> Label_STate {
-    return Label_STate{
+label_state_init :: proc(allocator := context.allocator) -> Label_State {
+    return Label_State{
         labels = make(map[Label]u32, 64, allocator),
         references = make([dynamic]Reference, 0, 64, allocator),
         next_label = Label(1),
     }
 }
 
-label_state_destroy :: proc(state: ^Label_STate) {
+label_state_destroy :: proc(state: ^Label_State) {
     delete(state.labels)
     delete(state.references)
 }
 
-label_create :: proc(state: ^Label_STate) -> Label {
+label_create :: proc(state: ^Label_State) -> Label {
     l := state.next_label
     state.next_label = Label(u32(state.next_label) + 1)
     return l
 }
 
-label_define :: proc(state: ^Label_STate, label: Label, offset: u32) {
+label_define :: proc(state: ^Label_State, label: Label, offset: u32) {
     state.labels[label] = offset
 }
 
-label_reference :: proc(state: ^Label_STate, reference: Reference) {
+label_reference :: proc(state: ^Label_State, reference: Reference) {
     append(&state.references, reference)
 }
 
@@ -2197,7 +2197,7 @@ label_reference :: proc(state: ^Label_STate, reference: Reference) {
 // -----------------------------------------------------------------------------
 
 // Resolve all references. Returns false if any label is undefined.
-labels_resolve :: proc(state: ^Label_STate, code: []u8) -> bool {
+labels_resolve :: proc(state: ^Label_State, code: []u8) -> bool {
     for reference in state.references {
         target_offset, ok := state.labels[reference.target]
         if !ok {
@@ -3663,10 +3663,10 @@ Instruction_Info :: struct {
 
 
 // -----------------------------------------------------------------------------
-// 8.2 Decoder STate
+// 8.2 Decoder State
 // -----------------------------------------------------------------------------
 
-Decoder_STate :: struct {
+Decoder_State :: struct {
     data: []u8,             // Input bytes
     position: int,          // Current position
 
@@ -3736,7 +3736,7 @@ PREFIX_TYPE_TABLE := [256]u8{
 // Segment register lookup for prefix types 4-9
 PREFIX_SEGMENT_TABLE := [6]Register{ES, CS, SS, DS, FS, GS}
 
-decode_prefixes :: #force_inline proc(state: ^Decoder_STate) -> Error_Code {
+decode_prefixes :: #force_inline proc(state: ^Decoder_State) -> Error_Code {
     data := state.data
     pos := state.position
     data_length := len(data)
@@ -3791,7 +3791,7 @@ decode_prefixes :: #force_inline proc(state: ^Decoder_STate) -> Error_Code {
 // 8.4 VEX/EVEX Prefix Decoding
 // -----------------------------------------------------------------------------
 
-decode_vex2 :: #force_inline proc(state: ^Decoder_STate) -> Error_Code {
+decode_vex2 :: #force_inline proc(state: ^Decoder_State) -> Error_Code {
     if state.position + 2 > len(state.data) {
         return .BUFFER_TOO_SHORT
     }
@@ -3812,7 +3812,7 @@ decode_vex2 :: #force_inline proc(state: ^Decoder_STate) -> Error_Code {
     return .NONE
 }
 
-decode_vex3 :: #force_inline proc(state: ^Decoder_STate) -> Error_Code {
+decode_vex3 :: #force_inline proc(state: ^Decoder_State) -> Error_Code {
     if state.position + 3 > len(state.data) {
         return .BUFFER_TOO_SHORT
     }
@@ -3836,7 +3836,7 @@ decode_vex3 :: #force_inline proc(state: ^Decoder_STate) -> Error_Code {
     return .NONE
 }
 
-decode_evex :: #force_inline proc(state: ^Decoder_STate) -> Error_Code {
+decode_evex :: #force_inline proc(state: ^Decoder_State) -> Error_Code {
     if state.position + 4 > len(state.data) {
         return .BUFFER_TOO_SHORT
     }
@@ -3873,7 +3873,7 @@ decode_evex :: #force_inline proc(state: ^Decoder_STate) -> Error_Code {
 // 8.5 Opcode Decoding
 // -----------------------------------------------------------------------------
 
-decode_opcode :: proc(state: ^Decoder_STate) -> (entry: ^Decode_Entry, vex_entry: ^VEX_Decode_Entry, err: Error_Code) {
+decode_opcode :: proc(state: ^Decoder_State) -> (entry: ^Decode_Entry, vex_entry: ^VEX_Decode_Entry, err: Error_Code) {
     if state.position >= len(state.data) {
         return nil, nil, .BUFFER_TOO_SHORT
     }
@@ -4097,7 +4097,7 @@ decode_opcode :: proc(state: ^Decoder_STate) -> (entry: ^Decode_Entry, vex_entry
     return &LEGACY_DECODE_ENTRIES[idx.start], nil, .NONE
 }
 
-decode_opcode_vex :: #force_inline proc(state: ^Decoder_STate) -> (entry: ^Decode_Entry, vex_entry: ^VEX_Decode_Entry, err: Error_Code) {
+decode_opcode_vex :: #force_inline proc(state: ^Decoder_State) -> (entry: ^Decode_Entry, vex_entry: ^VEX_Decode_Entry, err: Error_Code) {
     if state.position >= len(state.data) {
         return nil, nil, .BUFFER_TOO_SHORT
     }
@@ -4165,7 +4165,7 @@ decode_opcode_vex :: #force_inline proc(state: ^Decoder_STate) -> (entry: ^Decod
 // 8.6 Operand Decoding
 // -----------------------------------------------------------------------------
 
-decode_operands :: proc(state: ^Decoder_STate, entry: ^Decode_Entry) -> (inst: Instruction, err: Error_Code) {
+decode_operands :: proc(state: ^Decoder_State, entry: ^Decode_Entry) -> (inst: Instruction, err: Error_Code) {
     inst.mnemonic = entry.mnemonic
 
     // Check if we need ModR/M
@@ -4230,7 +4230,7 @@ decode_operands :: proc(state: ^Decoder_STate, entry: ^Decode_Entry) -> (inst: I
     return inst, .NONE
 }
 
-decode_operands_vex :: proc(state: ^Decoder_STate, entry: ^VEX_Decode_Entry) -> (inst: Instruction, err: Error_Code) {
+decode_operands_vex :: proc(state: ^Decoder_State, entry: ^VEX_Decode_Entry) -> (inst: Instruction, err: Error_Code) {
     inst.mnemonic = entry.mnemonic
 
     // VEX instructions always have ModR/M
@@ -4274,7 +4274,7 @@ decode_operands_vex :: proc(state: ^Decoder_STate, entry: ^VEX_Decode_Entry) -> 
     return inst, .NONE
 }
 
-decode_single_operand :: proc(state: ^Decoder_STate, op_type: Op, op_enc: Op_En,
+decode_single_operand :: proc(state: ^Decoder_State, op_type: Op, op_enc: Op_En,
                                modrm_info: ModRM_Info, sib_info: SIB_Info, has_sib: bool) -> (op: Operand, err: Error_Code) {
 
     #partial switch op_enc {
@@ -4398,7 +4398,7 @@ decode_single_operand :: proc(state: ^Decoder_STate, op_type: Op, op_enc: Op_En,
     return {}, .NONE
 }
 
-decode_single_operand_vex :: proc(state: ^Decoder_STate, op_type: Op, op_enc: Op_En,
+decode_single_operand_vex :: proc(state: ^Decoder_State, op_type: Op, op_enc: Op_En,
                                    modrm_info: ModRM_Info, sib_info: SIB_Info, has_sib: bool) -> (op: Operand, err: Error_Code) {
 
     #partial switch op_enc {
@@ -4447,7 +4447,7 @@ decode_single_operand_vex :: proc(state: ^Decoder_STate, op_type: Op, op_enc: Op
 // 8.7 Memory Operand Decoding
 // -----------------------------------------------------------------------------
 
-decode_memory_operand :: proc(state: ^Decoder_STate, modrm_info: ModRM_Info,
+decode_memory_operand :: proc(state: ^Decoder_State, modrm_info: ModRM_Info,
                                sib_info: SIB_Info, has_sib: bool, op_type: Op) -> (op: Operand, err: Error_Code) {
 
     base_reg := NONE
@@ -4706,7 +4706,7 @@ decode :: proc(
         info.offset = pos
 
         // Initialize decoder state
-        state := Decoder_STate{
+        state := Decoder_State{
             data = data[pos:],
             pos = 0,
             segment = NONE,
