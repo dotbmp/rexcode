@@ -104,27 +104,27 @@ labels_resolve :: proc(state: ^Label_State, code: []u8) -> bool {
 // SECTION: 7.3 Label Definition
 // -----------------------------------------------------------------------------
 
-// Label_Def maps a label ID to the instruction index where it's defined.
+// Label_Definition maps a label ID to the instruction index where it's defined.
 // User provides array where label_defs[label_id] = instruction index.
 // During encoding, this is converted in-place to byte offsets for resolution.
 // After encode() returns, label_defs contains byte offsets (not instruction indices).
-Label_Def :: distinct u32
+Label_Definition :: distinct u32
 
-LABEL_UNDEFINED :: Label_Def(0xFFFFFFFF)
+LABEL_UNDEFINED :: Label_Definition(0xFFFFFFFF)
 
 // -----------------------------------------------------------------------------
 // SECTION: 7.10 Dynamic Array Builders
 // -----------------------------------------------------------------------------
 
 // Define a label at the current instruction position (dynamic array version)
-label :: #force_inline proc(labels: ^[dynamic]Label_Def, instructions: ^[dynamic]Instruction) -> u32 {
+label :: #force_inline proc(labels: ^[dynamic]Label_Definition, instructions: ^[dynamic]Instruction) -> u32 {
     id := u32(len(labels))
-    append(labels, Label_Def(len(instructions)))
+    append(labels, Label_Definition(len(instructions)))
     return id
 }
 
 // Reserve a label slot for forward references (dynamic array version)
-label_forward :: #force_inline proc(labels: ^[dynamic]Label_Def) -> u32 {
+label_forward :: #force_inline proc(labels: ^[dynamic]Label_Definition) -> u32 {
     id := u32(len(labels))
     append(labels, LABEL_UNDEFINED)
     return id
@@ -132,13 +132,13 @@ label_forward :: #force_inline proc(labels: ^[dynamic]Label_Def) -> u32 {
 
 // Label map for named labels - maps string names to label IDs
 Label_Map :: struct {
-    labels: [dynamic]Label_Def,
+    labels: [dynamic]Label_Definition,
     names:  map[string]u32,
 }
 
 // Initialize a label map
 label_map_init :: #force_inline proc(lm: ^Label_Map, allocator := context.allocator) {
-    lm.labels = make([dynamic]Label_Def, allocator)
+    lm.labels = make([dynamic]Label_Definition, allocator)
     lm.names = make(map[string]u32, allocator = allocator)
 }
 
@@ -152,7 +152,7 @@ label_map_destroy :: #force_inline proc(lm: ^Label_Map) {
 // Returns the label ID for use in instruction operands
 label_named :: #force_inline proc(lm: ^Label_Map, name: string, instructions: ^[dynamic]Instruction) -> u32 {
     id := u32(len(lm.labels))
-    append(&lm.labels, Label_Def(len(instructions)))
+    append(&lm.labels, Label_Definition(len(instructions)))
     lm.names[name] = id
     return id
 }
@@ -168,5 +168,5 @@ label_reserve :: #force_inline proc(lm: ^Label_Map, name: string) -> u32 {
 
 // Define a previously reserved label's position
 label_set :: #force_inline proc(lm: ^Label_Map, name: string, instructions: ^[dynamic]Instruction) {
-    lm.labels[lm.names[name]] = Label_Def(len(instructions))
+    lm.labels[lm.names[name]] = Label_Definition(len(instructions))
 }

@@ -176,7 +176,7 @@ decode_vex2 :: #force_inline proc(state: ^Decoder_State) -> Error_Code {
     state.position += 2
 
     state.vex_type = .VEX
-    state.vex_r = (b1 & 0x80) == 0      // true = extend (bit was 0)
+    state.vex_r = (b1 & 0x80) == 0       // true = extend (bit was 0)
     state.vex_x = false                  // Implied 1 in 2-byte VEX = no extend
     state.vex_b = false                  // Implied 1 in 2-byte VEX = no extend
     state.vex_vvvv = (b1 >> 3) & 0x0F
@@ -263,7 +263,7 @@ decode_opcode :: proc(state: ^Decoder_State) -> (entry: ^Decode_Entry, vex_entry
     opcode := state.data[state.position]
     state.position += 1
 
-    esc := Esc.NONE
+    esc := Escape.NONE
 
     // Check for escape sequences
     if opcode == 0x0F {
@@ -352,6 +352,9 @@ decode_opcode :: proc(state: ^Decoder_State) -> (entry: ^Decode_Entry, vex_entry
                             if is_64 && op0 == .R64 {
                                 return e, nil, .NONE
                             }
+                            if !is_64 && op0 == .R32 {
+                                return e, nil, .NONE
+                            }
                         }
                     }
                 }
@@ -408,6 +411,9 @@ decode_opcode :: proc(state: ^Decoder_State) -> (entry: ^Decode_Entry, vex_entry
                     if is_64 && op0 == .R64 {
                         return e, nil, .NONE
                     }
+                    if !is_64 && op0 == .R32 {
+                        return e, nil, .NONE
+                    }
                 }
             }
         }
@@ -426,7 +432,7 @@ decode_opcode :: proc(state: ^Decoder_State) -> (entry: ^Decode_Entry, vex_entry
 
         // Determine target operand size based on prefixes
         // REX.W -> 64-bit, 0x66 -> 16-bit, default -> 32-bit
-        target_size: Op = .RM32  // default
+        target_size: Operand_Type = .RM32  // default
         if state.rex & 0x08 != 0 {  // REX.W
             target_size = .RM64
         } else if state.prefix_66 {
@@ -650,7 +656,7 @@ decode_operands_vex :: proc(state: ^Decoder_State, entry: ^VEX_Decode_Entry) -> 
     return inst, .NONE
 }
 
-decode_single_operand :: proc(state: ^Decoder_State, op_type: Op, op_enc: Op_En,
+decode_single_operand :: proc(state: ^Decoder_State, op_type: Operand_Type, op_enc: Operand_Encoding,
                                modrm_info: ModRM_Info, sib_info: SIB_Info, has_sib: bool) -> (op: Operand, err: Error_Code) {
 
     #partial switch op_enc {
@@ -774,7 +780,7 @@ decode_single_operand :: proc(state: ^Decoder_State, op_type: Op, op_enc: Op_En,
     return {}, .NONE
 }
 
-decode_single_operand_vex :: proc(state: ^Decoder_State, op_type: Op, op_enc: Op_En,
+decode_single_operand_vex :: proc(state: ^Decoder_State, op_type: Operand_Type, op_enc: Operand_Encoding,
                                    modrm_info: ModRM_Info, sib_info: SIB_Info, has_sib: bool) -> (op: Operand, err: Error_Code) {
 
     #partial switch op_enc {
@@ -824,7 +830,7 @@ decode_single_operand_vex :: proc(state: ^Decoder_State, op_type: Op, op_enc: Op
 // -----------------------------------------------------------------------------
 
 decode_memory_operand :: proc(state: ^Decoder_State, modrm_info: ModRM_Info,
-                               sib_info: SIB_Info, has_sib: bool, op_type: Op) -> (op: Operand, err: Error_Code) {
+                               sib_info: SIB_Info, has_sib: bool, op_type: Operand_Type) -> (op: Operand, err: Error_Code) {
 
     base_reg := NONE
     index_reg := NONE
@@ -869,13 +875,13 @@ decode_memory_operand :: proc(state: ^Decoder_State, modrm_info: ModRM_Info,
     }
 
     // Read displacement
-    if modrm_info.displacement_size == 1 {
+    if modrm_info.disp_size == 1 {
         if state.position >= len(state.data) {
             return {}, .BUFFER_TOO_SHORT
         }
         displacement = i32(i8(state.data[state.position]))
         state.position += 1
-    } else if modrm_info.displacement_size == 4 {
+    } else if modrm_info.disp_size == 4 {
         if state.position + 4 > len(state.data) {
             return {}, .BUFFER_TOO_SHORT
         }
@@ -889,7 +895,7 @@ decode_memory_operand :: proc(state: ^Decoder_State, modrm_info: ModRM_Info,
     // Determine operand size from op_type
     size := op_type_to_size(op_type)
 
-    mem := memory_make(base_reg, index_reg, scale, displacement, NONE)
+    mem := mem_make(base_reg, index_reg, scale, displacement, NONE)
 
     return op_mem(mem, size), .NONE
 }
@@ -898,7 +904,7 @@ decode_memory_operand :: proc(state: ^Decoder_State, modrm_info: ModRM_Info,
 // 8.8 Register Decoding Helpers
 // -----------------------------------------------------------------------------
 
-decode_register :: proc(num: u8, op_type: Op, rex: u8) -> Register {
+decode_register :: proc(num: u8, op_type: Operand_Type, rex: u8) -> Register {
     #partial switch op_type {
     case .R64, .RM64:
         return gpr64_from_num(num)
@@ -921,7 +927,7 @@ decode_register :: proc(num: u8, op_type: Op, rex: u8) -> Register {
     }
 }
 
-decode_implicit_operand :: proc(op_type: Op) -> Operand {
+decode_implicit_operand :: proc(op_type: Operand_Type) -> Operand {
     #partial switch op_type {
     case .AL_IMPL:
         return op_reg(AL)
@@ -938,87 +944,11 @@ decode_implicit_operand :: proc(op_type: Op) -> Operand {
     }
 }
 
-// Register-from-number functions: direct cast, no table lookup.
-// Since Register = class | hardware_number, and num IS the hardware number,
-// we just OR with the class constant. This is O(1) with no stack allocation.
-
-gpr64_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
-    return num < 16 ? Register(REG_GPR64 | u16(num)) : NONE
-}
-
-gpr32_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
-    return num < 16 ? Register(REG_GPR32 | u16(num)) : NONE
-}
-
-gpr16_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
-    return num < 16 ? Register(REG_GPR16 | u16(num)) : NONE
-}
-
-gpr8_from_num :: proc(num: u8, has_rex: bool) -> Register {
-    // Without REX prefix, nums 4-7 encode AH/CH/DH/BH (high byte legacy regs)
-    // With REX prefix, nums 4-7 encode SPL/BPL/SIL/DIL (low byte regs)
-    if has_rex {
-        return num < 16 ? Register(REG_GPR8 | u16(num)) : NONE
-    } else {
-        if num < 4 {
-            return Register(REG_GPR8 | u16(num))  // AL, CL, DL, BL
-        } else if num < 8 {
-            return Register(REG_GPR8H | u16(num))  // AH, CH, DH, BH (hw num 4-7)
-        }
-        return NONE
-    }
-}
-
-xmm_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
-    return num < 32 ? Register(REG_XMM | u16(num)) : NONE
-}
-
-ymm_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
-    return num < 32 ? Register(REG_YMM | u16(num)) : NONE
-}
-
-zmm_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
-    return num < 32 ? Register(REG_ZMM | u16(num)) : NONE
-}
-
-mm_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
-    return num < 8 ? Register(REG_MM | u16(num)) : NONE
-}
-
-op_type_to_size :: proc(op_type: Op) -> u8 {
-    #partial switch op_type {
-    case .R8, .RM8, .M8, .IMM8:
-        return 1
-    case .R16, .RM16, .M16, .IMM16:
-        return 2
-    case .R32, .RM32, .M32, .IMM32, .XMM_M32:
-        return 4
-    case .R64, .RM64, .M64, .IMM64, .XMM_M64:
-        return 8
-    case .XMM, .XMM_M128, .M128:
-        return 16
-    case .YMM, .YMM_M256, .M256:
-        return 32
-    case .ZMM, .ZMM_M512, .M512:
-        return 64
-    case:
-        return 0
-    }
-}
 
 
 // =============================================================================
 // -----------------------------------------------------------------------------
-// 8.9 Decode Result
-// -----------------------------------------------------------------------------
-
-Decode_Result :: struct {
-    byte_count: u32,    // Total bytes consumed from input
-    success:    bool,   // True if no errors
-}
-
-// -----------------------------------------------------------------------------
-// 8.10 Core Decode Procedure
+// 8.9 Core Decode Procedure
 // -----------------------------------------------------------------------------
 
 // decode: The single entry point for x64 instruction decoding.
@@ -1034,7 +964,7 @@ Decode_Result :: struct {
 //   errors        - Dynamic array; decoding errors are appended
 //
 // Returns:
-//   Decode_Result with bytes read and success status.
+//   Result with bytes read and success status.
 //
 // After decoding:
 //   - instructions[0..n] contains decoded instructions
@@ -1050,11 +980,11 @@ decode :: proc(
     relocs:       []Relocation,
     instructions: ^[dynamic]Instruction,
     inst_info:    ^[dynamic]Instruction_Info,
-    label_defs:   ^[dynamic]Label_Def,
+    label_defs:   ^[dynamic]Label_Definition,
     errors:       ^[dynamic]Error,
-) -> Decode_Result {
+) -> Result {
     if len(data) == 0 {
-        return Decode_Result{success = true}
+        return Result{success = true}
     }
 
     data_length := len(data)
@@ -1063,7 +993,7 @@ decode :: proc(
 
     // Track branch targets for label inference (offset -> label_id)
     Branch_Target :: struct {
-        instruction_index: u32,  // Which instruction has this branch
+        inst_idx: u32,  // Which instruction has this branch
         op_idx:   u8,   // Which operand is the branch target
         target:   u32,  // Absolute target offset
     }
@@ -1091,7 +1021,7 @@ decode :: proc(
         // Phase 1: Parse prefixes
         err := decode_prefixes(&state)
         if err != .NONE {
-            append(errors, Error{instruction_index = u32(len(instructions)), code = err})
+            append(errors, Error{inst_idx = u32(len(instructions)), code = err})
             has_errors = true
             break
         }
@@ -1101,7 +1031,7 @@ decode :: proc(
         vex_entry: ^VEX_Decode_Entry
         entry, vex_entry, err = decode_opcode(&state)
         if err != .NONE {
-            append(errors, Error{instruction_index = u32(len(instructions)), code = err})
+            append(errors, Error{inst_idx = u32(len(instructions)), code = err})
             has_errors = true
             break
         }
@@ -1112,12 +1042,12 @@ decode :: proc(
         } else if entry != nil {
             inst, err = decode_operands(&state, entry)
         } else {
-            append(errors, Error{instruction_index = u32(len(instructions)), code = .INVALID_OPCODE})
+            append(errors, Error{inst_idx = u32(len(instructions)), code = .INVALID_OPCODE})
             has_errors = true
             break
         }
         if err != .NONE {
-            append(errors, Error{instruction_index = u32(len(instructions)), code = err})
+            append(errors, Error{inst_idx = u32(len(instructions)), code = err})
             has_errors = true
             break
         }
@@ -1171,7 +1101,7 @@ decode :: proc(
                 target := i64(inst_end) + op.relative
                 if target >= 0 {
                     append(&pending_branches, Branch_Target{
-                        instruction_index = u32(len(instructions)),
+                        inst_idx = u32(len(instructions)),
                         op_idx   = op_idx,
                         target   = u32(target),
                     })
@@ -1219,18 +1149,18 @@ decode :: proc(
                 for u32(len(label_defs)) <= relocation_label_id {
                     append(label_defs, LABEL_UNDEFINED)
                 }
-                label_defs[relocation_label_id] = Label_Def(branch.target)
+                label_defs[relocation_label_id] = Label_Definition(branch.target)
                 offset_to_label[branch.target] = relocation_label_id
             } else {
                 // Create new label at this offset
                 new_id := u32(len(label_defs))
-                append(label_defs, Label_Def(branch.target))
+                append(label_defs, Label_Definition(branch.target))
                 offset_to_label[branch.target] = new_id
             }
         }
     }
 
-    return Decode_Result{
+    return Result{
         byte_count = pos,
         success    = !has_errors,
     }

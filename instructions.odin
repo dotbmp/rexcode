@@ -10,17 +10,17 @@ package x64
 
 // Instruction flags for prefixes and modifiers
 Instruction_Flags :: bit_field u8 {
-    lock: bool | 1,
-    rep: Rep | 2,
-    segment: u8 | 3,     // 0=none, 1=ES, 2=CS, 3=SS, 4=DS, 5=FS, 6=GS
-    addr32: bool | 1,    // address size override (32-bit in 64-bit mode)
-    data16: bool | 1,    // operand size override (for 16-bit operands)
+    lock:    bool | 1,
+    rep:     Rep  | 2,
+    segment: u8   | 3,    // 0=none, 1=ES, 2=CS, 3=SS, 4=DS, 5=FS, 6=GS
+    addr32:  bool | 1,    // address size override (32-bit in 64-bit mode)
+    data16:  bool | 1,    // operand size override (for 16-bit operands)
 }
 
 Rep :: enum u8 {
-    NONE = 0,
-    REP = 1,      // REP/REPE/REPZ
-    REPNE = 2,    // REPNE/REPNZ
+    NONE,
+    REP,      // REP/REPE/REPZ
+    REPNE,    // REPNE/REPNZ
 }
 
 // -----------------------------------------------------------------------------
@@ -28,12 +28,12 @@ Rep :: enum u8 {
 // -----------------------------------------------------------------------------
 
 Instruction :: struct #packed {
-    ops: [4]Operand,     // 64 bytes
-    mnemonic: Mnemonic,  // 2 bytes
-    operand_count: u8,        // 1 byte
-    flags: Instruction_Flags,   // 1 byte
-    length: u8,          // 1 byte (filled by decoder, used for iteration)
-    _pad: [3]u8,         // 3 bytes
+    ops:           [4]Operand,        // 64 bytes
+    mnemonic:      Mnemonic,          // 2 bytes
+    operand_count: u8,                // 1 byte
+    flags:         Instruction_Flags, // 1 byte
+    length:        u8,                // 1 byte (filled by decoder, used for iteration)
+    _pad:          [3]u8,             // 3 bytes
 }
 #assert(size_of(Instruction) == 72)
 
@@ -50,7 +50,7 @@ inst_r_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination, s
     }
 }
 
-inst_r_m :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination: Register, source: Mem, size: u8) -> Instruction {
+inst_r_m :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination: Register, source: Memory, size: u8) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
         operand_count = 2,
@@ -58,7 +58,7 @@ inst_r_m :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination: R
     }
 }
 
-inst_m_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination: Mem, size: u8, source: Register) -> Instruction {
+inst_m_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination: Memory, size: u8, source: Register) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
         operand_count = 2,
@@ -82,7 +82,7 @@ inst_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, r: Register) -> 
     }
 }
 
-inst_m :: #force_inline proc "contextless" (mnemonic: Mnemonic, m: Mem, size: u8) -> Instruction {
+inst_m :: #force_inline proc "contextless" (mnemonic: Mnemonic, m: Memory, size: u8) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
         operand_count = 1,
@@ -115,7 +115,7 @@ inst_r_r_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination,
 }
 
 // 3-operand register-register-memory (VEX/EVEX: VADDPS xmm0, xmm1, [mem])
-inst_r_r_m :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination, source1: Register, source2: Mem, size: u8) -> Instruction {
+inst_r_r_m :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination, source1: Register, source2: Memory, size: u8) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
         operand_count = 3,
@@ -132,8 +132,8 @@ inst_r_r_i :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination,
     }
 }
 
-// Memory-immediate (MOV [mem], imm32)
-inst_m_i :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination: Mem, size: u8, immediate: i64, immediate_size: u8) -> Instruction {
+// Memoryory-immediate (MOV [mem], imm32)
+inst_m_i :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination: Memory, size: u8, immediate: i64, immediate_size: u8) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
         operand_count = 2,

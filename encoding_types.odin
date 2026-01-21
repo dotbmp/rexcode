@@ -5,12 +5,12 @@ package x64
 // =============================================================================
 
 // -----------------------------------------------------------------------------
-// SECTION: 6.1 Operand Type Descriptors (Op enum)
+// SECTION: 6.1 Operand Type Descriptors
 // -----------------------------------------------------------------------------
 
 // Operand type descriptors for instruction definitions
-Op :: enum u8 {
-    NONE = 0,
+Operand_Type :: enum u8 {
+    NONE,
 
     // GPR by size
     R8,             // 8-bit register
@@ -109,12 +109,13 @@ Op :: enum u8 {
     M16_64,         // memory 16:64
 }
 
+
 // -----------------------------------------------------------------------------
-// SECTION: 6.2 Operand Encoding (Op_En enum)
+// SECTION: 6.2 Operand Encoding
 // -----------------------------------------------------------------------------
 
-Op_En :: enum u8 {
-    NONE = 0,
+Operand_Encoding :: enum u8 {
+    NONE,
 
     // ModR/M based
     MR,             // operand in ModR/M r/m field (register or memory)
@@ -142,23 +143,25 @@ Op_En :: enum u8 {
     AAA,            // opmask in EVEX.aaa
 }
 
+
 // -----------------------------------------------------------------------------
 // SECTION: 6.3 Opcode Escape Sequences
 // -----------------------------------------------------------------------------
 
-Esc :: enum u8 {
-    NONE = 0,       // single-byte opcode
+Escape :: enum u8 {
+    NONE,           // single-byte opcode
     _0F,            // 0F xx
     _0F38,          // 0F 38 xx
     _0F3A,          // 0F 3A xx
 }
+
 
 // -----------------------------------------------------------------------------
 // SECTION: 6.4 VEX/EVEX Prefix Types
 // -----------------------------------------------------------------------------
 
 VEX_Type :: enum u8 {
-    NONE = 0,       // legacy encoding
+    NONE,           // legacy encoding
     VEX,            // VEX prefix (AVX)
     EVEX,           // EVEX prefix (AVX-512)
     XOP,            // XOP prefix (AMD)
@@ -166,14 +169,14 @@ VEX_Type :: enum u8 {
 
 // VEX.W / EVEX.W field
 VEX_W :: enum u8 {
-    WIG = 0,        // W ignored
+    WIG,            // W ignored
     W0,             // W = 0
     W1,             // W = 1
 }
 
 // VEX.L / EVEX.L'L field
 VEX_L :: enum u8 {
-    LIG = 0,        // L ignored
+    LIG,            // L ignored
     L0,             // L = 0 (128-bit / scalar)
     L1,             // L = 1 (256-bit)
     L2,             // L = 2 (512-bit, EVEX only)
@@ -184,17 +187,17 @@ VEX_L :: enum u8 {
 // -----------------------------------------------------------------------------
 
 Encoding_Flags :: bit_field u16 {
-    esc: Esc | 2,           // escape sequence
-    prefix: u8 | 2,         // mandatory prefix: 0=none, 1=66, 2=F3, 3=F2
-    vex_type: VEX_Type | 2, // VEX/EVEX/XOP
-    vex_w: VEX_W | 2,       // VEX.W requirement
-    vex_l: VEX_L | 2,       // VEX.L requirement
-    default_64: bool | 1,   // default to 64-bit operand size (PUSH, POP, etc.)
-    force_rex_w: bool | 1,  // always emit REX.W
-    no_rex: bool | 1,       // REX prefix not allowed (high byte regs)
-    lock_ok: bool | 1,      // LOCK prefix valid
-    rep_ok: bool | 1,       // REP prefix valid
-    modrm_reg_ext: bool | 1,// ModR/M reg field is opcode extension (use ext field)
+    esc:           Escape   | 2, // escape sequence
+    prefix:        u8       | 2, // mandatory prefix: 0=none, 1=66, 2=F3, 3=F2
+    vex_type:      VEX_Type | 2, // VEX/EVEX/XOP
+    vex_w:         VEX_W    | 2, // VEX.W requirement
+    vex_l:         VEX_L    | 2, // VEX.L requirement
+    default_64:    bool     | 1, // default to 64-bit operand size (PUSH, POP, etc.)
+    force_rex_w:   bool     | 1, // always emit REX.W
+    no_rex:        bool     | 1, // REX prefix not allowed (high byte regs)
+    lock_ok:       bool     | 1, // LOCK prefix valid
+    rep_ok:        bool     | 1, // REP prefix valid
+    modrm_reg_ext: bool     | 1, // ModR/M reg field is opcode extension (use ext field)
 }
 
 // -----------------------------------------------------------------------------
@@ -202,12 +205,12 @@ Encoding_Flags :: bit_field u16 {
 // -----------------------------------------------------------------------------
 
 Encoding :: struct #packed {
-    mnemonic: Mnemonic,     // 2 bytes
-    ops: [4]Op,             // 4 bytes - operand types
-    enc: [4]Op_En,          // 4 bytes - operand encodings
-    opcode: u8,             // 1 byte - primary opcode byte
-    ext: u8,                // 1 byte - ModR/M reg extension (/0-/7) or secondary opcode
-    flags: Encoding_Flags,       // 2 bytes
+    mnemonic: Mnemonic,       // 2 bytes
+    ops: [4]Operand_Type,     // 4 bytes - operand types
+    enc: [4]Operand_Encoding, // 4 bytes - operand encodings
+    opcode: u8,               // 1 byte - primary opcode byte
+    ext: u8,                  // 1 byte - ModR/M reg extension (/0-/7) or secondary opcode
+    flags: Encoding_Flags,    // 2 bytes
 }
 #assert(size_of(Encoding) == 14)
 
@@ -221,7 +224,7 @@ PREFIX_F2 :: 3
 // -----------------------------------------------------------------------------
 
 encoding_flags :: #force_inline proc "contextless" (
-    esc: Esc = .NONE,
+    esc: Escape = .NONE,
     prefix: u8 = 0,
     vex_type: VEX_Type = .NONE,
     vex_w: VEX_W = .WIG,
@@ -245,5 +248,94 @@ encoding_flags :: #force_inline proc "contextless" (
         lock_ok = lock_ok,
         rep_ok = rep_ok,
         modrm_reg_ext = modrm_reg_ext,
+    }
+}
+
+// -----------------------------------------------------------------------------
+// SECTION: 6.8 Relocation Types (shared by encoder and decoder)
+// -----------------------------------------------------------------------------
+
+Relocation_Type :: enum u8 {
+    NONE = 0,
+    REL8,    // 8-bit PC-relative (short jump)
+    REL32,   // 32-bit PC-relative (call, jmp, RIP-relative)
+    ABS32,   // 32-bit absolute address
+    ABS64,   // 64-bit absolute address
+}
+
+// Relocation entry: 16 bytes, cache-line friendly
+Relocation :: struct #packed {
+    offset:   u32,             // Byte offset in output where fixup needed
+    label_id: u32,             // Label ID this references
+    addend:   i32,             // Addend for relocation calculation
+    type:     Relocation_Type, // Type of relocation
+    size:     u8,              // Bytes to patch (1, 4, or 8)
+    inst_idx: u16,             // Instruction index (for error reporting)
+}
+#assert(size_of(Relocation) == 16)
+
+// -----------------------------------------------------------------------------
+// SECTION: 6.9 Error Types (shared by encoder and decoder)
+// -----------------------------------------------------------------------------
+
+Error_Code :: enum u8 {
+    NONE = 0,
+    // Encoding errors
+    INVALID_MNEMONIC,
+    NO_MATCHING_ENCODING,
+    OPERAND_MISMATCH,
+    IMMEDIATE_OUT_OF_RANGE,
+    BUFFER_OVERFLOW,
+    LABEL_OUT_OF_RANGE,
+    INVALID_OPERAND_COUNT,       // operand_count > 4 or doesn't match operands
+    // Decoding errors
+    BUFFER_TOO_SHORT,
+    INVALID_OPCODE,
+    INVALID_MODRM,
+    INVALID_SIB,
+    INVALID_PREFIX,
+    INVALID_VEX,
+    INVALID_EVEX,
+    TOO_MANY_PREFIXES,
+}
+
+Error :: struct #packed {
+    inst_idx: u32,    // Which instruction failed (or byte offset for decode)
+    code:     Error_Code,
+    _pad:     [3]u8,
+}
+#assert(size_of(Error) == 8)
+
+// -----------------------------------------------------------------------------
+// SECTION: 6.10 Result Type (shared by encoder and decoder)
+// -----------------------------------------------------------------------------
+
+Result :: struct {
+    byte_count: u32,   // Bytes written/read
+    success:    bool,  // True if no errors
+}
+
+// -----------------------------------------------------------------------------
+// SECTION: 6.11 Operand Type Size Helper
+// -----------------------------------------------------------------------------
+
+op_type_to_size :: proc(op_type: Operand_Type) -> u8 {
+    #partial switch op_type {
+    case .R8, .RM8, .M8, .IMM8:
+        return 1
+    case .R16, .RM16, .M16, .IMM16:
+        return 2
+    case .R32, .RM32, .M32, .IMM32, .XMM_M32:
+        return 4
+    case .R64, .RM64, .M64, .IMM64, .XMM_M64:
+        return 8
+    case .XMM, .XMM_M128, .M128:
+        return 16
+    case .YMM, .YMM_M256, .M256:
+        return 32
+    case .ZMM, .ZMM_M512, .M512:
+        return 64
+    case:
+        return 0
     }
 }

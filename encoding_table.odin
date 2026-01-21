@@ -2184,18 +2184,18 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
         {.VXORPD, {.YMM, .YMM, .YMM_M256, .NONE}, {.REG, .VVVV, .MR, .NONE}, 0x57, 0, encoding_flags(esc=._0F, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VCMPPS = {
-        {.VCMPPS, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0xC2, 0, encoding_flags(esc=._0F, vex_type=.VEX, vex_l=.L0)},
-        {.VCMPPS, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0xC2, 0, encoding_flags(esc=._0F, vex_type=.VEX, vex_l=.L1)},
+        {.VCMPPS, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0xC2, 0, encoding_flags(esc=._0F, vex_type=.VEX, vex_l=.L0)},
+        {.VCMPPS, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0xC2, 0, encoding_flags(esc=._0F, vex_type=.VEX, vex_l=.L1)},
     },
     .VCMPPD = {
-        {.VCMPPD, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0xC2, 0, encoding_flags(esc=._0F, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
-        {.VCMPPD, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0xC2, 0, encoding_flags(esc=._0F, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
+        {.VCMPPD, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0xC2, 0, encoding_flags(esc=._0F, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
+        {.VCMPPD, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0xC2, 0, encoding_flags(esc=._0F, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VCMPSS = {
-        {.VCMPSS, {.XMM, .XMM, .XMM_M32, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0xC2, 0, encoding_flags(esc=._0F, prefix=PREFIX_F3, vex_type=.VEX, vex_l=.LIG)},
+        {.VCMPSS, {.XMM, .XMM, .XMM_M32, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0xC2, 0, encoding_flags(esc=._0F, prefix=PREFIX_F3, vex_type=.VEX, vex_l=.LIG)},
     },
     .VCMPSD = {
-        {.VCMPSD, {.XMM, .XMM, .XMM_M64, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0xC2, 0, encoding_flags(esc=._0F, prefix=PREFIX_F2, vex_type=.VEX, vex_l=.LIG)},
+        {.VCMPSD, {.XMM, .XMM, .XMM_M64, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0xC2, 0, encoding_flags(esc=._0F, prefix=PREFIX_F2, vex_type=.VEX, vex_l=.LIG)},
     },
     .VCOMISS = {
         {.VCOMISS, {.XMM, .XMM_M32, .NONE, .NONE}, {.REG, .MR, .NONE, .NONE}, 0x2F, 0, encoding_flags(esc=._0F, vex_type=.VEX, vex_l=.LIG)},
@@ -2210,12 +2210,12 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
         {.VUCOMISD, {.XMM, .XMM_M64, .NONE, .NONE}, {.REG, .MR, .NONE, .NONE}, 0x2E, 0, encoding_flags(esc=._0F, prefix=PREFIX_66, vex_type=.VEX, vex_l=.LIG)},
     },
     .VSHUFPS = {
-        {.VSHUFPS, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0xC6, 0, encoding_flags(esc=._0F, vex_type=.VEX, vex_l=.L0)},
-        {.VSHUFPS, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0xC6, 0, encoding_flags(esc=._0F, vex_type=.VEX, vex_l=.L1)},
+        {.VSHUFPS, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0xC6, 0, encoding_flags(esc=._0F, vex_type=.VEX, vex_l=.L0)},
+        {.VSHUFPS, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0xC6, 0, encoding_flags(esc=._0F, vex_type=.VEX, vex_l=.L1)},
     },
     .VSHUFPD = {
-        {.VSHUFPD, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0xC6, 0, encoding_flags(esc=._0F, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
-        {.VSHUFPD, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0xC6, 0, encoding_flags(esc=._0F, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
+        {.VSHUFPD, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0xC6, 0, encoding_flags(esc=._0F, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
+        {.VSHUFPD, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0xC6, 0, encoding_flags(esc=._0F, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VUNPCKLPS = {
         {.VUNPCKLPS, {.XMM, .XMM, .XMM_M128, .NONE}, {.REG, .VVVV, .MR, .NONE}, 0x14, 0, encoding_flags(esc=._0F, vex_type=.VEX, vex_l=.L0)},
@@ -2234,12 +2234,12 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
         {.VUNPCKHPD, {.YMM, .YMM, .YMM_M256, .NONE}, {.REG, .VVVV, .MR, .NONE}, 0x15, 0, encoding_flags(esc=._0F, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VBLENDPS = {
-        {.VBLENDPS, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x0C, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
-        {.VBLENDPS, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x0C, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
+        {.VBLENDPS, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x0C, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
+        {.VBLENDPS, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x0C, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VBLENDPD = {
-        {.VBLENDPD, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x0D, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
-        {.VBLENDPD, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x0D, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
+        {.VBLENDPD, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x0D, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
+        {.VBLENDPD, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x0D, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VBLENDVPS = {
         {.VBLENDVPS, {.XMM, .XMM, .XMM_M128, .XMM}, {.REG, .VVVV, .MR, .IS4}, 0x4A, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0, vex_w=.W0)},
@@ -2250,11 +2250,11 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
         {.VBLENDVPD, {.YMM, .YMM, .YMM_M256, .YMM}, {.REG, .VVVV, .MR, .IS4}, 0x4B, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1, vex_w=.W0)},
     },
     .VDPPS = {
-        {.VDPPS, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x40, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
-        {.VDPPS, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x40, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
+        {.VDPPS, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x40, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
+        {.VDPPS, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x40, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VDPPD = {
-        {.VDPPD, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x41, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
+        {.VDPPD, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x41, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
     },
     .VROUNDPS = {
         {.VROUNDPS, {.XMM, .XMM_M128, .IMM8, .NONE}, {.REG, .MR, .IB, .NONE}, 0x08, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
@@ -2265,16 +2265,16 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
         {.VROUNDPD, {.YMM, .YMM_M256, .IMM8, .NONE}, {.REG, .MR, .IB, .NONE}, 0x09, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VROUNDSS = {
-        {.VROUNDSS, {.XMM, .XMM, .XMM_M32, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x0A, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.LIG)},
+        {.VROUNDSS, {.XMM, .XMM, .XMM_M32, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x0A, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.LIG)},
     },
     .VROUNDSD = {
-        {.VROUNDSD, {.XMM, .XMM, .XMM_M64, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x0B, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.LIG)},
+        {.VROUNDSD, {.XMM, .XMM, .XMM_M64, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x0B, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.LIG)},
     },
     .VEXTRACTPS = {
         {.VEXTRACTPS, {.RM32, .XMM, .IMM8, .NONE}, {.MR, .REG, .IB, .NONE}, 0x17, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
     },
     .VINSERTPS = {
-        {.VINSERTPS, {.XMM, .XMM, .XMM_M32, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x21, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
+        {.VINSERTPS, {.XMM, .XMM, .XMM_M32, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x21, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
     },
     .VMOVAPS = {
         {.VMOVAPS, {.XMM, .XMM_M128, .NONE, .NONE}, {.REG, .MR, .NONE, .NONE}, 0x28, 0, encoding_flags(esc=._0F, vex_type=.VEX, vex_l=.L0)},
@@ -2662,16 +2662,16 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
         {.VPEXTRQ, {.RM64, .XMM, .IMM8, .NONE}, {.MR, .REG, .IB, .NONE}, 0x16, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0, vex_w=.W1)},
     },
     .VPINSRB = {
-        {.VPINSRB, {.XMM, .XMM, .RM8, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x20, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
+        {.VPINSRB, {.XMM, .XMM, .RM8, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x20, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
     },
     .VPINSRW = {
-        {.VPINSRW, {.XMM, .XMM, .RM16, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0xC4, 0, encoding_flags(esc=._0F, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
+        {.VPINSRW, {.XMM, .XMM, .RM16, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0xC4, 0, encoding_flags(esc=._0F, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
     },
     .VPINSRD = {
-        {.VPINSRD, {.XMM, .XMM, .RM32, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x22, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
+        {.VPINSRD, {.XMM, .XMM, .RM32, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x22, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
     },
     .VPINSRQ = {
-        {.VPINSRQ, {.XMM, .XMM, .RM64, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x22, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0, vex_w=.W1)},
+        {.VPINSRQ, {.XMM, .XMM, .RM64, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x22, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0, vex_w=.W1)},
     },
     .VPMOVMSKB = {
         {.VPMOVMSKB, {.R32, .XMM, .NONE, .NONE}, {.REG, .MR, .NONE, .NONE}, 0xD7, 0, encoding_flags(esc=._0F, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
@@ -2742,20 +2742,20 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
         {.VPABSD, {.YMM, .YMM_M256, .NONE, .NONE}, {.REG, .MR, .NONE, .NONE}, 0x1E, 0, encoding_flags(esc=._0F38, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VPALIGNR = {
-        {.VPALIGNR, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x0F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
-        {.VPALIGNR, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x0F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
+        {.VPALIGNR, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x0F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
+        {.VPALIGNR, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x0F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VPBLENDW = {
-        {.VPBLENDW, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x0E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
-        {.VPBLENDW, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x0E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
+        {.VPBLENDW, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x0E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
+        {.VPBLENDW, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x0E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VPBLENDVB = {
         {.VPBLENDVB, {.XMM, .XMM, .XMM_M128, .XMM}, {.REG, .VVVV, .MR, .IS4}, 0x4C, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0, vex_w=.W0)},
         {.VPBLENDVB, {.YMM, .YMM, .YMM_M256, .YMM}, {.REG, .VVVV, .MR, .IS4}, 0x4C, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1, vex_w=.W0)},
     },
     .VMPSADBW = {
-        {.VMPSADBW, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x42, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
-        {.VMPSADBW, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x42, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
+        {.VMPSADBW, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x42, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
+        {.VMPSADBW, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x42, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VPHMINPOSUW = {
         {.VPHMINPOSUW, {.XMM, .XMM_M128, .NONE, .NONE}, {.REG, .MR, .NONE, .NONE}, 0x41, 0, encoding_flags(esc=._0F38, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
@@ -2852,8 +2852,8 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
         {.VMASKMOVDQU, {.XMM, .XMM, .NONE, .NONE}, {.REG, .MR, .NONE, .NONE}, 0xF7, 0, encoding_flags(esc=._0F, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
     },
     .VPCLMULQDQ = {
-        {.VPCLMULQDQ, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x44, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
-        {.VPCLMULQDQ, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x44, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
+        {.VPCLMULQDQ, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x44, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
+        {.VPCLMULQDQ, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x44, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VAESDEC = {
         {.VAESDEC, {.XMM, .XMM, .XMM_M128, .NONE}, {.REG, .VVVV, .MR, .NONE}, 0xDE, 0, encoding_flags(esc=._0F38, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
@@ -2890,10 +2890,10 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
         {.VEXTRACTF128, {.XMM_M128, .YMM, .IMM8, .NONE}, {.MR, .REG, .IB, .NONE}, 0x19, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VINSERTF128 = {
-        {.VINSERTF128, {.YMM, .YMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x18, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
+        {.VINSERTF128, {.YMM, .YMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x18, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VPERM2F128 = {
-        {.VPERM2F128, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x06, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
+        {.VPERM2F128, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x06, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VMASKMOVPS = {
         {.VMASKMOVPS, {.XMM, .XMM, .M128, .NONE}, {.REG, .VVVV, .MR, .NONE}, 0x2C, 0, encoding_flags(esc=._0F38, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0)},
@@ -2928,10 +2928,10 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
         {.VEXTRACTI128, {.XMM_M128, .YMM, .IMM8, .NONE}, {.MR, .REG, .IB, .NONE}, 0x39, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VINSERTI128 = {
-        {.VINSERTI128, {.YMM, .YMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x38, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
+        {.VINSERTI128, {.YMM, .YMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x38, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VPERM2I128 = {
-        {.VPERM2I128, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x46, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
+        {.VPERM2I128, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x46, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1)},
     },
     .VPERMD = {
         {.VPERMD, {.YMM, .YMM, .YMM_M256, .NONE}, {.REG, .VVVV, .MR, .NONE}, 0x36, 0, encoding_flags(esc=._0F38, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1, vex_w=.W0)},
@@ -2946,8 +2946,8 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
         {.VPERMPD, {.YMM, .YMM_M256, .IMM8, .NONE}, {.REG, .MR, .IB, .NONE}, 0x01, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1, vex_w=.W1)},
     },
     .VPBLENDD = {
-        {.VPBLENDD, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x02, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0, vex_w=.W0)},
-        {.VPBLENDD, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x02, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1, vex_w=.W0)},
+        {.VPBLENDD, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x02, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0, vex_w=.W0)},
+        {.VPBLENDD, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x02, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L1, vex_w=.W0)},
     },
     .VPSLLVD = {
         {.VPSLLVD, {.XMM, .XMM, .XMM_M128, .NONE}, {.REG, .VVVV, .MR, .NONE}, 0x47, 0, encoding_flags(esc=._0F38, prefix=PREFIX_66, vex_type=.VEX, vex_l=.L0, vex_w=.W0)},
@@ -3329,44 +3329,44 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
     },
     // AVX-512 comparison instructions (output to mask register)
     .VPCMPB = {
-        {.VPCMPB, {.K, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x3F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
-        {.VPCMPB, {.K, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x3F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
-        {.VPCMPB, {.K, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x3F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
+        {.VPCMPB, {.K, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x3F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
+        {.VPCMPB, {.K, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x3F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
+        {.VPCMPB, {.K, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x3F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
     },
     .VPCMPUB = {
-        {.VPCMPUB, {.K, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x3E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
-        {.VPCMPUB, {.K, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x3E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
-        {.VPCMPUB, {.K, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x3E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
+        {.VPCMPUB, {.K, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x3E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
+        {.VPCMPUB, {.K, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x3E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
+        {.VPCMPUB, {.K, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x3E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
     },
     .VPCMPW = {
-        {.VPCMPW, {.K, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x3F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
-        {.VPCMPW, {.K, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x3F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W1)},
-        {.VPCMPW, {.K, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x3F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
+        {.VPCMPW, {.K, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x3F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
+        {.VPCMPW, {.K, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x3F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W1)},
+        {.VPCMPW, {.K, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x3F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
     },
     .VPCMPUW = {
-        {.VPCMPUW, {.K, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x3E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
-        {.VPCMPUW, {.K, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x3E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W1)},
-        {.VPCMPUW, {.K, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x3E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
+        {.VPCMPUW, {.K, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x3E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
+        {.VPCMPUW, {.K, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x3E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W1)},
+        {.VPCMPUW, {.K, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x3E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
     },
     .VPCMPD = {
-        {.VPCMPD, {.K, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x1F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
-        {.VPCMPD, {.K, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x1F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
-        {.VPCMPD, {.K, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x1F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
+        {.VPCMPD, {.K, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x1F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
+        {.VPCMPD, {.K, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x1F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
+        {.VPCMPD, {.K, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x1F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
     },
     .VPCMPUD = {
-        {.VPCMPUD, {.K, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x1E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
-        {.VPCMPUD, {.K, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x1E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
-        {.VPCMPUD, {.K, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x1E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
+        {.VPCMPUD, {.K, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x1E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
+        {.VPCMPUD, {.K, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x1E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
+        {.VPCMPUD, {.K, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x1E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
     },
     .VPCMPQ = {
-        {.VPCMPQ, {.K, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x1F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
-        {.VPCMPQ, {.K, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x1F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W1)},
-        {.VPCMPQ, {.K, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x1F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
+        {.VPCMPQ, {.K, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x1F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
+        {.VPCMPQ, {.K, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x1F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W1)},
+        {.VPCMPQ, {.K, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x1F, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
     },
     .VPCMPUQ = {
-        {.VPCMPUQ, {.K, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x1E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
-        {.VPCMPUQ, {.K, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x1E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W1)},
-        {.VPCMPUQ, {.K, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x1E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
+        {.VPCMPUQ, {.K, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x1E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
+        {.VPCMPUQ, {.K, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x1E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W1)},
+        {.VPCMPUQ, {.K, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x1E, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
     },
     // AVX-512 test instructions (output to mask register)
     .VPTESTMB = {
@@ -3779,20 +3779,20 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
     },
     // AVX-512 range instructions
     .VRANGEPS = {
-        {.VRANGEPS, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x50, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
-        {.VRANGEPS, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x50, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
-        {.VRANGEPS, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x50, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
+        {.VRANGEPS, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x50, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
+        {.VRANGEPS, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x50, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
+        {.VRANGEPS, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x50, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
     },
     .VRANGEPD = {
-        {.VRANGEPD, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x50, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
-        {.VRANGEPD, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x50, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W1)},
-        {.VRANGEPD, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x50, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
+        {.VRANGEPD, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x50, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
+        {.VRANGEPD, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x50, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W1)},
+        {.VRANGEPD, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x50, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
     },
     .VRANGESS = {
-        {.VRANGESS, {.XMM, .XMM, .XMM_M32, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x51, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W0)},
+        {.VRANGESS, {.XMM, .XMM, .XMM_M32, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x51, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W0)},
     },
     .VRANGESD = {
-        {.VRANGESD, {.XMM, .XMM, .XMM_M64, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x51, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W1)},
+        {.VRANGESD, {.XMM, .XMM, .XMM_M64, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x51, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W1)},
     },
     // AVX-512 reduce instructions
     .VREDUCEPS = {
@@ -3806,10 +3806,10 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
         {.VREDUCEPD, {.ZMM, .ZMM_M512, .IMM8, .NONE}, {.REG, .MR, .IB, .NONE}, 0x56, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
     },
     .VREDUCESS = {
-        {.VREDUCESS, {.XMM, .XMM, .XMM_M32, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x57, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W0)},
+        {.VREDUCESS, {.XMM, .XMM, .XMM_M32, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x57, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W0)},
     },
     .VREDUCESD = {
-        {.VREDUCESD, {.XMM, .XMM, .XMM_M64, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x57, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W1)},
+        {.VREDUCESD, {.XMM, .XMM, .XMM_M64, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x57, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W1)},
     },
     // AVX-512 rndscale instructions
     .VRNDSCALEPS = {
@@ -3823,10 +3823,10 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
         {.VRNDSCALEPD, {.ZMM, .ZMM_M512, .IMM8, .NONE}, {.REG, .MR, .IB, .NONE}, 0x09, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
     },
     .VRNDSCALESS = {
-        {.VRNDSCALESS, {.XMM, .XMM, .XMM_M32, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x0A, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W0)},
+        {.VRNDSCALESS, {.XMM, .XMM, .XMM_M32, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x0A, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W0)},
     },
     .VRNDSCALESD = {
-        {.VRNDSCALESD, {.XMM, .XMM, .XMM_M64, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x0B, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W1)},
+        {.VRNDSCALESD, {.XMM, .XMM, .XMM_M64, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x0B, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W1)},
     },
     // AVX-512 reciprocal instructions
     .VRSQRT14PS = {
@@ -3906,27 +3906,27 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
         {.VGETMANTPD, {.ZMM, .ZMM_M512, .IMM8, .NONE}, {.REG, .MR, .IB, .NONE}, 0x26, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
     },
     .VGETMANTSS = {
-        {.VGETMANTSS, {.XMM, .XMM, .XMM_M32, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x27, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W0)},
+        {.VGETMANTSS, {.XMM, .XMM, .XMM_M32, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x27, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W0)},
     },
     .VGETMANTSD = {
-        {.VGETMANTSD, {.XMM, .XMM, .XMM_M64, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x27, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W1)},
+        {.VGETMANTSD, {.XMM, .XMM, .XMM_M64, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x27, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W1)},
     },
     // AVX-512 fixup instructions
     .VFIXUPIMMPS = {
-        {.VFIXUPIMMPS, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x54, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
-        {.VFIXUPIMMPS, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x54, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
-        {.VFIXUPIMMPS, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x54, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
+        {.VFIXUPIMMPS, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x54, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
+        {.VFIXUPIMMPS, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x54, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
+        {.VFIXUPIMMPS, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x54, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
     },
     .VFIXUPIMMPD = {
-        {.VFIXUPIMMPD, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x54, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
-        {.VFIXUPIMMPD, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x54, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W1)},
-        {.VFIXUPIMMPD, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x54, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
+        {.VFIXUPIMMPD, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x54, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
+        {.VFIXUPIMMPD, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x54, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W1)},
+        {.VFIXUPIMMPD, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x54, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
     },
     .VFIXUPIMMSS = {
-        {.VFIXUPIMMSS, {.XMM, .XMM, .XMM_M32, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x55, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W0)},
+        {.VFIXUPIMMSS, {.XMM, .XMM, .XMM_M32, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x55, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W0)},
     },
     .VFIXUPIMMSD = {
-        {.VFIXUPIMMSD, {.XMM, .XMM, .XMM_M64, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x55, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W1)},
+        {.VFIXUPIMMSD, {.XMM, .XMM, .XMM_M64, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x55, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.LIG, vex_w=.W1)},
     },
     // AVX-512 fpclass instructions
     .VFPCLASSPS = {
@@ -3947,29 +3947,29 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
     },
     // AVX-512 align and misc instructions
     .VALIGNQ = {
-        {.VALIGNQ, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x03, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
-        {.VALIGNQ, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x03, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W1)},
-        {.VALIGNQ, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x03, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
+        {.VALIGNQ, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x03, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
+        {.VALIGNQ, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x03, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W1)},
+        {.VALIGNQ, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x03, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
     },
     .VALIGND = {
-        {.VALIGND, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x03, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
-        {.VALIGND, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x03, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
-        {.VALIGND, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x03, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
+        {.VALIGND, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x03, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
+        {.VALIGND, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x03, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
+        {.VALIGND, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x03, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
     },
     .VDBPSADBW = {
-        {.VDBPSADBW, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x42, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
-        {.VDBPSADBW, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x42, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
-        {.VDBPSADBW, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x42, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
+        {.VDBPSADBW, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x42, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
+        {.VDBPSADBW, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x42, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
+        {.VDBPSADBW, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x42, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
     },
     .VPTERNLOGD = {
-        {.VPTERNLOGD, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x25, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
-        {.VPTERNLOGD, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x25, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
-        {.VPTERNLOGD, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x25, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
+        {.VPTERNLOGD, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x25, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W0)},
+        {.VPTERNLOGD, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x25, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W0)},
+        {.VPTERNLOGD, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x25, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W0)},
     },
     .VPTERNLOGQ = {
-        {.VPTERNLOGQ, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x25, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
-        {.VPTERNLOGQ, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x25, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W1)},
-        {.VPTERNLOGQ, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .Ib}, 0x25, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
+        {.VPTERNLOGQ, {.XMM, .XMM, .XMM_M128, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x25, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
+        {.VPTERNLOGQ, {.YMM, .YMM, .YMM_M256, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x25, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L1, vex_w=.W1)},
+        {.VPTERNLOGQ, {.ZMM, .ZMM, .ZMM_M512, .IMM8}, {.REG, .VVVV, .MR, .IB}, 0x25, 0, encoding_flags(esc=._0F3A, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L2, vex_w=.W1)},
     },
     .VPMULTISHIFTQB = {
         {.VPMULTISHIFTQB, {.XMM, .XMM, .XMM_M128, .NONE}, {.REG, .VVVV, .MR, .NONE}, 0x83, 0, encoding_flags(esc=._0F38, prefix=PREFIX_66, vex_type=.EVEX, vex_l=.L0, vex_w=.W1)},
@@ -4825,5 +4825,4 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
         {.RDSEED, {.R32, .NONE, .NONE, .NONE}, {.MR, .NONE, .NONE, .NONE}, 0xC7, 7, encoding_flags(esc=._0F, modrm_reg_ext=true)},
         {.RDSEED, {.R64, .NONE, .NONE, .NONE}, {.MR, .NONE, .NONE, .NONE}, 0xC7, 7, encoding_flags(esc=._0F, modrm_reg_ext=true, force_rex_w=true)},
     },
-    ._COUNT = {},
 }

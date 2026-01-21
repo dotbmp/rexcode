@@ -20,164 +20,120 @@ Operand_Kind :: enum u8 {
 // SECTION: 2.2 Memory Operand - Packed Representation
 // -----------------------------------------------------------------------------
 
-// Packed memory operand representation (fits in u64)
-// Bit layout:
-//   [0:4]   base register hw number (0-15, 30=RIP, 31=NONE)
-//   [5]     base extended (for R8-R15)
-//   [6:10]  index register hw number (0-15, 31=NONE)
-//   [11]    index extended
-//   [12:13] scale (0=1, 1=2, 2=4, 3=8)
-//   [14:45] displacement (32 bits, signed)
-//   [46:48] segment override (0=none, 1=ES, 2=CS, 3=SS, 4=DS, 5=FS, 6=GS)
-//   [49]    address size override (1 = 32-bit address in 64-bit mode)
-//   [50:54] base register class (to reconstruct full Register)
-//   [55:59] index register class
-//   [60:63] reserved
-
 MEM_BASE_RIP  :: 30
 MEM_BASE_NONE :: 31
 MEM_INDEX_NONE :: 31
 
-Memory :: distinct u64
+Memory :: bit_field u64 {
+    base_hw:            u8   | 5,
+    base_ext:           bool | 1,
+    index_hw:           u8   | 5,
+    index_ext:          bool | 1,
+    scale_enc:          u8   | 2,
+    displacement:       i32  | 32,
+    segment:            u8   | 3,
+    addr_size_override: bool | 1,
+    base_class:         u8   | 5,
+    index_class:        u8   | 5,
+}
 
-memory_make :: proc "contextless" (
-    base: Register,
-    index: Register,
-    scale: u8,
-    displacement: i32,
-    segment: Register,
-) -> Memory {
-    base_hw: u64 = MEM_BASE_NONE
-    base_ext: u64 = 0
-    base_class: u64 = 0
+mem_make :: proc "contextless" (base: Register, index: Register, scale: u8, displacement: i32, segment: Register) -> Memory {
+    mem: Memory = ---
+    mem.base_hw = MEM_BASE_NONE
+    mem.base_ext = false
+    mem.base_class = 0
     if base == RIP {
-        base_hw = MEM_BASE_RIP
+        mem.base_hw = MEM_BASE_RIP
     } else if base != NONE {
-        base_hw = u64(reg_hw(base))
-        base_ext = u64(reg_needs_rex(base) ? 1 : 0)
-        base_class = u64((u16(base) >> 8) & 0x1F)
+        mem.base_hw = reg_hw(base)
+        mem.base_ext = reg_needs_rex(base)
+        mem.base_class = u8((u16(base) >> 8) & 0x1F)
     }
 
-    index_hw: u64 = MEM_INDEX_NONE
-    index_ext: u64 = 0
-    index_class: u64 = 0
+    mem.index_hw = MEM_INDEX_NONE
+    mem.index_ext = false
+    mem.index_class = 0
     if index != NONE {
-        index_hw = u64(reg_hw(index))
-        index_ext = u64(reg_needs_rex(index) ? 1 : 0)
-        index_class = u64((u16(index) >> 8) & 0x1F)
+        mem.index_hw = reg_hw(index)
+        mem.index_ext = reg_needs_rex(index)
+        mem.index_class = u8((u16(index) >> 8) & 0x1F)
     }
 
-    scale_enc: u64
     switch scale {
-    case 1: scale_enc = 0
-    case 2: scale_enc = 1
-    case 4: scale_enc = 2
-    case 8: scale_enc = 3
-    case: scale_enc = 0
+    case 1: mem.scale_enc = 0
+    case 2: mem.scale_enc = 1
+    case 4: mem.scale_enc = 2
+    case 8: mem.scale_enc = 3
+    case:   mem.scale_enc = 0
     }
 
-    segment_enc: u64 = 0
+    mem.segment = 0
     if segment != NONE && reg_class(segment) == REG_SEG {
-        segment_enc = u64(reg_hw(segment)) + 1
+        mem.segment = reg_hw(segment) + 1
     }
 
-    return Memory(
-        (base_hw & 0x1F) |
-        (base_ext << 5) |
-        ((index_hw & 0x1F) << 6) |
-        (index_ext << 11) |
-        (scale_enc << 12) |
-        (u64(transmute(u32)displacement) << 14) |
-        (segment_enc << 46) |
-        (base_class << 50) |
-        (index_class << 55),
-    )
+    mem.displacement = displacement
+
+    return mem
 }
 
 // -----------------------------------------------------------------------------
 // SECTION: 2.3 Memory Utility Functions
 // -----------------------------------------------------------------------------
 
-memory_base_hw :: #force_inline proc "contextless" (m: Memory) -> u8 {
-    return u8(u64(m) & 0x1F)
+mem_scale :: #force_inline proc "contextless" (m: Memory) -> u8 {
+    return 1 << m.scale_enc
 }
 
-memory_base_ext :: #force_inline proc "contextless" (m: Memory) -> bool {
-    return ((u64(m) >> 5) & 1) != 0
+mem_is_rip_relative :: #force_inline proc "contextless" (m: Memory) -> bool {
+    return m.base_hw == MEM_BASE_RIP
 }
 
-memory_index_hw :: #force_inline proc "contextless" (m: Memory) -> u8 {
-    return u8((u64(m) >> 6) & 0x1F)
+mem_has_base :: #force_inline proc "contextless" (m: Memory) -> bool {
+    return m.base_hw != MEM_BASE_NONE
 }
 
-memory_index_ext :: #force_inline proc "contextless" (m: Memory) -> bool {
-    return ((u64(m) >> 11) & 1) != 0
+mem_has_index :: #force_inline proc "contextless" (m: Memory) -> bool {
+    return m.index_hw != MEM_INDEX_NONE
 }
 
-memory_scale :: #force_inline proc "contextless" (m: Memory) -> u8 {
-    return 1 << u8((u64(m) >> 12) & 0x3)
+mem_base :: proc "contextless" (m: Memory) -> Register {
+    if m.base_hw == MEM_BASE_NONE { return NONE }
+    if m.base_hw == MEM_BASE_RIP { return RIP }
+    class := u16(m.base_class) << 8
+    return Register(class | u16(m.base_hw))
 }
 
-memory_displacement :: #force_inline proc "contextless" (m: Memory) -> i32 {
-    return transmute(i32)u32((u64(m) >> 14) & 0xFFFFFFFF)
+mem_index :: proc "contextless" (m: Memory) -> Register {
+    if m.index_hw == MEM_INDEX_NONE { return NONE }
+    class := u16(m.index_class) << 8
+    return Register(class | u16(m.index_hw))
 }
 
-memory_segment :: #force_inline proc "contextless" (m: Memory) -> u8 {
-    return u8((u64(m) >> 46) & 0x7)
-}
-
-memory_is_rip_relative :: #force_inline proc "contextless" (m: Memory) -> bool {
-    return memory_base_hw(m) == MEM_BASE_RIP
-}
-
-memory_has_base :: #force_inline proc "contextless" (m: Memory) -> bool {
-    return memory_base_hw(m) != MEM_BASE_NONE
-}
-
-memory_has_index :: #force_inline proc "contextless" (m: Memory) -> bool {
-    return memory_index_hw(m) != MEM_INDEX_NONE
-}
-
-// Reconstruct full base Register from packed mem
-memory_base :: proc "contextless" (m: Memory) -> Register {
-    hw := memory_base_hw(m)
-    if hw == MEM_BASE_NONE { return NONE }
-    if hw == MEM_BASE_RIP { return RIP }
-    class := u16((u64(m) >> 50) & 0x1F) << 8
-    return Register(class | u16(hw))
-}
-
-// Reconstruct full index Register from packed mem
-memory_index :: proc "contextless" (m: Memory) -> Register {
-    hw := memory_index_hw(m)
-    if hw == MEM_INDEX_NONE { return NONE }
-    class := u16((u64(m) >> 55) & 0x1F) << 8
-    return Register(class | u16(hw))
-}
 
 // -----------------------------------------------------------------------------
 // SECTION: 2.4 Memory Convenience Constructors
 // -----------------------------------------------------------------------------
 
 // Convenience constructors for common memory patterns
-memory_base_only :: #force_inline proc "contextless" (base: Register) -> Memory {
-    return memory_make(base, NONE, 1, 0, NONE)
+mem_base_only :: #force_inline proc "contextless" (base: Register) -> Memory {
+    return mem_make(base, NONE, 1, 0, NONE)
 }
 
-memory_base_displacement :: #force_inline proc "contextless" (base: Register, displacement: i32) -> Memory {
-    return memory_make(base, NONE, 1, displacement, NONE)
+mem_base_displacement :: #force_inline proc "contextless" (base: Register, displacement: i32) -> Memory {
+    return mem_make(base, NONE, 1, displacement, NONE)
 }
 
-memory_base_index :: #force_inline proc "contextless" (base, index: Register, scale: u8) -> Memory {
-    return memory_make(base, index, scale, 0, NONE)
+mem_base_index :: #force_inline proc "contextless" (base, index: Register, scale: u8) -> Memory {
+    return mem_make(base, index, scale, 0, NONE)
 }
 
-memory_base_index_displacement :: #force_inline proc "contextless" (base, index: Register, scale: u8, displacement: i32) -> Memory {
-    return memory_make(base, index, scale, displacement, NONE)
+mem_base_index_displacement :: #force_inline proc "contextless" (base, index: Register, scale: u8, displacement: i32) -> Memory {
+    return mem_make(base, index, scale, displacement, NONE)
 }
 
-memory_rip_displacement :: #force_inline proc "contextless" (displacement: i32) -> Memory {
-    return memory_make(RIP, NONE, 1, displacement, NONE)
+mem_rip_displacement :: #force_inline proc "contextless" (displacement: i32) -> Memory {
+    return mem_make(RIP, NONE, 1, displacement, NONE)
 }
 
 // -----------------------------------------------------------------------------
@@ -237,7 +193,7 @@ op_mem_from_parts :: #force_inline proc "contextless" (
     displacement: i32,
     size: u8,
 ) -> Operand {
-    return op_mem(memory_make(base, index, scale, displacement, NONE), size)
+    return op_mem(mem_make(base, index, scale, displacement, NONE), size)
 }
 
 op_imm8 :: #force_inline proc "contextless" (v: i8) -> Operand {
@@ -262,6 +218,11 @@ op_rel8 :: #force_inline proc "contextless" (offset: i8) -> Operand {
 
 op_rel32 :: #force_inline proc "contextless" (offset: i32) -> Operand {
     return Operand{relative = i64(offset), kind = .RELATIVE, size = 4}
+}
+
+// Create a relative operand referencing a label
+op_label :: #force_inline proc "contextless" (label_id: u32, size: u8 = 4) -> Operand {
+    return Operand{relative = i64(label_id), kind = .RELATIVE, size = size}
 }
 
 // -----------------------------------------------------------------------------

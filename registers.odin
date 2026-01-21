@@ -347,3 +347,54 @@ reg_size :: proc "contextless" (r: Register) -> u16 {
     case: return 0
     }
 }
+
+// -----------------------------------------------------------------------------
+// SECTION: 1.14 Register-from-Number Constructors
+// -----------------------------------------------------------------------------
+
+// Register-from-number functions: direct cast, no table lookup.
+// Since Register = class | hardware_number, and num IS the hardware number,
+// we just OR with the class constant. This is O(1) with no stack allocation.
+
+gpr64_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
+    return num < 16 ? Register(REG_GPR64 | u16(num)) : NONE
+}
+
+gpr32_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
+    return num < 16 ? Register(REG_GPR32 | u16(num)) : NONE
+}
+
+gpr16_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
+    return num < 16 ? Register(REG_GPR16 | u16(num)) : NONE
+}
+
+gpr8_from_num :: proc(num: u8, has_rex: bool) -> Register {
+    // Without REX prefix, nums 4-7 encode AH/CH/DH/BH (high byte legacy regs)
+    // With REX prefix, nums 4-7 encode SPL/BPL/SIL/DIL (low byte regs)
+    if has_rex {
+        return num < 16 ? Register(REG_GPR8 | u16(num)) : NONE
+    } else {
+        if num < 4 {
+            return Register(REG_GPR8 | u16(num))  // AL, CL, DL, BL
+        } else if num < 8 {
+            return Register(REG_GPR8H | u16(num))  // AH, CH, DH, BH (hw num 4-7)
+        }
+        return NONE
+    }
+}
+
+xmm_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
+    return num < 32 ? Register(REG_XMM | u16(num)) : NONE
+}
+
+ymm_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
+    return num < 32 ? Register(REG_YMM | u16(num)) : NONE
+}
+
+zmm_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
+    return num < 32 ? Register(REG_ZMM | u16(num)) : NONE
+}
+
+mm_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
+    return num < 8 ? Register(REG_MM | u16(num)) : NONE
+}

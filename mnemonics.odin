@@ -1289,7 +1289,4 @@ Mnemonic :: enum u16 {
     MOVBE,
     RDRAND,
     RDSEED,
-
-    // Sentinel
-    _COUNT,
 }

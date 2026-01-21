@@ -79,7 +79,7 @@ main :: proc() {
     // Check that each entry in LEGACY_DECODE_ENTRIES corresponds to something in ENC_TABLE
     for entry in x64.LEGACY_DECODE_ENTRIES {
         // Find matching encoding in ENC_TABLE
-        encodings := x64.ENC_TABLE[entry.mnemonic]
+        encodings := x64.ENCODING_TABLE[entry.mnemonic]
         found := false
         for enc in encodings {
             if enc.opcode == entry.opcode && 
@@ -117,12 +117,12 @@ main :: proc() {
     index_errors := 0
     
     // Test a few known opcodes
-    test_cases := []struct{esc: x64.Esc, prefix: u8, opcode: u8, expected_mnemonic: x64.Mnemonic}{
-        {.None, 0, 0x00, .ADD},     // ADD rm8, r8
-        {.None, 0, 0x50, .PUSH},    // PUSH rAX
-        // Note: 0x90 is XCHG EAX,EAX which is canonically NOP, but encoded as XCHG in ENC_TABLE
-        {.None, 0, 0xC3, .RET},     // RET
-        {.None, 0, 0xCC, .INT3},    // INT3
+    test_cases := []struct{esc: x64.Escape, prefix: u8, opcode: u8, expected_mnemonic: x64.Mnemonic}{
+        {.NONE, 0, 0x00, .ADD},     // ADD rm8, r8
+        {.NONE, 0, 0x50, .PUSH},    // PUSH rAX
+        // Note: 0x90 is XCHG EAX,EAX which is canonically NOP, but encoded as XCHG in ENCODING_TABLE
+        {.NONE, 0, 0xC3, .RET},     // RET
+        {.NONE, 0, 0xCC, .INT3},    // INT3
         {._0F, 0, 0xAF, .IMUL},     // IMUL r, rm
         {._0F, 0, 0x28, .MOVAPS},   // MOVAPS
     }
@@ -130,7 +130,7 @@ main :: proc() {
     for tc in test_cases {
         idx: x64.Decode_Index
         switch tc.esc {
-        case .None:  idx = x64.DECODE_INDEX_LEGACY[tc.prefix][tc.opcode]
+        case .NONE:  idx = x64.DECODE_INDEX_LEGACY[tc.prefix][tc.opcode]
         case ._0F:   idx = x64.DECODE_INDEX_ESC_0F[tc.prefix][tc.opcode]
         case ._0F38: idx = x64.DECODE_INDEX_ESC_0F38[tc.prefix][tc.opcode]
         case ._0F3A: idx = x64.DECODE_INDEX_ESC_0F3A[tc.prefix][tc.opcode]

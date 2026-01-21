@@ -13,12 +13,12 @@ package x64
 //
 // API: Single entry point `encode()` that takes:
 // - instructions: []Instruction to encode
-// - label_defs: []Label_Def mapping label_id -> instruction_index
+// - label_defs: []Label_Definition mapping label_id -> instruction_index
 // - code: []u8 output buffer for machine code
 // - relocs: []Relocation output buffer for relocations
 // - errors: []Error output buffer for errors
 //
-// Returns Encode_Result with counts and success status.
+// Returns Result with counts and success status.
 // Unresolved labels are returned as relocations (no extern/internal distinction).
 
 import "base:intrinsics"
@@ -29,69 +29,6 @@ import "base:intrinsics"
 
 MAX_INST_SIZE :: 15  // Maximum x64 instruction length
 
-// -----------------------------------------------------------------------------
-// SECTION: 7.2 Relocation Types
-// -----------------------------------------------------------------------------
-
-Reloc_Type :: enum u8 {
-    NONE = 0,
-    REL8,    // 8-bit PC-relative (short jump)
-    REL32,   // 32-bit PC-relative (call, jmp, RIP-relative)
-    ABS32,   // 32-bit absolute address
-    ABS64,   // 64-bit absolute address
-}
-
-// Relocation entry: 16 bytes, cache-line friendly
-Relocation :: struct #packed {
-    offset:   u32,        // Byte offset in output where fixup needed
-    label_id: u32,        // Label ID this references
-    addend:   i32,        // Addend for relocation calculation
-    type:     Reloc_Type, // Type of relocation
-    size:     u8,         // Bytes to patch (1, 4, or 8)
-    instruction_index: u16,        // Instruction index (for error reporting)
-}
-#assert(size_of(Relocation) == 16)
-
-// -----------------------------------------------------------------------------
-// SECTION: 7.4 Error Types (unified for encoder and decoder)
-// -----------------------------------------------------------------------------
-
-Error_Code :: enum u8 {
-    NONE = 0,
-    // Encoding errors
-    INVALID_MNEMONIC,
-    NO_MATCHING_ENCODING,
-    OPERAND_MISMATCH,
-    IMMEDIATE_OUT_OF_RANGE,
-    BUFFER_OVERFLOW,
-    LABEL_OUT_OF_RANGE,
-    INVALID_OPERAND_COUNT,       // operand_count > 4 or doesn't match operands
-    // Decoding errors
-    BUFFER_TOO_SHORT,
-    INVALID_OPCODE,
-    INVALID_MODRM,
-    INVALID_SIB,
-    INVALID_PREFIX,
-    INVALID_VEX,
-    INVALID_EVEX,
-    TOO_MANY_PREFIXES,
-}
-
-Error :: struct #packed {
-    instruction_index: u32,           // Which instruction failed (or byte offset for decode)
-    code:     Error_Code,
-    _pad:     [3]u8,
-}
-#assert(size_of(Error) == 8)
-
-// -----------------------------------------------------------------------------
-// SECTION: 7.5 Encoder Result
-// -----------------------------------------------------------------------------
-
-Encode_Result :: struct {
-    byte_count: u32,   // Bytes written to code buffer
-    success:    bool,  // True if no errors
-}
 
 // -----------------------------------------------------------------------------
 // SECTION: 7.6 Core Encoding Function
@@ -110,20 +47,20 @@ Encode_Result :: struct {
 //   base_address  - Base address for absolute relocations (when resolve=true)
 //
 // Returns:
-//   Encode_Result with code size and success status.
+//   Result with code size and success status.
 //
 // After encoding, label_defs[label_id] contains the byte offset of that label.
 // Unresolved references (labels not in label_defs) are appended to relocs.
 //
 encode :: proc(
     instructions: []Instruction,
-    label_defs:   []Label_Def,            // Input: inst index. Modified to byte offset.
+    label_defs:   []Label_Definition,     // Input: inst index. Modified to byte offset.
     code:         []u8,
     relocs:       ^[dynamic]Relocation,        // Unresolved relocations appended here
     errors:       ^[dynamic]Error, // Errors appended here
     resolve:      bool       = true,
     base_address: u64        = 0,
-) -> Encode_Result {
+) -> Result {
     code_pos: u32 = 0
     has_errors := false
 
@@ -256,8 +193,8 @@ encode :: proc(
                         if reg_needs_rex(user_op.reg) { b = 0 }
                     } else if user_op.kind == .MEMORY {
                         m := user_op.mem
-                        if memory_has_base(m) && memory_base_ext(m) { b = 0 }
-                        if memory_has_index(m) && memory_index_ext(m) { x = 0 }
+                        if mem_has_base(m) && m.base_ext { b = 0 }
+                        if mem_has_index(m) && m.index_ext { x = 0 }
                     }
                 case .VVVV:
                     if user_op.kind == .REGISTER { vvvv = ~reg_hw(user_op.reg) & 0xF }
@@ -320,8 +257,8 @@ encode :: proc(
                         if hw >= 8 { b = 0 }
                     } else if user_op.kind == .MEMORY {
                         m := user_op.mem
-                        if memory_has_base(m) && memory_base_ext(m) { b = 0 }
-                        if memory_has_index(m) && memory_index_ext(m) { x = 0 }
+                        if mem_has_base(m) && m.base_ext { b = 0 }
+                        if mem_has_index(m) && m.index_ext { x = 0 }
                         if user_op.flags.broadcast != .NONE { bb = 1 }
                     }
                 case .VVVV:
@@ -386,8 +323,8 @@ encode :: proc(
                         if reg_needs_rex(user_op.reg) { rex |= 0x41 }
                     } else if user_op.kind == .MEMORY {
                         m := user_op.mem
-                        if memory_has_base(m) && memory_base_ext(m) { rex |= 0x41 }
-                        if memory_has_index(m) && memory_index_ext(m) { rex |= 0x42 }
+                        if mem_has_base(m) && m.base_ext { rex |= 0x41 }
+                        if mem_has_index(m) && m.index_ext { rex |= 0x42 }
                     }
                 case .OP_R:
                     if user_op.kind == .REGISTER && reg_needs_rex(user_op.reg) { rex |= 0x41 }
@@ -483,22 +420,22 @@ encode :: proc(
                     } else if mr_op.kind == .MEMORY {
                         m := mr_op.mem
 
-                        if memory_is_rip_relative(m) {
+                        if mem_is_rip_relative(m) {
                             mod = 0b00
                             rm = 0b101
-                            displacement = memory_displacement(m)
+                            displacement = m.displacement
                             displacement_size = 4
-                        } else if !memory_has_base(m) && !memory_has_index(m) {
+                        } else if !mem_has_base(m) && !mem_has_index(m) {
                             mod = 0b00
                             rm = 0b100
                             has_sib = true
                             sib = 0b00_100_101
-                            displacement = memory_displacement(m)
+                            displacement = m.displacement
                             displacement_size = 4
                         } else {
-                            base_hw := memory_base_hw(m)
-                            has_index := memory_has_index(m)
-                            disp_value := memory_displacement(m)
+                            base_hw := m.base_hw
+                            has_index := mem_has_index(m)
+                            disp_value := m.displacement
 
                             needs_sib := has_index || (base_hw & 0x07) == 4
 
@@ -507,23 +444,23 @@ encode :: proc(
                                 rm = 0b100
 
                                 scale: u8 = 0
-                                switch memory_scale(m) {
+                                switch mem_scale(m) {
                                 case 2: scale = 1
                                 case 4: scale = 2
                                 case 8: scale = 3
                                 }
 
                                 idx: u8 = 0b100
-                                if has_index { idx = memory_index_hw(m) & 0x07 }
+                                if has_index { idx = m.index_hw & 0x07 }
 
                                 base_sib := base_hw & 0x07
-                                if !memory_has_base(m) { base_sib = 0b101 }
+                                if !mem_has_base(m) { base_sib = 0b101 }
 
                                 sib = (scale << 6) | (idx << 3) | base_sib
 
-                                if memory_has_base(m) && (base_hw & 0x07) == 5 && disp_value == 0 {
+                                if mem_has_base(m) && (base_hw & 0x07) == 5 && disp_value == 0 {
                                     mod = 0b01; displacement = 0; displacement_size = 1
-                                } else if !memory_has_base(m) {
+                                } else if !mem_has_base(m) {
                                     mod = 0b00; displacement = disp_value; displacement_size = 4
                                 } else if disp_value == 0 {
                                     mod = 0b00
@@ -634,7 +571,7 @@ encode :: proc(
         if label != LABEL_UNDEFINED {
             instruction_index := u32(label)
             if instruction_index < u32(len(inst_offsets)) {
-                label = Label_Def(inst_offsets[instruction_index])
+                label = Label_Definition(inst_offsets[instruction_index])
             } else {
                 label = LABEL_UNDEFINED
             }
@@ -669,7 +606,7 @@ encode :: proc(
         case .REL8:
             relative_value := i32(target_offset) - i32(patch_offset) - 1 + relocation.addend
             if relative_value < -128 || relative_value > 127 {
-                append(errors, Error{u32(relocation.instruction_index), .LABEL_OUT_OF_RANGE, {}})
+                append(errors, Error{u32(relocation.inst_idx), .LABEL_OUT_OF_RANGE, {}})
                 has_errors = true
             }
             code[patch_offset] = u8(i8(relative_value))
@@ -696,9 +633,9 @@ encode :: proc(
         }
     }
 
-    return Encode_Result{
+    return Result{
         byte_count = code_pos,
-        success   = !has_errors,
+        success    = !has_errors,
     }
 }
 
@@ -765,7 +702,7 @@ encoding_matches_inline :: #force_inline proc "contextless" (inst: ^Instruction,
 }
 
 // Check if a user operand matches an implicit operand type (for explicit implicit operand matching)
-implicit_operand_matches :: #force_inline proc "contextless" (op: ^Operand, op_type: Op) -> bool {
+implicit_operand_matches :: #force_inline proc "contextless" (op: ^Operand, op_type: Operand_Type) -> bool {
     if op.kind != .REGISTER { return false }
     #partial switch op_type {
     case .CL_IMPL:   return op.reg == CL
@@ -778,7 +715,7 @@ implicit_operand_matches :: #force_inline proc "contextless" (op: ^Operand, op_t
     return false
 }
 
-is_implicit_op_inline :: #force_inline proc "contextless" (op: Op) -> bool {
+is_implicit_op_inline :: #force_inline proc "contextless" (op: Operand_Type) -> bool {
     #partial switch op {
     case .AL_IMPL, .AX_IMPL, .EAX_IMPL, .RAX_IMPL,
          .CL_IMPL, .DX_IMPL, .ONE_IMPL, .ST0_IMPL, .XMM0_IMPL:
@@ -787,11 +724,11 @@ is_implicit_op_inline :: #force_inline proc "contextless" (op: Op) -> bool {
     return false
 }
 
-operand_matches_inline :: #force_inline proc "contextless" (op: ^Operand, op_type: Op) -> bool {
+operand_matches_inline :: #force_inline proc "contextless" (op: ^Operand, op_type: Operand_Type) -> bool {
     switch op.kind {
     case .NONE: return op_type == .NONE
     case .REGISTER:  return reg_matches_inline(op, op_type)
-    case .MEMORY:  return memory_matches_inline(op, op_type)
+    case .MEMORY:  return mem_matches_inline(op, op_type)
     case .IMMEDIATE:  return imm_matches_inline(op, op_type)
     case .RELATIVE:
         // Respect user's size preference: size=1 -> REL8, size=4 -> REL32
@@ -803,7 +740,7 @@ operand_matches_inline :: #force_inline proc "contextless" (op: ^Operand, op_typ
     return false
 }
 
-reg_matches_inline :: #force_inline proc "contextless" (op: ^Operand, op_type: Op) -> bool {
+reg_matches_inline :: #force_inline proc "contextless" (op: ^Operand, op_type: Operand_Type) -> bool {
     class := reg_class(op.reg)
     #partial switch op_type {
     case .R8, .RM8:                    return class == REG_GPR8 || class == REG_GPR8H
@@ -823,7 +760,7 @@ reg_matches_inline :: #force_inline proc "contextless" (op: ^Operand, op_type: O
     return false
 }
 
-memory_matches_inline :: #force_inline proc "contextless" (op: ^Operand, op_type: Op) -> bool {
+mem_matches_inline :: #force_inline proc "contextless" (op: ^Operand, op_type: Operand_Type) -> bool {
     #partial switch op_type {
     case .M:        return true  // Any size memory
     case .RM8:      return op.size == 1
@@ -852,7 +789,7 @@ memory_matches_inline :: #force_inline proc "contextless" (op: ^Operand, op_type
     return false
 }
 
-imm_matches_inline :: #force_inline proc "contextless" (op: ^Operand, op_type: Op) -> bool {
+imm_matches_inline :: #force_inline proc "contextless" (op: ^Operand, op_type: Operand_Type) -> bool {
     // Match based on whether the VALUE fits in the encoding's immediate size.
     // x64 immediates are interpreted as both signed and unsigned depending on context:
     // - ADD r32, imm8sx: sign-extended, so -1 becomes 0xFFFFFFFF
@@ -904,11 +841,6 @@ encode_max_code_size :: #force_inline proc "contextless" (n: int) -> int {
 
 encode_max_relocation_count :: #force_inline proc "contextless" (n: int) -> int {
     return n  // At most 1 reloc per instruction
-}
-
-// Create a relative operand referencing a label
-op_label :: #force_inline proc "contextless" (label_id: u32, size: u8 = 4) -> Operand {
-    return Operand{relative = i64(label_id), kind = .RELATIVE, size = size}
 }
 
 // -----------------------------------------------------------------------------
