@@ -16,6 +16,8 @@ With `-o:speed -microarch:native -no-bounds-check`:
 - Encoder: ~17 M instructions/sec (~56 MB/s)
 - Decoder: ~16 M instructions/sec (~54 MB/s)
 
+Measured on AMD Ryzen 3950X.
+
 ## Usage
 
 ```odin

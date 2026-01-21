@@ -13,6 +13,11 @@ build/
 out/
 bin/
 
+# Tool binaries
+tools/gen_decode_tables
+tools/gen_mnemonic_builders
+tools/verify_tables
+
 # =============================================================================
 # Binaries (extensionless executables in root)
 # =============================================================================
