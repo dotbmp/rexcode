@@ -899,3 +899,19 @@ emit_rri :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mn
 emit_rrrr :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, destination, source1, source2, source3: Register) {
     append(instructions, inst_r_r_r_r(mnemonic, destination, source1, source2, source3))
 }
+
+emit_i :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, immediate: i64, immediate_size: u8) {
+    append(instructions, inst_i(mnemonic, immediate, immediate_size))
+}
+
+emit_rmi :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, destination: Register, source: Memory, mem_size: u8, immediate: i64, immediate_size: u8) {
+    append(instructions, inst_r_m_i(mnemonic, destination, source, mem_size, immediate, immediate_size))
+}
+
+emit_mri :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, destination: Memory, mem_size: u8, source: Register, immediate: i64, immediate_size: u8) {
+    append(instructions, inst_m_r_i(mnemonic, destination, mem_size, source, immediate, immediate_size))
+}
+
+emit_rel_offset :: #force_inline proc(instructions: ^[dynamic]Instruction, mnemonic: Mnemonic, offset: i64, offset_size: u8) {
+    append(instructions, inst_rel_offset(mnemonic, offset, offset_size))
+}

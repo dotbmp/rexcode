@@ -17,27 +17,6 @@ import "core:strings"
 import "core:slice"
 import x64 "../"
 
-// Odin keywords/builtins that need underscore prefix
-ODIN_KEYWORDS :: []string{
-    "and", "or", "not", "in", "out", "int", "proc", "bit_set", "map", "matrix",
-}
-
-// Check if a name is an Odin keyword
-is_keyword :: proc(name: string) -> bool {
-    for kw in ODIN_KEYWORDS {
-        if name == kw { return true }
-    }
-    return false
-}
-
-// Get safe procedure name (prefix with underscore if keyword)
-safe_name :: proc(name: string) -> string {
-    if is_keyword(name) {
-        return fmt.tprintf("_%s", name)
-    }
-    return name
-}
-
 // Convert mnemonic to lowercase string
 mnemonic_to_lower :: proc(m: x64.Mnemonic) -> string {
     name := fmt.tprintf("%v", m)
@@ -142,6 +121,9 @@ main :: proc() {
         for entry in procs {
             generate_proc(&sb, entry)
         }
+        for entry in procs {
+            generate_emit_proc(&sb, entry)
+        }
     }
 
     // Generate overload groups
@@ -157,14 +139,29 @@ main :: proc() {
         if len(procs) == 0 { continue }
 
         mnemonic_lower := mnemonic_to_lower(mnemonic)
-        safe := safe_name(mnemonic_lower)
 
-        strings.write_string(&sb, safe)
+        // inst_ overload group
+        strings.write_string(&sb, "inst_")
+        strings.write_string(&sb, mnemonic_lower)
         strings.write_string(&sb, " :: proc{ ")
 
         for entry, i in procs {
             if i > 0 { strings.write_string(&sb, ", ") }
             strings.write_string(&sb, entry.proc_name)
+        }
+
+        strings.write_string(&sb, " }\n")
+
+        // emit_ overload group
+        strings.write_string(&sb, "emit_")
+        strings.write_string(&sb, mnemonic_lower)
+        strings.write_string(&sb, " :: proc{ ")
+
+        for entry, i in procs {
+            if i > 0 { strings.write_string(&sb, ", ") }
+            // Replace "inst_" prefix with "emit_"
+            emit_name := strings.concatenate({"emit_", entry.proc_name[5:]})
+            strings.write_string(&sb, emit_name)
         }
 
         strings.write_string(&sb, " }\n")
@@ -463,12 +460,13 @@ signature_key :: proc(mnemonic: x64.Mnemonic, sig: Operand_Signature) -> string 
     return strings.clone(strings.to_string(sb))
 }
 
-// Generate procedure name from mnemonic and signature
+// Generate procedure name from mnemonic and signature (without prefix)
 generate_proc_name :: proc(mnemonic: x64.Mnemonic, sig: Operand_Signature) -> string {
     sb := strings.builder_make()
     defer strings.builder_destroy(&sb)
 
     mnemonic_lower := mnemonic_to_lower(mnemonic)
+    strings.write_string(&sb, "inst_")
     strings.write_string(&sb, mnemonic_lower)
 
     if sig.count == 0 {
@@ -768,44 +766,596 @@ param_names :: proc(sig: Operand_Signature) -> [4]string {
     return result
 }
 
-// Generate a single procedure
+// Operand category for pattern matching
+Operand_Category :: enum {
+    REG,   // Register operand
+    MEM,   // Memory operand
+    IMM,   // Immediate operand
+    REL,   // Relative offset
+}
+
+// Get category for an operand
+get_operand_category :: proc(info: Operand_Info) -> Operand_Category {
+    if info.is_memory {
+        return .MEM
+    }
+    op := info.op_type
+    #partial switch op {
+    case .IMM8, .IMM16, .IMM32, .IMM64:
+        return .IMM
+    case .REL8, .REL32:
+        return .REL
+    case:
+        return .REG
+    }
+}
+
+// Get pattern string for helper selection (e.g., "r_r", "r_m", "m_r", etc.)
+get_pattern_string :: proc(sig: Operand_Signature) -> string {
+    if sig.count == 0 { return "none" }
+
+    sb := strings.builder_make()
+    for i in 0..<sig.count {
+        if i > 0 { strings.write_string(&sb, "_") }
+        cat := get_operand_category(sig.types[i])
+        switch cat {
+        case .REG: strings.write_string(&sb, "r")
+        case .MEM: strings.write_string(&sb, "m")
+        case .IMM: strings.write_string(&sb, "i")
+        case .REL: strings.write_string(&sb, "rel")
+        }
+    }
+    return strings.to_string(sb)
+}
+
+// Generate the helper call body for inst_ procedure
+generate_helper_call :: proc(sb: ^strings.Builder, entry: Proc_Entry) {
+    sig := entry.sig
+    names := param_names(sig)
+    pattern := get_pattern_string(sig)
+
+    mnemonic_str := fmt.aprintf("%v", entry.mnemonic)
+    defer delete(mnemonic_str)
+
+    // Match pattern to existing helpers from instructions.odin
+    switch pattern {
+    case "none":
+        // inst_none(mnemonic)
+        strings.write_string(sb, "inst_none(.")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ")")
+
+    case "r":
+        // inst_r(mnemonic, r) - need Register cast
+        strings.write_string(sb, "inst_r(.")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "))")
+
+    case "m":
+        // inst_m(mnemonic, m, size)
+        size := operand_size(sig.types[0])
+        strings.write_string(sb, "inst_m(.")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", ")
+        write_memory_arg(sb, sig.types[0], names[0])
+        strings.write_string(sb, ", ")
+        strings.write_string(sb, fmt.tprintf("%d", size))
+        strings.write_string(sb, ")")
+
+    case "r_r":
+        // inst_r_r(mnemonic, dst, src)
+        strings.write_string(sb, "inst_r_r(.")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), Register(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "))")
+
+    case "r_m":
+        // inst_r_m(mnemonic, dst, src, size)
+        size := operand_size(sig.types[1])
+        strings.write_string(sb, "inst_r_m(.")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), ")
+        write_memory_arg(sb, sig.types[1], names[1])
+        strings.write_string(sb, ", ")
+        strings.write_string(sb, fmt.tprintf("%d", size))
+        strings.write_string(sb, ")")
+
+    case "m_r":
+        // inst_m_r(mnemonic, dst, size, src)
+        size := operand_size(sig.types[0])
+        strings.write_string(sb, "inst_m_r(.")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", ")
+        write_memory_arg(sb, sig.types[0], names[0])
+        strings.write_string(sb, ", ")
+        strings.write_string(sb, fmt.tprintf("%d", size))
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "))")
+
+    case "r_i":
+        // inst_r_i(mnemonic, dst, imm, imm_size)
+        imm_size := operand_size(sig.types[1])
+        strings.write_string(sb, "inst_r_i(.")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), i64(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "), ")
+        strings.write_string(sb, fmt.tprintf("%d", imm_size))
+        strings.write_string(sb, ")")
+
+    case "m_i":
+        // inst_m_i(mnemonic, dst, size, imm, imm_size)
+        mem_size := operand_size(sig.types[0])
+        imm_size := operand_size(sig.types[1])
+        strings.write_string(sb, "inst_m_i(.")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", ")
+        write_memory_arg(sb, sig.types[0], names[0])
+        strings.write_string(sb, ", ")
+        strings.write_string(sb, fmt.tprintf("%d", mem_size))
+        strings.write_string(sb, ", i64(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "), ")
+        strings.write_string(sb, fmt.tprintf("%d", imm_size))
+        strings.write_string(sb, ")")
+
+    case "i":
+        // inst_i(mnemonic, imm, imm_size) - single immediate
+        imm_size := operand_size(sig.types[0])
+        strings.write_string(sb, "inst_i(.")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", i64(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), ")
+        strings.write_string(sb, fmt.tprintf("%d", imm_size))
+        strings.write_string(sb, ")")
+
+    case "r_m_i":
+        // inst_r_m_i(mnemonic, dst, src, mem_size, imm, imm_size)
+        mem_size := operand_size(sig.types[1])
+        imm_size := operand_size(sig.types[2])
+        strings.write_string(sb, "inst_r_m_i(.")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), ")
+        write_memory_arg(sb, sig.types[1], names[1])
+        strings.write_string(sb, ", ")
+        strings.write_string(sb, fmt.tprintf("%d", mem_size))
+        strings.write_string(sb, ", i64(")
+        strings.write_string(sb, names[2])
+        strings.write_string(sb, "), ")
+        strings.write_string(sb, fmt.tprintf("%d", imm_size))
+        strings.write_string(sb, ")")
+
+    case "m_r_i":
+        // inst_m_r_i(mnemonic, dst, mem_size, src, imm, imm_size)
+        mem_size := operand_size(sig.types[0])
+        imm_size := operand_size(sig.types[2])
+        strings.write_string(sb, "inst_m_r_i(.")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", ")
+        write_memory_arg(sb, sig.types[0], names[0])
+        strings.write_string(sb, ", ")
+        strings.write_string(sb, fmt.tprintf("%d", mem_size))
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "), i64(")
+        strings.write_string(sb, names[2])
+        strings.write_string(sb, "), ")
+        strings.write_string(sb, fmt.tprintf("%d", imm_size))
+        strings.write_string(sb, ")")
+
+    case "rel":
+        // inst_rel_offset(mnemonic, offset, size) - raw offset for jumps
+        rel_size := operand_size(sig.types[0])
+        strings.write_string(sb, "inst_rel_offset(.")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", i64(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), ")
+        strings.write_string(sb, fmt.tprintf("%d", rel_size))
+        strings.write_string(sb, ")")
+
+    case "r_r_r":
+        // inst_r_r_r(mnemonic, dst, src1, src2)
+        strings.write_string(sb, "inst_r_r_r(.")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), Register(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "), Register(")
+        strings.write_string(sb, names[2])
+        strings.write_string(sb, "))")
+
+    case "r_r_m":
+        // inst_r_r_m(mnemonic, dst, src1, src2, size)
+        size := operand_size(sig.types[2])
+        strings.write_string(sb, "inst_r_r_m(.")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), Register(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "), ")
+        write_memory_arg(sb, sig.types[2], names[2])
+        strings.write_string(sb, ", ")
+        strings.write_string(sb, fmt.tprintf("%d", size))
+        strings.write_string(sb, ")")
+
+    case "r_r_i":
+        // inst_r_r_i(mnemonic, dst, src, imm, imm_size)
+        imm_size := operand_size(sig.types[2])
+        strings.write_string(sb, "inst_r_r_i(.")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), Register(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "), i64(")
+        strings.write_string(sb, names[2])
+        strings.write_string(sb, "), ")
+        strings.write_string(sb, fmt.tprintf("%d", imm_size))
+        strings.write_string(sb, ")")
+
+    case "r_r_r_r":
+        // inst_r_r_r_r(mnemonic, dst, src1, src2, src3)
+        strings.write_string(sb, "inst_r_r_r_r(.")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), Register(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "), Register(")
+        strings.write_string(sb, names[2])
+        strings.write_string(sb, "), Register(")
+        strings.write_string(sb, names[3])
+        strings.write_string(sb, "))")
+
+    case:
+        // Unknown pattern - fall back to raw Instruction construction
+        generate_fallback_instruction(sb, entry)
+    }
+}
+
+// Write memory argument - extract .mem from wrapper or use directly for Memory type
+write_memory_arg :: proc(sb: ^strings.Builder, info: Operand_Info, name: string) {
+    otype := operand_odin_type(info)
+    if otype == "Memory" {
+        strings.write_string(sb, name)
+    } else {
+        strings.write_string(sb, name)
+        strings.write_string(sb, ".mem")
+    }
+}
+
+// Fallback: generate raw Instruction{} literal for patterns without helpers
+generate_fallback_instruction :: proc(sb: ^strings.Builder, entry: Proc_Entry) {
+    sig := entry.sig
+    names := param_names(sig)
+
+    mnemonic_str := fmt.aprintf("%v", entry.mnemonic)
+    defer delete(mnemonic_str)
+
+    // Build ops expressions
+    ops_sb := strings.builder_make()
+    defer strings.builder_destroy(&ops_sb)
+    for i in 0..<4 {
+        if i > 0 { strings.write_string(&ops_sb, ", ") }
+        if i < sig.count {
+            info := sig.types[i]
+            pname := names[i]
+            generate_operand_expr(&ops_sb, info, pname)
+        } else {
+            strings.write_string(&ops_sb, "{}")
+        }
+    }
+    ops := strings.to_string(ops_sb)
+
+    strings.write_string(sb, "Instruction{ mnemonic = .")
+    strings.write_string(sb, mnemonic_str)
+    strings.write_string(sb, ", operand_count = ")
+    strings.write_string(sb, fmt.tprintf("%d", sig.count))
+    strings.write_string(sb, ", ops = {")
+    strings.write_string(sb, ops)
+    strings.write_string(sb, "} }")
+}
+
+// Generate emit helper call
+// Note: emit helpers in encoder.odin use different naming: emit_rr, emit_rm, etc. (no underscores)
+generate_emit_helper_call :: proc(sb: ^strings.Builder, entry: Proc_Entry) {
+    sig := entry.sig
+    names := param_names(sig)
+    pattern := get_pattern_string(sig)
+
+    mnemonic_str := fmt.aprintf("%v", entry.mnemonic)
+    defer delete(mnemonic_str)
+
+    // Match pattern to existing helpers - emit_ versions (naming: emit_rr, emit_rm, etc.)
+    switch pattern {
+    case "none":
+        strings.write_string(sb, "emit_none(instructions, .")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ")")
+
+    case "r":
+        strings.write_string(sb, "emit_r(instructions, .")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "))")
+
+    case "m":
+        size := operand_size(sig.types[0])
+        strings.write_string(sb, "emit_m(instructions, .")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", ")
+        write_memory_arg(sb, sig.types[0], names[0])
+        strings.write_string(sb, ", ")
+        strings.write_string(sb, fmt.tprintf("%d", size))
+        strings.write_string(sb, ")")
+
+    case "r_r":
+        // emit_rr (not emit_r_r)
+        strings.write_string(sb, "emit_rr(instructions, .")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), Register(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "))")
+
+    case "r_m":
+        // emit_rm (not emit_r_m)
+        size := operand_size(sig.types[1])
+        strings.write_string(sb, "emit_rm(instructions, .")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), ")
+        write_memory_arg(sb, sig.types[1], names[1])
+        strings.write_string(sb, ", ")
+        strings.write_string(sb, fmt.tprintf("%d", size))
+        strings.write_string(sb, ")")
+
+    case "m_r":
+        // emit_mr (not emit_m_r)
+        size := operand_size(sig.types[0])
+        strings.write_string(sb, "emit_mr(instructions, .")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", ")
+        write_memory_arg(sb, sig.types[0], names[0])
+        strings.write_string(sb, ", ")
+        strings.write_string(sb, fmt.tprintf("%d", size))
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "))")
+
+    case "r_i":
+        // emit_ri (not emit_r_i)
+        imm_size := operand_size(sig.types[1])
+        strings.write_string(sb, "emit_ri(instructions, .")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), i64(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "), ")
+        strings.write_string(sb, fmt.tprintf("%d", imm_size))
+        strings.write_string(sb, ")")
+
+    case "m_i":
+        // emit_mi (not emit_m_i)
+        mem_size := operand_size(sig.types[0])
+        imm_size := operand_size(sig.types[1])
+        strings.write_string(sb, "emit_mi(instructions, .")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", ")
+        write_memory_arg(sb, sig.types[0], names[0])
+        strings.write_string(sb, ", ")
+        strings.write_string(sb, fmt.tprintf("%d", mem_size))
+        strings.write_string(sb, ", i64(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "), ")
+        strings.write_string(sb, fmt.tprintf("%d", imm_size))
+        strings.write_string(sb, ")")
+
+    case "i":
+        // emit_i - single immediate
+        imm_size := operand_size(sig.types[0])
+        strings.write_string(sb, "emit_i(instructions, .")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", i64(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), ")
+        strings.write_string(sb, fmt.tprintf("%d", imm_size))
+        strings.write_string(sb, ")")
+
+    case "r_m_i":
+        // emit_rmi - reg mem imm
+        mem_size := operand_size(sig.types[1])
+        imm_size := operand_size(sig.types[2])
+        strings.write_string(sb, "emit_rmi(instructions, .")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), ")
+        write_memory_arg(sb, sig.types[1], names[1])
+        strings.write_string(sb, ", ")
+        strings.write_string(sb, fmt.tprintf("%d", mem_size))
+        strings.write_string(sb, ", i64(")
+        strings.write_string(sb, names[2])
+        strings.write_string(sb, "), ")
+        strings.write_string(sb, fmt.tprintf("%d", imm_size))
+        strings.write_string(sb, ")")
+
+    case "m_r_i":
+        // emit_mri - mem reg imm
+        mem_size := operand_size(sig.types[0])
+        imm_size := operand_size(sig.types[2])
+        strings.write_string(sb, "emit_mri(instructions, .")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", ")
+        write_memory_arg(sb, sig.types[0], names[0])
+        strings.write_string(sb, ", ")
+        strings.write_string(sb, fmt.tprintf("%d", mem_size))
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "), i64(")
+        strings.write_string(sb, names[2])
+        strings.write_string(sb, "), ")
+        strings.write_string(sb, fmt.tprintf("%d", imm_size))
+        strings.write_string(sb, ")")
+
+    case "rel":
+        // emit_rel_offset - relative offset for jumps
+        rel_size := operand_size(sig.types[0])
+        strings.write_string(sb, "emit_rel_offset(instructions, .")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", i64(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), ")
+        strings.write_string(sb, fmt.tprintf("%d", rel_size))
+        strings.write_string(sb, ")")
+
+    case "r_r_r":
+        // emit_rrr (not emit_r_r_r)
+        strings.write_string(sb, "emit_rrr(instructions, .")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), Register(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "), Register(")
+        strings.write_string(sb, names[2])
+        strings.write_string(sb, "))")
+
+    case "r_r_m":
+        // emit_rrm (not emit_r_r_m)
+        size := operand_size(sig.types[2])
+        strings.write_string(sb, "emit_rrm(instructions, .")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), Register(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "), ")
+        write_memory_arg(sb, sig.types[2], names[2])
+        strings.write_string(sb, ", ")
+        strings.write_string(sb, fmt.tprintf("%d", size))
+        strings.write_string(sb, ")")
+
+    case "r_r_i":
+        // emit_rri (not emit_r_r_i)
+        imm_size := operand_size(sig.types[2])
+        strings.write_string(sb, "emit_rri(instructions, .")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), Register(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "), i64(")
+        strings.write_string(sb, names[2])
+        strings.write_string(sb, "), ")
+        strings.write_string(sb, fmt.tprintf("%d", imm_size))
+        strings.write_string(sb, ")")
+
+    case "r_r_r_r":
+        // emit_rrrr (not emit_r_r_r_r)
+        strings.write_string(sb, "emit_rrrr(instructions, .")
+        strings.write_string(sb, mnemonic_str)
+        strings.write_string(sb, ", Register(")
+        strings.write_string(sb, names[0])
+        strings.write_string(sb, "), Register(")
+        strings.write_string(sb, names[1])
+        strings.write_string(sb, "), Register(")
+        strings.write_string(sb, names[2])
+        strings.write_string(sb, "), Register(")
+        strings.write_string(sb, names[3])
+        strings.write_string(sb, "))")
+
+    case:
+        // Unknown pattern - fall back to append with inst_ call
+        strings.write_string(sb, "append(instructions, ")
+        strings.write_string(sb, entry.proc_name)
+        strings.write_string(sb, "(")
+        for i in 0..<sig.count {
+            if i > 0 { strings.write_string(sb, ", ") }
+            strings.write_string(sb, names[i])
+        }
+        strings.write_string(sb, "))")
+    }
+}
+
+// Generate a single inst_ procedure (compact one-line format)
 generate_proc :: proc(sb: ^strings.Builder, entry: Proc_Entry) {
     sig := entry.sig
     names := param_names(sig)
 
-    // Procedure declaration
-    strings.write_string(sb, entry.proc_name)
-    strings.write_string(sb, " :: #force_inline proc \"contextless\" (")
-
-    // Parameters
+    // Build params string
+    params_sb := strings.builder_make()
+    defer strings.builder_destroy(&params_sb)
     for i in 0..<sig.count {
-        if i > 0 { strings.write_string(sb, ", ") }
+        if i > 0 { strings.write_string(&params_sb, ", ") }
         info := sig.types[i]
         pname := names[i]
         otype := operand_odin_type(info)
-        strings.write_string(sb, fmt.tprintf("%s: %s", pname, otype))
+        strings.write_string(&params_sb, pname)
+        strings.write_string(&params_sb, ": ")
+        strings.write_string(&params_sb, otype)
     }
+    params := strings.to_string(params_sb)
 
-    strings.write_string(sb, ") -> Instruction {\n")
+    // Write compact one-line procedure using helper call
+    strings.write_string(sb, entry.proc_name)
+    strings.write_string(sb, " :: #force_inline proc \"contextless\" (")
+    strings.write_string(sb, params)
+    strings.write_string(sb, ") -> Instruction { return ")
+    generate_helper_call(sb, entry)
+    strings.write_string(sb, " }\n")
+}
 
-    // Body
-    strings.write_string(sb, "    return Instruction{\n")
-    strings.write_string(sb, fmt.tprintf("        mnemonic = .%v,\n", entry.mnemonic))
-    strings.write_string(sb, fmt.tprintf("        operand_count = %d,\n", sig.count))
-    strings.write_string(sb, "        ops = {")
+// Generate a single emit_ procedure (compact one-line format)
+// Note: emit procedures are NOT contextless because append requires context
+generate_emit_proc :: proc(sb: ^strings.Builder, entry: Proc_Entry) {
+    sig := entry.sig
+    names := param_names(sig)
 
-    for i in 0..<4 {
-        if i > 0 { strings.write_string(sb, ", ") }
-        if i < sig.count {
-            info := sig.types[i]
-            pname := names[i]
-            generate_operand_expr(sb, info, pname)
-        } else {
-            strings.write_string(sb, "{}")
-        }
+    // Build params string (instructions param + original params)
+    params_sb := strings.builder_make()
+    defer strings.builder_destroy(&params_sb)
+    strings.write_string(&params_sb, "instructions: ^[dynamic]Instruction")
+    for i in 0..<sig.count {
+        strings.write_string(&params_sb, ", ")
+        info := sig.types[i]
+        pname := names[i]
+        otype := operand_odin_type(info)
+        strings.write_string(&params_sb, pname)
+        strings.write_string(&params_sb, ": ")
+        strings.write_string(&params_sb, otype)
     }
+    params := strings.to_string(params_sb)
 
-    strings.write_string(sb, "},\n")
-    strings.write_string(sb, "    }\n")
-    strings.write_string(sb, "}\n\n")
+    // Generate emit_ proc name from inst_ proc name
+    emit_name := strings.concatenate({"emit_", entry.proc_name[5:]})
+
+    // Write compact one-line procedure using emit helper call
+    // NOT contextless - append requires context
+    strings.write_string(sb, emit_name)
+    strings.write_string(sb, " :: #force_inline proc(")
+    strings.write_string(sb, params)
+    strings.write_string(sb, ") { ")
+    generate_emit_helper_call(sb, entry)
+    strings.write_string(sb, " }\n")
 }

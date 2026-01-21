@@ -141,11 +141,83 @@ inst_m_i :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination: M
     }
 }
 
+// Single immediate (PUSH imm32, RET imm16, INT imm8, etc.)
+inst_i :: #force_inline proc "contextless" (mnemonic: Mnemonic, immediate: i64, immediate_size: u8) -> Instruction {
+    return Instruction{
+        mnemonic = mnemonic,
+        operand_count = 1,
+        ops = {Operand{immediate = immediate, kind = .IMMEDIATE, size = immediate_size}, {}, {}, {}},
+    }
+}
+
+// 3-operand register-memory-immediate (IMUL r64, m64, imm32)
+inst_r_m_i :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination: Register, source: Memory, mem_size: u8, immediate: i64, immediate_size: u8) -> Instruction {
+    return Instruction{
+        mnemonic = mnemonic,
+        operand_count = 3,
+        ops = {op_reg(destination), op_mem(source, mem_size), Operand{immediate = immediate, kind = .IMMEDIATE, size = immediate_size}, {}},
+    }
+}
+
+// 3-operand memory-register-immediate (SHLD m64, r64, imm8)
+inst_m_r_i :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination: Memory, mem_size: u8, source: Register, immediate: i64, immediate_size: u8) -> Instruction {
+    return Instruction{
+        mnemonic = mnemonic,
+        operand_count = 3,
+        ops = {op_mem(destination, mem_size), op_reg(source), Operand{immediate = immediate, kind = .IMMEDIATE, size = immediate_size}, {}},
+    }
+}
+
+// Relative offset (JMP rel8, JCC rel32, etc.) - uses raw offset, not label
+inst_rel_offset :: #force_inline proc "contextless" (mnemonic: Mnemonic, offset: i64, offset_size: u8) -> Instruction {
+    return Instruction{
+        mnemonic = mnemonic,
+        operand_count = 1,
+        ops = {Operand{immediate = offset, kind = .RELATIVE, size = offset_size}, {}, {}, {}},
+    }
+}
+
+// 3-operand register-memory-register (BEXTR r64, m64, r64)
+inst_r_m_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination: Register, source1: Memory, mem_size: u8, source2: Register) -> Instruction {
+    return Instruction{
+        mnemonic = mnemonic,
+        operand_count = 3,
+        ops = {op_reg(destination), op_mem(source1, mem_size), op_reg(source2), {}},
+    }
+}
+
 // 4-operand register instructions (EVEX with 4 operands)
 inst_r_r_r_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination, source1, source2, source3: Register) -> Instruction {
     return Instruction{
         mnemonic = mnemonic,
         operand_count = 4,
         ops = {op_reg(destination), op_reg(source1), op_reg(source2), op_reg(source3)},
+    }
+}
+
+// 4-operand: 3 registers + immediate (VCMPPS xmm, xmm, xmm, imm8)
+inst_r_r_r_i :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination, source1, source2: Register, immediate: i64, immediate_size: u8) -> Instruction {
+    return Instruction{
+        mnemonic = mnemonic,
+        operand_count = 4,
+        ops = {op_reg(destination), op_reg(source1), op_reg(source2), Operand{immediate = immediate, kind = .IMMEDIATE, size = immediate_size}},
+    }
+}
+
+// 4-operand: 2 registers + memory + immediate (VCMPPS xmm, xmm, m128, imm8)
+inst_r_r_m_i :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination, source1: Register, source2: Memory, mem_size: u8, immediate: i64, immediate_size: u8) -> Instruction {
+    return Instruction{
+        mnemonic = mnemonic,
+        operand_count = 4,
+        ops = {op_reg(destination), op_reg(source1), op_mem(source2, mem_size), Operand{immediate = immediate, kind = .IMMEDIATE, size = immediate_size}},
+    }
+}
+
+// 4-operand: 2 registers + memory + register (VBLENDVPS xmm, xmm, m128, xmm)
+inst_r_r_m_r :: #force_inline proc "contextless" (mnemonic: Mnemonic, destination, source1: Register, source2: Memory, mem_size: u8, source3: Register) -> Instruction {
+    return Instruction{
+        mnemonic = mnemonic,
+        operand_count = 4,
+        ops = {op_reg(destination), op_reg(source1), op_mem(source2, mem_size), op_reg(source3)},
     }
 }
