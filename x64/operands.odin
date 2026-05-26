@@ -196,6 +196,12 @@ op_mem_from_parts :: #force_inline proc "contextless" (
     return op_mem(mem_make(base, index, scale, displacement, NONE), size)
 }
 
+// Generic immediate constructor — value + explicit byte size. The typed
+// op_imm8/16/32/64 variants below are convenience wrappers.
+op_imm :: #force_inline proc "contextless" (v: i64, size: u8) -> Operand {
+    return Operand{immediate = v, kind = .IMMEDIATE, size = size}
+}
+
 op_imm8 :: #force_inline proc "contextless" (v: i8) -> Operand {
     return Operand{immediate = i64(v), kind = .IMMEDIATE, size = 1}
 }

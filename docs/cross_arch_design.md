@@ -306,16 +306,22 @@ Token  Token_Kind  Print_Options  DEFAULT_PRINT_OPTIONS
 
 ```
 op_reg(r) op_mem(m, size) op_imm(v, size) op_label(id, size)
-mem_*(…)            # arch-specific set; at minimum mem_base / mem_base_disp
+mem_*(…)            # arch-specific set; at minimum mem_base_disp
+                    # (mem_base in x64 is an accessor, not a constructor;
+                    # use mem_base_only for the no-displacement case)
 op_<class>(typed)   # typed safe constructors where the arch has classes
 ```
 
 ### Instruction builders & emitters
 
+Builder names spell out each operand kind separated by underscores
+(matches x64's existing convention):
+
 ```
-inst_none/inst_r/inst_rr/inst_ri/inst_rm/inst_mr/…   # the shapes the arch needs
-emit_*                                                 # dynamic-array equivalents
-inst_<mnemonic>(…) / emit_<mnemonic>(…)                # generated typed overloads
+inst_none / inst_r / inst_r_r / inst_r_i / inst_r_m / inst_m_r / …
+emit_none / emit_r / emit_rr / emit_ri / emit_rm / emit_mr / …
+            # NB: emit_* uses concatenated suffixes (legacy x64 spelling)
+inst_<mnemonic>(…) / emit_<mnemonic>(…)   # generated typed overloads
 ```
 
 ### Entry points (identical signatures across arches)
