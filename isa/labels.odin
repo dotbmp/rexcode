@@ -164,3 +164,24 @@ label_reserve :: #force_inline proc(lm: ^Label_Map, name: string) -> u32 {
 label_set :: #force_inline proc(lm: ^Label_Map, name: string, instructions: ^[dynamic]$T) {
     lm.labels[lm.names[name]] = Label_Definition(len(instructions))
 }
+
+// -----------------------------------------------------------------------------
+// Encoder helper: rewrite label_defs from instruction indices to byte
+// offsets in place. Called between pass 1 (encoding) and pass 2
+// (relocation resolution). Pure bookkeeping, arch-independent.
+// -----------------------------------------------------------------------------
+
+rewrite_label_defs_to_offsets :: #force_inline proc(
+    label_defs: []Label_Definition, inst_offsets: []u32,
+) {
+    for &label in label_defs {
+        if label != LABEL_UNDEFINED {
+            inst_idx := u32(label)
+            if inst_idx < u32(len(inst_offsets)) {
+                label = Label_Definition(inst_offsets[inst_idx])
+            } else {
+                label = LABEL_UNDEFINED
+            }
+        }
+    }
+}

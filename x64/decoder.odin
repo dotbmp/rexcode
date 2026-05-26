@@ -1,5 +1,7 @@
 package x64
 
+import "../isa"
+
 // =============================================================================
 // SECTION: 8. DECODER
 // =============================================================================
@@ -991,13 +993,8 @@ decode :: proc(
     pos: u32 = 0
     has_errors := false
 
-    // Track branch targets for label inference (offset -> label_id)
-    Branch_Target :: struct {
-        inst_idx: u32,  // Which instruction has this branch
-        op_idx:   u8,   // Which operand is the branch target
-        target:   u32,  // Absolute target offset
-    }
-    pending_branches: [dynamic]Branch_Target
+    // Track branch targets for label inference (resolved in pass 2 by isa).
+    pending_branches: [dynamic]isa.Branch_Target
     defer delete(pending_branches)
 
     // =========================================================================
@@ -1100,7 +1097,7 @@ decode :: proc(
                 // Compute absolute target address
                 target := i64(inst_end) + op.relative
                 if target >= 0 {
-                    append(&pending_branches, Branch_Target{
+                    append(&pending_branches, isa.Branch_Target{
                         inst_idx = u32(len(instructions)),
                         op_idx   = op_idx,
                         target   = u32(target),
@@ -1119,46 +1116,7 @@ decode :: proc(
     // PASS 2: Infer labels from branch targets within the decoded region
     // =========================================================================
 
-    // Build offset->id lookup map for existing labels (O(n) setup, then O(1) lookups)
-    offset_to_label: map[u32]u32
-    defer delete(offset_to_label)
-    for id in 0..<u32(len(label_defs)) {
-        if label_defs[id] != LABEL_UNDEFINED {
-            offset_to_label[u32(label_defs[id])] = id
-        }
-    }
-
-    // Build offset->label_id lookup from relocs (for named labels)
-    relocation_offset_to_label: map[u32]u32
-    defer delete(relocation_offset_to_label)
-    for relocation in relocs {
-        relocation_offset_to_label[relocation.offset] = relocation.label_id
-    }
-
-    for branch in pending_branches {
-        // Check if target is within decoded region
-        if branch.target < pos {
-            // O(1) lookup: Check if we already have a label for this offset
-            if branch.target in offset_to_label {
-                continue  // Already have a label for this offset
-            }
-
-            // O(1) lookup: Check if relocs provide a label_id for this offset
-            if relocation_label_id, ok := relocation_offset_to_label[branch.target]; ok {
-                // Ensure label_defs is large enough for this ID
-                for u32(len(label_defs)) <= relocation_label_id {
-                    append(label_defs, LABEL_UNDEFINED)
-                }
-                label_defs[relocation_label_id] = Label_Definition(branch.target)
-                offset_to_label[branch.target] = relocation_label_id
-            } else {
-                // Create new label at this offset
-                new_id := u32(len(label_defs))
-                append(label_defs, Label_Definition(branch.target))
-                offset_to_label[branch.target] = new_id
-            }
-        }
-    }
+    isa.infer_labels_from_branches(pending_branches[:], pos, label_defs, relocs)
 
     return Result{
         byte_count = pos,

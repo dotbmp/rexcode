@@ -22,6 +22,7 @@ package x64
 // Unresolved labels are returned as relocations (no extern/internal distinction).
 
 import "base:intrinsics"
+import "../isa"
 
 // -----------------------------------------------------------------------------
 // SECTION: 7.1 Constants
@@ -567,19 +568,10 @@ encode :: proc(
     // PASS 1.5: Convert label_defs from instruction indices to byte offsets
     // =========================================================================
 
-    for &label in label_defs {
-        if label != LABEL_UNDEFINED {
-            instruction_index := u32(label)
-            if instruction_index < u32(len(inst_offsets)) {
-                label = Label_Definition(inst_offsets[instruction_index])
-            } else {
-                label = LABEL_UNDEFINED
-            }
-        }
-    }
+    isa.rewrite_label_defs_to_offsets(label_defs, inst_offsets[:])
 
     // =========================================================================
-    // PASS 2: Resolve relocations
+    // PASS 2: Resolve relocations (x64 dispatches its types to isa patch primitives)
     // =========================================================================
 
     for &relocation in pending_relocations {
@@ -593,7 +585,7 @@ encode :: proc(
         }
 
         target_offset := u32(label_defs[label_id])
-        patch_offset := relocation.offset
+        patch_offset  := relocation.offset
 
         if !resolve {
             // User wants all relocations, even resolvable ones
@@ -601,35 +593,24 @@ encode :: proc(
             continue
         }
 
-        // Resolve and patch
         #partial switch relocation.type {
         case .REL8:
-            relative_value := i32(target_offset) - i32(patch_offset) - 1 + relocation.addend
-            if relative_value < -128 || relative_value > 127 {
+            // x64 REL8: instruction ends 1 byte after the value field.
+            next_pc := patch_offset + 1
+            if !isa.patch_pcrel_i8(code, patch_offset, target_offset, next_pc, relocation.addend) {
                 append(errors, Error{u32(relocation.inst_idx), .LABEL_OUT_OF_RANGE, {}})
                 has_errors = true
             }
-            code[patch_offset] = u8(i8(relative_value))
 
         case .REL32:
-            relative_value := i32(target_offset) - i32(patch_offset) - 4 + relocation.addend
-            code[patch_offset] = u8(relative_value)
-            code[patch_offset + 1] = u8(relative_value >> 8)
-            code[patch_offset + 2] = u8(relative_value >> 16)
-            code[patch_offset + 3] = u8(relative_value >> 24)
+            next_pc := patch_offset + 4
+            isa.patch_pcrel_i32(code, patch_offset, target_offset, next_pc, relocation.addend)
 
         case .ABS32:
-            absolute := u32(base_address) + target_offset + u32(relocation.addend)
-            code[patch_offset] = u8(absolute)
-            code[patch_offset + 1] = u8(absolute >> 8)
-            code[patch_offset + 2] = u8(absolute >> 16)
-            code[patch_offset + 3] = u8(absolute >> 24)
+            isa.patch_abs32(code, patch_offset, target_offset, base_address, relocation.addend)
 
         case .ABS64:
-            absolute := base_address + u64(target_offset) + u64(relocation.addend)
-            for j in u32(0)..<8 {
-                code[patch_offset + j] = u8(absolute >> (j * 8))
-            }
+            isa.patch_abs64(code, patch_offset, target_offset, base_address, relocation.addend)
         }
     }
 
