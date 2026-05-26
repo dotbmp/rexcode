@@ -1257,9 +1257,9 @@ run_memory_tests :: proc() {
         instructions = {
             x64.inst_r_i(.SUB, x64.RSP, 16, 1),
             x64.inst_r_r(.MOV, x64.RAX, x64.RDI),
-            x64.inst_m_r(.MOV, x64.mem_base_displacement(x64.RSP, 0), 8, x64.RAX),
+            x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RSP, 0), 8, x64.RAX),
             x64.inst_r_r(.XOR, x64.RAX, x64.RAX),
-            x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_displacement(x64.RSP, 0), 8),
+            x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_disp(x64.RSP, 0), 8),
             x64.inst_r_i(.ADD, x64.RSP, 16, 1),
             x64.inst_none(.RET),
         },
@@ -1287,7 +1287,7 @@ run_memory_tests :: proc() {
     run_test(Test{
         name = "LEA scale (50 cases)",
         instructions = {
-            x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_index_displacement(x64.RDI, x64.RSI, 4, 0), 8),
+            x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_index_disp(x64.RDI, x64.RSI, 4, 0), 8),
             x64.inst_none(.RET),
         },
         test_type = .R64R64_R64,
@@ -1313,7 +1313,7 @@ run_memory_tests :: proc() {
     run_test(Test{
         name = "LEA disp (50 cases)",
         instructions = {
-            x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_displacement(x64.RDI, 10), 8),
+            x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_disp(x64.RDI, 10), 8),
             x64.inst_none(.RET),
         },
         test_type = .R64_R64,
@@ -2532,21 +2532,21 @@ run_bubble_sort_test :: proc() {
 
     // Initialize array: arr = {8, 3, 7, 1, 5, 2, 6, 4}
     append(&insts, x64.inst_r_i(.MOV, x64.RAX, 8, 4))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_displacement(x64.RBP, -64), 8, x64.RAX))
+    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -64), 8, x64.RAX))
     append(&insts, x64.inst_r_i(.MOV, x64.RAX, 3, 4))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_displacement(x64.RBP, -56), 8, x64.RAX))
+    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -56), 8, x64.RAX))
     append(&insts, x64.inst_r_i(.MOV, x64.RAX, 7, 4))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_displacement(x64.RBP, -48), 8, x64.RAX))
+    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -48), 8, x64.RAX))
     append(&insts, x64.inst_r_i(.MOV, x64.RAX, 1, 4))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_displacement(x64.RBP, -40), 8, x64.RAX))
+    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -40), 8, x64.RAX))
     append(&insts, x64.inst_r_i(.MOV, x64.RAX, 5, 4))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_displacement(x64.RBP, -32), 8, x64.RAX))
+    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -32), 8, x64.RAX))
     append(&insts, x64.inst_r_i(.MOV, x64.RAX, 2, 4))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_displacement(x64.RBP, -24), 8, x64.RAX))
+    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -24), 8, x64.RAX))
     append(&insts, x64.inst_r_i(.MOV, x64.RAX, 6, 4))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_displacement(x64.RBP, -16), 8, x64.RAX))
+    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -16), 8, x64.RAX))
     append(&insts, x64.inst_r_i(.MOV, x64.RAX, 4, 4))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_displacement(x64.RBP, -8), 8, x64.RAX))
+    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -8), 8, x64.RAX))
 
     // r12 = i (outer loop counter)
     append(&insts, x64.inst_r(.PUSH, x64.R12))
@@ -2579,10 +2579,10 @@ run_bubble_sort_test :: proc() {
     append(&insts, x64.inst_r_i(.SHL, x64.ECX, 3, 1))
 
     // rax = arr[j]
-    append(&insts, x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_displacement(x64.RBP, -64), 8))
+    append(&insts, x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_disp(x64.RBP, -64), 8))
     append(&insts, x64.inst_r_r(.ADD, x64.RAX, x64.RCX))
     append(&insts, x64.inst_r_m(.MOV, x64.R8, x64.mem_base_only(x64.RAX), 8))   // r8 = arr[j]
-    append(&insts, x64.inst_r_m(.MOV, x64.R9, x64.mem_base_displacement(x64.RAX, 8), 8)) // r9 = arr[j+1]
+    append(&insts, x64.inst_r_m(.MOV, x64.R9, x64.mem_base_disp(x64.RAX, 8), 8)) // r9 = arr[j+1]
 
     // if arr[j] <= arr[j+1], no swap
     append(&insts, x64.inst_r_r(.CMP, x64.R8, x64.R9))
@@ -2590,7 +2590,7 @@ run_bubble_sort_test :: proc() {
 
     // Swap: arr[j] = r9, arr[j+1] = r8
     append(&insts, x64.inst_m_r(.MOV, x64.mem_base_only(x64.RAX), 8, x64.R9))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_displacement(x64.RAX, 8), 8, x64.R8))
+    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RAX, 8), 8, x64.R8))
 
     // NO_SWAP:
     no_swap_idx := len(insts)
@@ -2606,7 +2606,7 @@ run_bubble_sort_test :: proc() {
     outer_end_idx := len(insts)
 
     // Return arr[0] (should be 1, the minimum)
-    append(&insts, x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_displacement(x64.RBP, -64), 8))
+    append(&insts, x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_disp(x64.RBP, -64), 8))
 
     // Epilogue
     append(&insts, x64.inst_r(.POP, x64.R15))
@@ -2672,7 +2672,7 @@ run_matrix_multiply_test :: proc() {
         for col in 0..<4 {
             offset := i32(-128 + (row * 4 + col) * 8)
             append(&insts, x64.inst_r_i(.MOV, x64.RAX, val, 4))
-            append(&insts, x64.inst_m_r(.MOV, x64.mem_base_displacement(x64.RBP, offset), 8, x64.RAX))
+            append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, offset), 8, x64.RAX))
             val += 1
         }
     }
@@ -2683,7 +2683,7 @@ run_matrix_multiply_test :: proc() {
             offset := i32(-256 + (row * 4 + col) * 8)
             v: i64 = row == col ? 1 : 0
             append(&insts, x64.inst_r_i(.MOV, x64.RAX, v, 4))
-            append(&insts, x64.inst_m_r(.MOV, x64.mem_base_displacement(x64.RBP, offset), 8, x64.RAX))
+            append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, offset), 8, x64.RAX))
         }
     }
 
@@ -2691,7 +2691,7 @@ run_matrix_multiply_test :: proc() {
     append(&insts, x64.inst_r_r(.XOR, x64.EAX, x64.EAX))
     for i in 0..<16 {
         offset := i32(-384 + i * 8)
-        append(&insts, x64.inst_m_r(.MOV, x64.mem_base_displacement(x64.RBP, offset), 8, x64.RAX))
+        append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, offset), 8, x64.RAX))
     }
 
     // Matrix multiply: C[i][j] = sum(A[i][k] * B[k][j])
@@ -2726,7 +2726,7 @@ run_matrix_multiply_test :: proc() {
     append(&insts, x64.inst_r_r(.ADD, x64.EAX, x64.R14D))   // eax = i*4 + k
     append(&insts, x64.inst_r_i(.SHL, x64.EAX, 3, 1))       // eax = (i*4+k)*8
     append(&insts, x64.inst_r_r(.MOVSXD, x64.RCX, x64.EAX))
-    append(&insts, x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_displacement(x64.RBP, -128), 8))
+    append(&insts, x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_disp(x64.RBP, -128), 8))
     append(&insts, x64.inst_r_r(.ADD, x64.RAX, x64.RCX))
     append(&insts, x64.inst_r_m(.MOV, x64.RBX, x64.mem_base_only(x64.RAX), 8))  // rbx = A[i][k]
 
@@ -2736,7 +2736,7 @@ run_matrix_multiply_test :: proc() {
     append(&insts, x64.inst_r_r(.ADD, x64.EAX, x64.R13D))   // eax = k*4 + j
     append(&insts, x64.inst_r_i(.SHL, x64.EAX, 3, 1))       // eax = (k*4+j)*8
     append(&insts, x64.inst_r_r(.MOVSXD, x64.RCX, x64.EAX))
-    append(&insts, x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_displacement(x64.RBP, -256), 8))
+    append(&insts, x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_disp(x64.RBP, -256), 8))
     append(&insts, x64.inst_r_r(.ADD, x64.RAX, x64.RCX))
     append(&insts, x64.inst_r_m(.MOV, x64.RCX, x64.mem_base_only(x64.RAX), 8))  // rcx = B[k][j]
 
@@ -2754,7 +2754,7 @@ run_matrix_multiply_test :: proc() {
     append(&insts, x64.inst_r_r(.ADD, x64.EAX, x64.R13D))   // eax = i*4 + j
     append(&insts, x64.inst_r_i(.SHL, x64.EAX, 3, 1))       // eax = (i*4+j)*8
     append(&insts, x64.inst_r_r(.MOVSXD, x64.RCX, x64.EAX))
-    append(&insts, x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_displacement(x64.RBP, -384), 8))
+    append(&insts, x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_disp(x64.RBP, -384), 8))
     append(&insts, x64.inst_r_r(.ADD, x64.RAX, x64.RCX))
     append(&insts, x64.inst_m_r(.MOV, x64.mem_base_only(x64.RAX), 8, x64.R15))
 
@@ -2768,7 +2768,7 @@ run_matrix_multiply_test :: proc() {
 
     // I_END: Return C[0][0]
     i_end_idx := len(insts)
-    append(&insts, x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_displacement(x64.RBP, -384), 8))
+    append(&insts, x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_disp(x64.RBP, -384), 8))
 
     // Epilogue
     append(&insts, x64.inst_r(.POP, x64.RBX))
@@ -2830,7 +2830,7 @@ run_prime_sieve_test :: proc() {
     // -1 = all 1s, -4 = ...11111100 (clears bits 0,1)
     append(&insts, x64.inst_r_i(.MOV, x64.RAX, -1, 8))
     append(&insts, x64.inst_r_i(.AND, x64.RAX, -4, 1))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_displacement(x64.RBP, -8), 8, x64.RAX))
+    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -8), 8, x64.RAX))
 
     // r12 = i (current number to check)
     append(&insts, x64.inst_r_i(.MOV, x64.R12D, 2, 4))
@@ -2843,7 +2843,7 @@ run_prime_sieve_test :: proc() {
     append(&insts, x64.inst_rel(.JG, OUTER_END, 1))
 
     // Check if i is still marked prime (bit i is set)
-    append(&insts, x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_displacement(x64.RBP, -8), 8))
+    append(&insts, x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_disp(x64.RBP, -8), 8))
     append(&insts, x64.inst_r_r(.MOV, x64.ECX, x64.R12D))   // cl = i (shift count)
     append(&insts, x64.inst_r_r(.MOV, x64.RDX, x64.RAX))
     append(&insts, x64.inst_r_r(.SHR, x64.RDX, x64.CL))      // shr rdx, cl
@@ -2865,9 +2865,9 @@ run_prime_sieve_test :: proc() {
     append(&insts, x64.inst_r_r(.MOV, x64.ECX, x64.R13D))   // cl = j
     append(&insts, x64.inst_r_r(.SHL, x64.RAX, x64.CL))      // shl rax, cl
     append(&insts, x64.inst_r(.NOT, x64.RAX))               // rax = ~(1 << j)
-    append(&insts, x64.inst_r_m(.MOV, x64.RDX, x64.mem_base_displacement(x64.RBP, -8), 8))
+    append(&insts, x64.inst_r_m(.MOV, x64.RDX, x64.mem_base_disp(x64.RBP, -8), 8))
     append(&insts, x64.inst_r_r(.AND, x64.RDX, x64.RAX))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_displacement(x64.RBP, -8), 8, x64.RDX))
+    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -8), 8, x64.RDX))
 
     append(&insts, x64.inst_r_r(.ADD, x64.R13D, x64.R12D))  // j += i
     append(&insts, x64.inst_rel(.JMP, INNER_LOOP, 1))
@@ -2882,7 +2882,7 @@ run_prime_sieve_test :: proc() {
 
     // OUTER_END: Count set bits in sieve (popcount)
     outer_end_idx := len(insts)
-    append(&insts, x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_displacement(x64.RBP, -8), 8))
+    append(&insts, x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_disp(x64.RBP, -8), 8))
     append(&insts, x64.inst_r_r(.XOR, x64.R14D, x64.R14D))  // r14 = count = 0
 
     // COUNT_LOOP: while rax != 0: count++, rax &= rax-1

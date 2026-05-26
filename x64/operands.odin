@@ -120,20 +120,20 @@ mem_base_only :: #force_inline proc "contextless" (base: Register) -> Memory {
     return mem_make(base, NONE, 1, 0, NONE)
 }
 
-mem_base_displacement :: #force_inline proc "contextless" (base: Register, displacement: i32) -> Memory {
-    return mem_make(base, NONE, 1, displacement, NONE)
+mem_base_disp :: #force_inline proc "contextless" (base: Register, disp: i32) -> Memory {
+    return mem_make(base, NONE, 1, disp, NONE)
 }
 
 mem_base_index :: #force_inline proc "contextless" (base, index: Register, scale: u8) -> Memory {
     return mem_make(base, index, scale, 0, NONE)
 }
 
-mem_base_index_displacement :: #force_inline proc "contextless" (base, index: Register, scale: u8, displacement: i32) -> Memory {
-    return mem_make(base, index, scale, displacement, NONE)
+mem_base_index_disp :: #force_inline proc "contextless" (base, index: Register, scale: u8, disp: i32) -> Memory {
+    return mem_make(base, index, scale, disp, NONE)
 }
 
-mem_rip_displacement :: #force_inline proc "contextless" (displacement: i32) -> Memory {
-    return mem_make(RIP, NONE, 1, displacement, NONE)
+mem_rip_disp :: #force_inline proc "contextless" (disp: i32) -> Memory {
+    return mem_make(RIP, NONE, 1, disp, NONE)
 }
 
 // -----------------------------------------------------------------------------

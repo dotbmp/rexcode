@@ -785,7 +785,7 @@ bprintln :: proc(
 
 // fprint: Print instructions to a file handle
 fprint :: proc(
-    fd:           os.Handle,
+    fd:           ^os.File,
     instructions: []Instruction,
     inst_info:    []Instruction_Info,
     label_defs:   []Label_Definition,
@@ -801,7 +801,7 @@ fprint :: proc(
 
 // fprintln: Print instructions to a file handle with trailing newline
 fprintln :: proc(
-    fd:           os.Handle,
+    fd:           ^os.File,
     instructions: []Instruction,
     inst_info:    []Instruction_Info,
     label_defs:   []Label_Definition,

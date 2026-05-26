@@ -59,19 +59,19 @@ x64.inst_r(.PUSH, x64.RAX)                                               // Sing
 x64.inst_r_r(.MOV, x64.RAX, x64.RBX)                                     // Register to register
 x64.inst_r_i(.MOV, x64.EAX, 42, 4)                                       // Immediate (with size)
 x64.inst_r_r_r(.VADDPS, x64.XMM0, x64.XMM1, x64.XMM2)                    // 3-operand VEX
-x64.inst_m_r(.MOV, x64.mem_base(x64.RSP), 8, x64.RAX)                    // Memory destination
-x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_displacement(x64.RBP, -8), 8)   // Memory source
+x64.inst_m_r(.MOV, x64.mem_base_only(x64.RSP), 8, x64.RAX)                    // Memory destination
+x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_disp(x64.RBP, -8), 8)   // Memory source
 x64.inst_rel(.JMP, label_id, 1)                                          // Relative branch
 ```
 
 ## Memory Operands
 
 ```odin
-x64.mem_base(x64.RAX)                                  // [RAX]
-x64.mem_base_displacement(x64.RBP, -16)                // [RBP - 16]
+x64.mem_base_only(x64.RAX)                                  // [RAX]
+x64.mem_base_disp(x64.RBP, -16)                // [RBP - 16]
 x64.mem_base_index(x64.RAX, x64.RCX, 4)                // [RAX + RCX*4]
-x64.mem_base_index_displacement(x64.RAX, x64.RCX, 8, 32)  // [RAX + RCX*8 + 32]
-x64.mem_rip_relative(0)                                // [RIP + disp]
+x64.mem_base_index_disp(x64.RAX, x64.RCX, 8, 32)  // [RAX + RCX*8 + 32]
+x64.mem_rip_disp(0)                                // [RIP + disp]
 ```
 
 ## Labels
