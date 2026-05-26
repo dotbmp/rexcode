@@ -26,65 +26,22 @@ import "core:strings"
 import "core:reflect"
 import "core:io"
 import "core:os"
+import "../isa"
 
 // -----------------------------------------------------------------------------
-// 9.1 Printer Configuration
+// 9.1 Printer Configuration (re-exported from isa)
 // -----------------------------------------------------------------------------
+//
+// The token kinds, Print_Options, and number-formatting helpers are
+// arch-independent and live in the isa package. Everything below in this
+// file (register/memory/mnemonic formatting, the print sinks) is the
+// per-arch part.
 
-// Token_Kind identifies the type of each printed element for syntax highlighting
-Token_Kind :: enum u8 {
-    WHITESPACE,      // Spaces, tabs, indentation
-    NEWLINE,         // Line breaks
-    LABEL_DEF,       // Label definition (e.g., ".L1:")
-    LABEL_REF,       // Label reference in operand (e.g., ".L1")
-    OFFSET,          // Byte offset (e.g., "0x10:")
-    MNEMONIC,        // Instruction mnemonic (e.g., "mov", "add")
-    REGISTER,        // Register name (e.g., "rax", "xmm0")
-    IMMEDIATE,       // Immediate value (e.g., "0x42", "123")
-    MEMORY_BRACKET,  // '[' or ']'
-    MEMORY_OPERATOR, // '+', '-', '*' in memory operands
-    MEMORY_DISP,     // Displacement in memory operand
-    MEMORY_SCALE,    // Scale factor in memory operand
-    PUNCTUATION,     // Comma separator, colon
-    COMMENT,         // Comments (if any)
-}
-
-// Token represents a single printed element with its position and kind
-Token :: struct {
-    offset: u32,      // Byte offset in output string
-    length: u16,      // Length in bytes
-    kind:   Token_Kind,
-    instruction_index: u16,    // Which instruction this token belongs to (0xFFFF for labels/whitespace)
-}
-
-// Print_Options controls formatting of disassembly output
-Print_Options :: struct {
-    uppercase:      bool,     // Uppercase mnemonics/registers (default: false)
-    hex_prefix:     string,   // Hex prefix (default: "0x")
-    hex_lowercase:  bool,     // Lowercase hex digits (default: true)
-    label_prefix:   string,   // Prefix for labels (default: ".L")
-    show_offsets:   bool,     // Show byte offsets before each instruction
-    indent:         string,   // Indentation for instructions (default: "    ")
-    separator:      string,   // Separator between instructions (default: "\n")
-    space_after_comma: bool,  // Add space after comma (default: true)
-}
-
-DEFAULT_PRINT_OPTIONS :: Print_Options{
-    uppercase       = false,
-    hex_prefix      = "0x",
-    hex_lowercase   = true,
-    label_prefix    = ".L",
-    show_offsets    = false,
-    indent          = "    ",
-    separator       = "\n",
-    space_after_comma = true,
-}
-
-// Print_Result contains the output string and optional token metadata
-Print_Result :: struct {
-    text:   string,      // The formatted disassembly text
-    tokens: []Token,     // Token metadata for syntax highlighting (nil if not requested)
-}
+Token_Kind            :: isa.Token_Kind
+Token                 :: isa.Token
+Print_Options         :: isa.Print_Options
+DEFAULT_PRINT_OPTIONS :: isa.DEFAULT_PRINT_OPTIONS
+Print_Result          :: isa.Print_Result
 
 // -----------------------------------------------------------------------------
 // 9.2 Enum-to-String Utilities
@@ -101,12 +58,7 @@ mnemonic_to_string :: proc(m: Mnemonic, lowercase: bool) -> string {
     return "???"
 }
 
-token_kind_to_string :: proc(k: Token_Kind) -> string {
-    if name, ok := reflect.enum_name_from_value(k); ok {
-        return name
-    }
-    return "???"
-}
+token_kind_to_string :: isa.token_kind_to_string
 
 register_name :: proc(r: Register, lowercase: bool) -> string {
     if r == NONE { return "???" }
@@ -306,61 +258,10 @@ print_relative :: proc(sb: ^strings.Builder, relative: i64, size: u8, options: ^
     }
 }
 
-print_hex :: proc(sb: ^strings.Builder, value: u64, options: ^Print_Options) {
-    strings.write_string(sb, options.hex_prefix)
-    print_hex_digits(sb, value, options)
-}
-
-print_hex_digits :: proc(sb: ^strings.Builder, value: u64, options: ^Print_Options) {
-
-    // Find the number of hex digits needed
-    if value == 0 {
-        strings.write_byte(sb, '0')
-        return
-    }
-
-    // Write digits in reverse order
-    buf: [16]u8
-    i := 0
-    v := value
-    for v > 0 {
-        digit := u8(v & 0xF)
-        buf[i] = digit < 10 ? '0' + digit : 'a' + digit - 10
-        v >>= 4
-        i += 1
-    }
-
-    // Reverse and write
-    for j := i - 1; j >= 0; j -= 1 {
-        c := buf[j]
-        if options.uppercase && c >= 'a' && c <= 'f' {
-            c -= 32
-        }
-        strings.write_byte(sb, c)
-    }
-}
-
-// print_decimal: Print a decimal number (for label IDs)
-print_decimal :: proc(sb: ^strings.Builder, value: u32) {
-    if value == 0 {
-        strings.write_byte(sb, '0')
-        return
-    }
-
-    buf: [10]u8
-    i := 0
-    v := value
-    for v > 0 {
-        buf[i] = '0' + u8(v % 10)
-        v /= 10
-        i += 1
-    }
-
-    // Reverse and write
-    for j := i - 1; j >= 0; j -= 1 {
-        strings.write_byte(sb, buf[j])
-    }
-}
+// Number-formatting helpers are arch-independent — re-exported from isa.
+print_hex        :: isa.print_hex
+print_hex_digits :: isa.print_hex_digits
+print_decimal    :: isa.print_decimal
 
 // -----------------------------------------------------------------------------
 // 9.8 Batch Disassembly Printer

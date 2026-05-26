@@ -4,6 +4,18 @@ package x64
 // SECTION: 6. ENCODING TABLES
 // =============================================================================
 
+import "../isa"
+
+// -----------------------------------------------------------------------------
+// SECTION: 6.0 Re-exports from isa (status, relocation)
+// -----------------------------------------------------------------------------
+
+Result          :: isa.Result
+Error           :: isa.Error
+Error_Code      :: isa.Error_Code
+Relocation      :: isa.Relocation
+Relocation_Type :: isa.Relocation_Type
+
 // -----------------------------------------------------------------------------
 // SECTION: 6.1 Operand Type Descriptors
 // -----------------------------------------------------------------------------
@@ -249,70 +261,6 @@ encoding_flags :: #force_inline proc "contextless" (
         rep_ok = rep_ok,
         modrm_reg_ext = modrm_reg_ext,
     }
-}
-
-// -----------------------------------------------------------------------------
-// SECTION: 6.8 Relocation Types (shared by encoder and decoder)
-// -----------------------------------------------------------------------------
-
-Relocation_Type :: enum u8 {
-    NONE = 0,
-    REL8,    // 8-bit PC-relative (short jump)
-    REL32,   // 32-bit PC-relative (call, jmp, RIP-relative)
-    ABS32,   // 32-bit absolute address
-    ABS64,   // 64-bit absolute address
-}
-
-// Relocation entry: 16 bytes, cache-line friendly
-Relocation :: struct #packed {
-    offset:   u32,             // Byte offset in output where fixup needed
-    label_id: u32,             // Label ID this references
-    addend:   i32,             // Addend for relocation calculation
-    type:     Relocation_Type, // Type of relocation
-    size:     u8,              // Bytes to patch (1, 4, or 8)
-    inst_idx: u16,             // Instruction index (for error reporting)
-}
-#assert(size_of(Relocation) == 16)
-
-// -----------------------------------------------------------------------------
-// SECTION: 6.9 Error Types (shared by encoder and decoder)
-// -----------------------------------------------------------------------------
-
-Error_Code :: enum u8 {
-    NONE = 0,
-    // Encoding errors
-    INVALID_MNEMONIC,
-    NO_MATCHING_ENCODING,
-    OPERAND_MISMATCH,
-    IMMEDIATE_OUT_OF_RANGE,
-    BUFFER_OVERFLOW,
-    LABEL_OUT_OF_RANGE,
-    INVALID_OPERAND_COUNT,       // operand_count > 4 or doesn't match operands
-    // Decoding errors
-    BUFFER_TOO_SHORT,
-    INVALID_OPCODE,
-    INVALID_MODRM,
-    INVALID_SIB,
-    INVALID_PREFIX,
-    INVALID_VEX,
-    INVALID_EVEX,
-    TOO_MANY_PREFIXES,
-}
-
-Error :: struct #packed {
-    inst_idx: u32,    // Which instruction failed (or byte offset for decode)
-    code:     Error_Code,
-    _pad:     [3]u8,
-}
-#assert(size_of(Error) == 8)
-
-// -----------------------------------------------------------------------------
-// SECTION: 6.10 Result Type (shared by encoder and decoder)
-// -----------------------------------------------------------------------------
-
-Result :: struct {
-    byte_count: u32,   // Bytes written/read
-    success:    bool,  // True if no errors
 }
 
 // -----------------------------------------------------------------------------
