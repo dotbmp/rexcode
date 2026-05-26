@@ -22,6 +22,7 @@ package x64
 // Unresolved labels are returned as relocations (no extern/internal distinction).
 
 import "base:intrinsics"
+import "core:fmt"
 import "../isa"
 
 // -----------------------------------------------------------------------------
@@ -63,6 +64,13 @@ encode :: proc(
     base_address: u64        = 0,
     mode:         Mode       = ._64,           // i386 vs x86-64 mode
 ) -> Result {
+    if mode == ._16 {
+        // Real-mode encoding is not implemented; the ModRM addressing
+        // model differs from protected/long mode and needs a separate
+        // emission path. See Mode enum comment in encoding_types.odin.
+        fmt.panicf("x64.encode: Mode._16 (real mode) is not yet supported")
+    }
+
     code_pos: u32 = 0
     has_errors := false
 

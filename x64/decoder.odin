@@ -1,5 +1,6 @@
 package x64
 
+import "core:fmt"
 import "../isa"
 
 // =============================================================================
@@ -1017,6 +1018,13 @@ decode :: proc(
     errors:       ^[dynamic]Error,
     mode:         Mode = ._64,
 ) -> Result {
+    if mode == ._16 {
+        // Real-mode decoding is not implemented; the ModRM addressing
+        // model differs from protected/long mode and needs a separate
+        // decode path. See Mode enum comment in encoding_types.odin.
+        fmt.panicf("x64.decode: Mode._16 (real mode) is not yet supported")
+    }
+
     if len(data) == 0 {
         return Result{success = true}
     }

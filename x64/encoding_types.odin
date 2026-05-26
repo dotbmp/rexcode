@@ -20,9 +20,9 @@ Relocation_Type :: isa.Relocation_Type
 // SECTION: 6.0b CPU mode
 // -----------------------------------------------------------------------------
 //
-// x86 has two encoding modes this package handles: 64-bit long mode
-// (the default) and 32-bit protected mode (i386 / IA-32). The mode is
-// passed to encode/decode and gates a handful of divergent rules:
+// x86 has two encoding modes this package fully handles: 64-bit long
+// mode (the default) and 32-bit protected mode (i386 / IA-32). The mode
+// is passed to encode/decode and gates a handful of divergent rules:
 //
 //   - Opcodes 0x40-0x4F are REX prefixes in _64, short-form INC/DEC in _32.
 //   - ModRM.mod=00, rm=101 (no SIB) is [RIP+disp32] in _64, [disp32] in _32.
@@ -31,12 +31,21 @@ Relocation_Type :: isa.Relocation_Type
 //   - default_64 (PUSH/POP/CALL implicit 64-bit operand size) applies only in _64.
 //   - 64-bit-only operand types (R64/RM64/IMM64) are unreachable in _32.
 //
-// 16-bit real mode is out of scope -- ModRM addressing is genuinely
-// different there. Add a _16 variant + a separate addressing path
-// when/if needed.
+// `_16` (16-bit real mode) is declared so callers can refer to it
+// symbolically, but encode/decode panic if it is actually passed --
+// real-mode ModRM addressing uses a completely different model
+// (`[BX+SI]`, `[BP+DI]`, `[SI]`, etc., no SIB byte, 16-bit
+// displacements) and needs a separate addressing path. Adding it later:
+//   1. Implement a 16-bit ModRM decode table parallel to MODRM_TABLE.
+//   2. Branch in decode_memory_operand on state.mode == ._16 to use it.
+//   3. Mirror in the encoder (separate ModRM/SIB emission path).
+//   4. Reject any 32-bit or 64-bit operand-type matches in ._16.
+//   5. Add a default_16 / mode_16_only flag mirror of default_64 /
+//      mode_32_only for the few opcodes that exist only in real mode.
 Mode :: enum u8 {
     _64,    // long mode (x86-64), default
     _32,    // protected mode (i386 / IA-32)
+    _16,    // real mode -- declared but not yet implemented; see comment above
 }
 
 // Mode-rewrite for `default_64` encodings: in i386, an encoding tagged
