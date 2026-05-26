@@ -1,6 +1,6 @@
-package x64_tests
+package x86_tests
 
-import x64 "../"
+import x86 "../"
 import "core:fmt"
 import "core:time"
 import "core:slice"
@@ -127,8 +127,8 @@ Test :: struct {
     name: string,
 
     // Input
-    instructions: []x64.Instruction,
-    labels:       []x64.Label_Definition,
+    instructions: []x86.Instruction,
+    labels:       []x86.Label_Definition,
     input_code:   []u8,             // For decode-only tests
 
     // Expected encoding
@@ -285,11 +285,11 @@ format_result :: proc(r: Result) -> string {
 run_test :: proc(t: Test) -> bool {
     // Dynamic arrays for outputs
     encoded_code: [dynamic]u8
-    encode_errors: [dynamic]x64.Error
-    decoded_insts: [dynamic]x64.Instruction
-    decoded_info: [dynamic]x64.Instruction_Info
-    decoded_labels: [dynamic]x64.Label_Definition
-    decode_errors: [dynamic]x64.Error
+    encode_errors: [dynamic]x86.Error
+    decoded_insts: [dynamic]x86.Instruction
+    decoded_info: [dynamic]x86.Instruction_Info
+    decoded_labels: [dynamic]x86.Label_Definition
+    decode_errors: [dynamic]x86.Error
 
     defer delete(encoded_code)
     defer delete(encode_errors)
@@ -310,15 +310,15 @@ run_test :: proc(t: Test) -> bool {
         code_buf: [4096]u8
 
         // Make mutable copy of labels
-        labels_copy: [256]x64.Label_Definition
+        labels_copy: [256]x86.Label_Definition
         for i in 0..<len(t.labels) {
             labels_copy[i] = t.labels[i]
         }
 
-        relocs: [dynamic]x64.Relocation
+        relocs: [dynamic]x86.Relocation
         defer delete(relocs)
 
-        encode_result := x64.encode(
+        encode_result := x86.encode(
             t.instructions,
             labels_copy[:len(t.labels)],
             code_buf[:],
@@ -505,10 +505,10 @@ run_test :: proc(t: Test) -> bool {
                            RED, RESET, t.name, case_idx, format_result(actual), format_result(tc.expected))
 
                 // Decode and print disassembly for debugging
-                x64.decode(code_to_decode, nil, &decoded_insts, &decoded_info, &decoded_labels, &decode_errors)
-                fail_tokens: [dynamic]x64.Token
+                x86.decode(code_to_decode, nil, &decoded_insts, &decoded_info, &decoded_labels, &decode_errors)
+                fail_tokens: [dynamic]x86.Token
                 defer delete(fail_tokens)
-                fail_disasm := x64.tprint(decoded_insts[:], decoded_info[:], decoded_labels[:], &fail_tokens)
+                fail_disasm := x86.tprint(decoded_insts[:], decoded_info[:], decoded_labels[:], &fail_tokens)
                 fmt.printf("       Disassembly:\n")
                 print_highlighted(strings.trim_right(fail_disasm, "\n"), fail_tokens[:])
                 fmt.printf("\n")
@@ -527,7 +527,7 @@ run_test :: proc(t: Test) -> bool {
     // =========================================================================
 
     if len(code_to_decode) > 0 {
-        decode_result := x64.decode(
+        decode_result := x86.decode(
             code_to_decode,
             nil,
             &decoded_insts,
@@ -572,11 +572,11 @@ run_test :: proc(t: Test) -> bool {
     // Step 4: Print Disassembly with Syntax Highlighting
     // =========================================================================
 
-    tokens: [dynamic]x64.Token
+    tokens: [dynamic]x86.Token
     defer delete(tokens)
 
     // Use default options (multiline with indentation)
-    disasm_text := x64.tprint(
+    disasm_text := x86.tprint(
         decoded_insts[:],
         decoded_info[:],
         decoded_labels[:],
@@ -598,7 +598,7 @@ run_test :: proc(t: Test) -> bool {
 }
 
 // print_highlighted: Print disassembly with ANSI color codes based on token metadata
-print_highlighted :: proc(text: string, tokens: []x64.Token) {
+print_highlighted :: proc(text: string, tokens: []x86.Token) {
     if len(tokens) == 0 {
         fmt.printf("%s", text)
         return
@@ -664,9 +664,9 @@ print_highlighted :: proc(text: string, tokens: []x64.Token) {
 // SECTION 4: MNEMONIC EQUIVALENCE
 // =============================================================================
 
-mnemonics_eq :: proc(a, b: x64.Mnemonic) -> bool {
+mnemonics_eq :: proc(a, b: x86.Mnemonic) -> bool {
     if a == b { return true }
-    aliases := [][2]x64.Mnemonic{
+    aliases := [][2]x86.Mnemonic{
         // MOV/MOVABS
         {.MOV, .MOVABS},
         // CMOVcc aliases
@@ -703,7 +703,7 @@ run_mov_tests :: proc() {
     // MOV r64, r64 - 50 cases
     run_test(Test{
         name = "MOV r64,r64 (50 cases)",
-        instructions = {x64.inst_r_r(.MOV, x64.RAX, x64.RDI), x64.inst_none(.RET)},
+        instructions = {x86.inst_r_r(.MOV, x86.RAX, x86.RDI), x86.inst_none(.RET)},
         test_type = .R64_R64,
         cases = {
             case_i(0, 0), case_i(1, 1), case_i(-1, -1), case_i(42, 42), case_i(99, 99),
@@ -730,7 +730,7 @@ run_mov_tests :: proc() {
     // MOV via R8 (REX prefix) - 50 cases
     run_test(Test{
         name = "MOV R8,r64 (50 cases)",
-        instructions = {x64.inst_r_r(.MOV, x64.R8, x64.RDI), x64.inst_r_r(.MOV, x64.RAX, x64.R8), x64.inst_none(.RET)},
+        instructions = {x86.inst_r_r(.MOV, x86.R8, x86.RDI), x86.inst_r_r(.MOV, x86.RAX, x86.R8), x86.inst_none(.RET)},
         test_type = .R64_R64,
         cases = {
             case_i(0, 0), case_i(1, 1), case_i(-1, -1), case_i(42, 42), case_i(123, 123),
@@ -759,7 +759,7 @@ run_arithmetic_tests :: proc() {
     // ADD r64, r64 - 100 cases
     run_test(Test{
         name = "ADD r64,r64 (100 cases)",
-        instructions = {x64.inst_r_r(.MOV, x64.RAX, x64.RDI), x64.inst_r_r(.ADD, x64.RAX, x64.RSI), x64.inst_none(.RET)},
+        instructions = {x86.inst_r_r(.MOV, x86.RAX, x86.RDI), x86.inst_r_r(.ADD, x86.RAX, x86.RSI), x86.inst_none(.RET)},
         test_type = .R64R64_R64,
         cases = {
             // Basic cases
@@ -817,7 +817,7 @@ run_arithmetic_tests :: proc() {
     // SUB r64, r64 - 100 cases
     run_test(Test{
         name = "SUB r64,r64 (100 cases)",
-        instructions = {x64.inst_r_r(.MOV, x64.RAX, x64.RDI), x64.inst_r_r(.SUB, x64.RAX, x64.RSI), x64.inst_none(.RET)},
+        instructions = {x86.inst_r_r(.MOV, x86.RAX, x86.RDI), x86.inst_r_r(.SUB, x86.RAX, x86.RSI), x86.inst_none(.RET)},
         test_type = .R64R64_R64,
         cases = {
             // Basic cases
@@ -873,7 +873,7 @@ run_arithmetic_tests :: proc() {
     // IMUL r64, r64 - 100 cases
     run_test(Test{
         name = "IMUL r64,r64 (100 cases)",
-        instructions = {x64.inst_r_r(.MOV, x64.RAX, x64.RDI), x64.inst_r_r(.IMUL, x64.RAX, x64.RSI), x64.inst_none(.RET)},
+        instructions = {x86.inst_r_r(.MOV, x86.RAX, x86.RDI), x86.inst_r_r(.IMUL, x86.RAX, x86.RSI), x86.inst_none(.RET)},
         test_type = .R64R64_R64,
         cases = {
             // Basic multiplication
@@ -925,7 +925,7 @@ run_arithmetic_tests :: proc() {
     // AND r64, r64 - 50 cases
     run_test(Test{
         name = "AND r64,r64 (50 cases)",
-        instructions = {x64.inst_r_r(.MOV, x64.RAX, x64.RDI), x64.inst_r_r(.AND, x64.RAX, x64.RSI), x64.inst_none(.RET)},
+        instructions = {x86.inst_r_r(.MOV, x86.RAX, x86.RDI), x86.inst_r_r(.AND, x86.RAX, x86.RSI), x86.inst_none(.RET)},
         test_type = .R64R64_R64,
         cases = {
             case_ii(0xFF, 0x2A, 0x2A), case_ii(0xFF, 0xFF, 0xFF), case_ii(0x00, 0xFF, 0x00),
@@ -960,7 +960,7 @@ run_arithmetic_tests :: proc() {
     // OR r64, r64 - 50 cases
     run_test(Test{
         name = "OR r64,r64 (50 cases)",
-        instructions = {x64.inst_r_r(.MOV, x64.RAX, x64.RDI), x64.inst_r_r(.OR, x64.RAX, x64.RSI), x64.inst_none(.RET)},
+        instructions = {x86.inst_r_r(.MOV, x86.RAX, x86.RDI), x86.inst_r_r(.OR, x86.RAX, x86.RSI), x86.inst_none(.RET)},
         test_type = .R64R64_R64,
         cases = {
             case_ii(0x20, 0x0A, 0x2A), case_ii(0, 0, 0), case_ii(0xFF, 0, 0xFF), case_ii(0, 0xFF, 0xFF),
@@ -988,7 +988,7 @@ run_arithmetic_tests :: proc() {
     // XOR r64, r64 - 50 cases
     run_test(Test{
         name = "XOR r64,r64 (50 cases)",
-        instructions = {x64.inst_r_r(.MOV, x64.RAX, x64.RDI), x64.inst_r_r(.XOR, x64.RAX, x64.RSI), x64.inst_none(.RET)},
+        instructions = {x86.inst_r_r(.MOV, x86.RAX, x86.RDI), x86.inst_r_r(.XOR, x86.RAX, x86.RSI), x86.inst_none(.RET)},
         test_type = .R64R64_R64,
         cases = {
             case_ii(0xFF, 0xD5, 0x2A), case_ii(0, 0, 0), case_ii(0xFF, 0xFF, 0),
@@ -1017,7 +1017,7 @@ run_arithmetic_tests :: proc() {
     // INC r64 - 50 cases
     run_test(Test{
         name = "INC r64 (50 cases)",
-        instructions = {x64.inst_r_r(.MOV, x64.RAX, x64.RDI), x64.inst_r(.INC, x64.RAX), x64.inst_none(.RET)},
+        instructions = {x86.inst_r_r(.MOV, x86.RAX, x86.RDI), x86.inst_r(.INC, x86.RAX), x86.inst_none(.RET)},
         test_type = .R64_R64,
         cases = {
             case_i(0, 1), case_i(1, 2), case_i(41, 42), case_i(99, 100), case_i(255, 256),
@@ -1041,7 +1041,7 @@ run_arithmetic_tests :: proc() {
     // DEC r64 - 50 cases
     run_test(Test{
         name = "DEC r64 (50 cases)",
-        instructions = {x64.inst_r_r(.MOV, x64.RAX, x64.RDI), x64.inst_r(.DEC, x64.RAX), x64.inst_none(.RET)},
+        instructions = {x86.inst_r_r(.MOV, x86.RAX, x86.RDI), x86.inst_r(.DEC, x86.RAX), x86.inst_none(.RET)},
         test_type = .R64_R64,
         cases = {
             case_i(1, 0), case_i(2, 1), case_i(43, 42), case_i(100, 99), case_i(256, 255),
@@ -1065,7 +1065,7 @@ run_arithmetic_tests :: proc() {
     // NEG r64 - 50 cases
     run_test(Test{
         name = "NEG r64 (50 cases)",
-        instructions = {x64.inst_r_r(.MOV, x64.RAX, x64.RDI), x64.inst_r(.NEG, x64.RAX), x64.inst_none(.RET)},
+        instructions = {x86.inst_r_r(.MOV, x86.RAX, x86.RDI), x86.inst_r(.NEG, x86.RAX), x86.inst_none(.RET)},
         test_type = .R64_R64,
         cases = {
             case_i(0, 0), case_i(1, -1), case_i(-1, 1), case_i(42, -42), case_i(-42, 42),
@@ -1089,7 +1089,7 @@ run_arithmetic_tests :: proc() {
     // SHL r64, imm8 - 50 cases
     run_test(Test{
         name = "SHL r64,imm8 (50 cases)",
-        instructions = {x64.inst_r_r(.MOV, x64.RAX, x64.RDI), x64.inst_r_i(.SHL, x64.RAX, 1, 1), x64.inst_none(.RET)},
+        instructions = {x86.inst_r_r(.MOV, x86.RAX, x86.RDI), x86.inst_r_i(.SHL, x86.RAX, 1, 1), x86.inst_none(.RET)},
         test_type = .R64_R64,
         cases = {
             case_i(0, 0), case_i(1, 2), case_i(2, 4), case_i(21, 42), case_i(42, 84),
@@ -1113,7 +1113,7 @@ run_arithmetic_tests :: proc() {
     // SHR r64, imm8 - 50 cases
     run_test(Test{
         name = "SHR r64,imm8 (50 cases)",
-        instructions = {x64.inst_r_r(.MOV, x64.RAX, x64.RDI), x64.inst_r_i(.SHR, x64.RAX, 1, 1), x64.inst_none(.RET)},
+        instructions = {x86.inst_r_r(.MOV, x86.RAX, x86.RDI), x86.inst_r_i(.SHR, x86.RAX, 1, 1), x86.inst_none(.RET)},
         test_type = .R64_R64,
         cases = {
             case_i(0, 0), case_i(2, 1), case_i(4, 2), case_i(84, 42), case_i(168, 84),
@@ -1142,11 +1142,11 @@ run_stack_tests :: proc() {
     run_test(Test{
         name = "PUSH/POP RAX (50 cases)",
         instructions = {
-            x64.inst_r_r(.MOV, x64.RAX, x64.RDI),
-            x64.inst_r(.PUSH, x64.RAX),
-            x64.inst_r_r(.XOR, x64.RAX, x64.RAX),  // clear RAX
-            x64.inst_r(.POP, x64.RAX),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.MOV, x86.RAX, x86.RDI),
+            x86.inst_r(.PUSH, x86.RAX),
+            x86.inst_r_r(.XOR, x86.RAX, x86.RAX),  // clear RAX
+            x86.inst_r(.POP, x86.RAX),
+            x86.inst_none(.RET),
         },
         test_type = .R64_R64,
         cases = {
@@ -1173,14 +1173,14 @@ run_stack_tests :: proc() {
     run_test(Test{
         name = "PUSH/POP R12 (50 cases)",
         instructions = {
-            x64.inst_r(.PUSH, x64.R12),             // save caller's R12
-            x64.inst_r_r(.MOV, x64.R12, x64.RDI),   // R12 = input
-            x64.inst_r(.PUSH, x64.R12),             // push input
-            x64.inst_r_r(.XOR, x64.R12, x64.R12),   // zero R12
-            x64.inst_r(.POP, x64.R12),              // pop input back
-            x64.inst_r_r(.MOV, x64.RAX, x64.R12),   // return value
-            x64.inst_r(.POP, x64.R12),              // restore caller's R12
-            x64.inst_none(.RET),
+            x86.inst_r(.PUSH, x86.R12),             // save caller's R12
+            x86.inst_r_r(.MOV, x86.R12, x86.RDI),   // R12 = input
+            x86.inst_r(.PUSH, x86.R12),             // push input
+            x86.inst_r_r(.XOR, x86.R12, x86.R12),   // zero R12
+            x86.inst_r(.POP, x86.R12),              // pop input back
+            x86.inst_r_r(.MOV, x86.RAX, x86.R12),   // return value
+            x86.inst_r(.POP, x86.R12),              // restore caller's R12
+            x86.inst_none(.RET),
         },
         test_type = .R64_R64,
         cases = {
@@ -1206,12 +1206,12 @@ run_stack_tests :: proc() {
     run_test(Test{
         name = "Multiple PUSH/POP (50 cases)",
         instructions = {
-            x64.inst_r(.PUSH, x64.RDI),
-            x64.inst_r(.PUSH, x64.RSI),
-            x64.inst_r(.POP, x64.RAX),   // RAX = arg2
-            x64.inst_r(.POP, x64.RCX),   // RCX = arg1
-            x64.inst_r_r(.ADD, x64.RAX, x64.RCX),
-            x64.inst_none(.RET),
+            x86.inst_r(.PUSH, x86.RDI),
+            x86.inst_r(.PUSH, x86.RSI),
+            x86.inst_r(.POP, x86.RAX),   // RAX = arg2
+            x86.inst_r(.POP, x86.RCX),   // RCX = arg1
+            x86.inst_r_r(.ADD, x86.RAX, x86.RCX),
+            x86.inst_none(.RET),
         },
         test_type = .R64R64_R64,
         cases = {
@@ -1238,13 +1238,13 @@ run_stack_tests :: proc() {
 run_control_tests :: proc() {
     run_test(Test{
         name = "RET with value",
-        instructions = {x64.inst_r_i(.MOV, x64.EAX, 42, 4), x64.inst_none(.RET)},
+        instructions = {x86.inst_r_i(.MOV, x86.EAX, 42, 4), x86.inst_none(.RET)},
         test_type = .Void_R64,
         cases = {{expected = i64(42)}},
     })
     run_test(Test{
         name = "NOP then RET",
-        instructions = {x64.inst_none(.NOP), x64.inst_none(.NOP), x64.inst_r_i(.MOV, x64.EAX, 42, 4), x64.inst_none(.RET)},
+        instructions = {x86.inst_none(.NOP), x86.inst_none(.NOP), x86.inst_r_i(.MOV, x86.EAX, 42, 4), x86.inst_none(.RET)},
         test_type = .Void_R64,
         cases = {{expected = i64(42)}},
     })
@@ -1255,13 +1255,13 @@ run_memory_tests :: proc() {
     run_test(Test{
         name = "MOV [RSP], RAX (50 cases)",
         instructions = {
-            x64.inst_r_i(.SUB, x64.RSP, 16, 1),
-            x64.inst_r_r(.MOV, x64.RAX, x64.RDI),
-            x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RSP, 0), 8, x64.RAX),
-            x64.inst_r_r(.XOR, x64.RAX, x64.RAX),
-            x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_disp(x64.RSP, 0), 8),
-            x64.inst_r_i(.ADD, x64.RSP, 16, 1),
-            x64.inst_none(.RET),
+            x86.inst_r_i(.SUB, x86.RSP, 16, 1),
+            x86.inst_r_r(.MOV, x86.RAX, x86.RDI),
+            x86.inst_m_r(.MOV, x86.mem_base_disp(x86.RSP, 0), 8, x86.RAX),
+            x86.inst_r_r(.XOR, x86.RAX, x86.RAX),
+            x86.inst_r_m(.MOV, x86.RAX, x86.mem_base_disp(x86.RSP, 0), 8),
+            x86.inst_r_i(.ADD, x86.RSP, 16, 1),
+            x86.inst_none(.RET),
         },
         test_type = .R64_R64,
         cases = {
@@ -1287,8 +1287,8 @@ run_memory_tests :: proc() {
     run_test(Test{
         name = "LEA scale (50 cases)",
         instructions = {
-            x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_index_disp(x64.RDI, x64.RSI, 4, 0), 8),
-            x64.inst_none(.RET),
+            x86.inst_r_m(.LEA, x86.RAX, x86.mem_base_index_disp(x86.RDI, x86.RSI, 4, 0), 8),
+            x86.inst_none(.RET),
         },
         test_type = .R64R64_R64,
         cases = {
@@ -1313,8 +1313,8 @@ run_memory_tests :: proc() {
     run_test(Test{
         name = "LEA disp (50 cases)",
         instructions = {
-            x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_disp(x64.RDI, 10), 8),
-            x64.inst_none(.RET),
+            x86.inst_r_m(.LEA, x86.RAX, x86.mem_base_disp(x86.RDI, 10), 8),
+            x86.inst_none(.RET),
         },
         test_type = .R64_R64,
         cases = {
@@ -1340,10 +1340,10 @@ run_compare_tests :: proc() {
     run_test(Test{
         name = "CMOVE (50 cases)",
         instructions = {
-            x64.inst_r_r(.MOV, x64.RAX, x64.RDI),     // RAX = arg1
-            x64.inst_r_r(.CMP, x64.RSI, x64.RDX),     // compare arg2, arg3
-            x64.inst_r_r(.CMOVE, x64.RAX, x64.RSI),   // if equal, RAX = arg2
-            x64.inst_none(.RET),
+            x86.inst_r_r(.MOV, x86.RAX, x86.RDI),     // RAX = arg1
+            x86.inst_r_r(.CMP, x86.RSI, x86.RDX),     // compare arg2, arg3
+            x86.inst_r_r(.CMOVE, x86.RAX, x86.RSI),   // if equal, RAX = arg2
+            x86.inst_none(.RET),
         },
         test_type = .R64R64R64_R64,
         cases = {
@@ -1374,10 +1374,10 @@ run_compare_tests :: proc() {
     run_test(Test{
         name = "CMOVNE (50 cases)",
         instructions = {
-            x64.inst_r_r(.MOV, x64.RAX, x64.RDI),
-            x64.inst_r_r(.CMP, x64.RSI, x64.RDX),
-            x64.inst_r_r(.CMOVNE, x64.RAX, x64.RSI),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.MOV, x86.RAX, x86.RDI),
+            x86.inst_r_r(.CMP, x86.RSI, x86.RDX),
+            x86.inst_r_r(.CMOVNE, x86.RAX, x86.RSI),
+            x86.inst_none(.RET),
         },
         test_type = .R64R64R64_R64,
         cases = {
@@ -1408,10 +1408,10 @@ run_compare_tests :: proc() {
     run_test(Test{
         name = "CMOVL (50 cases)",
         instructions = {
-            x64.inst_r_r(.MOV, x64.RAX, x64.RDI),
-            x64.inst_r_r(.CMP, x64.RSI, x64.RDX),
-            x64.inst_r_r(.CMOVL, x64.RAX, x64.RSI),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.MOV, x86.RAX, x86.RDI),
+            x86.inst_r_r(.CMP, x86.RSI, x86.RDX),
+            x86.inst_r_r(.CMOVL, x86.RAX, x86.RSI),
+            x86.inst_none(.RET),
         },
         test_type = .R64R64R64_R64,
         cases = {
@@ -1442,10 +1442,10 @@ run_compare_tests :: proc() {
     run_test(Test{
         name = "SETE (50 cases)",
         instructions = {
-            x64.inst_r_r(.XOR, x64.EAX, x64.EAX),
-            x64.inst_r_r(.CMP, x64.RDI, x64.RSI),
-            x64.inst_r(.SETE, x64.AL),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.XOR, x86.EAX, x86.EAX),
+            x86.inst_r_r(.CMP, x86.RDI, x86.RSI),
+            x86.inst_r(.SETE, x86.AL),
+            x86.inst_none(.RET),
         },
         test_type = .R64R64_R64,
         cases = {
@@ -1473,10 +1473,10 @@ run_compare_tests :: proc() {
     run_test(Test{
         name = "SETNE (50 cases)",
         instructions = {
-            x64.inst_r_r(.XOR, x64.EAX, x64.EAX),
-            x64.inst_r_r(.CMP, x64.RDI, x64.RSI),
-            x64.inst_r(.SETNE, x64.AL),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.XOR, x86.EAX, x86.EAX),
+            x86.inst_r_r(.CMP, x86.RDI, x86.RSI),
+            x86.inst_r(.SETNE, x86.AL),
+            x86.inst_none(.RET),
         },
         test_type = .R64R64_R64,
         cases = {
@@ -1510,8 +1510,8 @@ run_sse_float_tests :: proc() {
     run_test(Test{
         name = "ADDSS (50 cases)",
         instructions = {
-            x64.inst_r_r(.ADDSS, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.ADDSS, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .F32F32_F32,
         epsilon = 0.001,
@@ -1540,8 +1540,8 @@ run_sse_float_tests :: proc() {
     run_test(Test{
         name = "SUBSS (50 cases)",
         instructions = {
-            x64.inst_r_r(.SUBSS, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.SUBSS, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .F32F32_F32,
         epsilon = 0.001,
@@ -1570,8 +1570,8 @@ run_sse_float_tests :: proc() {
     run_test(Test{
         name = "MULSS (50 cases)",
         instructions = {
-            x64.inst_r_r(.MULSS, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.MULSS, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .F32F32_F32,
         epsilon = 0.001,
@@ -1600,8 +1600,8 @@ run_sse_float_tests :: proc() {
     run_test(Test{
         name = "DIVSS (50 cases)",
         instructions = {
-            x64.inst_r_r(.DIVSS, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.DIVSS, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .F32F32_F32,
         epsilon = 0.001,
@@ -1630,8 +1630,8 @@ run_sse_float_tests :: proc() {
     run_test(Test{
         name = "ADDSD (50 cases)",
         instructions = {
-            x64.inst_r_r(.ADDSD, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.ADDSD, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .F64F64_F64,
         epsilon = 0.0001,
@@ -1660,8 +1660,8 @@ run_sse_float_tests :: proc() {
     run_test(Test{
         name = "MULSD (50 cases)",
         instructions = {
-            x64.inst_r_r(.MULSD, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.MULSD, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .F64F64_F64,
         epsilon = 0.0001,
@@ -1690,7 +1690,7 @@ run_sse_float_tests :: proc() {
     run_test(Test{
         name = "MOVSS (20 cases)",
         instructions = {
-            x64.inst_none(.RET),
+            x86.inst_none(.RET),
         },
         test_type = .F32_F32,
         epsilon = 0.001,
@@ -1709,8 +1709,8 @@ run_sse_vector_tests :: proc() {
     run_test(Test{
         name = "ADDPS (30 cases)",
         instructions = {
-            x64.inst_r_r(.ADDPS, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.ADDPS, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .V128F32V128F32_V128F32,
         epsilon = 0.001,
@@ -1752,8 +1752,8 @@ run_sse_vector_tests :: proc() {
     run_test(Test{
         name = "SUBPS (30 cases)",
         instructions = {
-            x64.inst_r_r(.SUBPS, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.SUBPS, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .V128F32V128F32_V128F32,
         epsilon = 0.001,
@@ -1795,8 +1795,8 @@ run_sse_vector_tests :: proc() {
     run_test(Test{
         name = "MULPS (30 cases)",
         instructions = {
-            x64.inst_r_r(.MULPS, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.MULPS, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .V128F32V128F32_V128F32,
         epsilon = 0.001,
@@ -1838,8 +1838,8 @@ run_sse_vector_tests :: proc() {
     run_test(Test{
         name = "DIVPS (30 cases)",
         instructions = {
-            x64.inst_r_r(.DIVPS, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.DIVPS, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .V128F32V128F32_V128F32,
         epsilon = 0.001,
@@ -1881,8 +1881,8 @@ run_sse_vector_tests :: proc() {
     run_test(Test{
         name = "MOVAPS (20 cases)",
         instructions = {
-            x64.inst_r_r(.MOVAPS, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.MOVAPS, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .V128F32V128F32_V128F32,
         epsilon = 0.001,
@@ -1914,8 +1914,8 @@ run_sse_vector_tests :: proc() {
     run_test(Test{
         name = "XORPS (10 cases)",
         instructions = {
-            x64.inst_r_r(.XORPS, x64.XMM0, x64.XMM0),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.XORPS, x86.XMM0, x86.XMM0),
+            x86.inst_none(.RET),
         },
         test_type = .V128F32_V128F32,
         epsilon = 0.001,
@@ -1937,8 +1937,8 @@ run_sse_vector_tests :: proc() {
     run_test(Test{
         name = "ADDPD (30 cases)",
         instructions = {
-            x64.inst_r_r(.ADDPD, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.ADDPD, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .V128F64V128F64_V128F64,
         epsilon = 0.0001,
@@ -1980,8 +1980,8 @@ run_sse_vector_tests :: proc() {
     run_test(Test{
         name = "MULPD (30 cases)",
         instructions = {
-            x64.inst_r_r(.MULPD, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.MULPD, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .V128F64V128F64_V128F64,
         epsilon = 0.0001,
@@ -2029,8 +2029,8 @@ run_avx_tests :: proc() {
     run_test(Test{
         name = "VADDPS xmm (30 cases)",
         instructions = {
-            x64.inst_r_r_r(.VADDPS, x64.XMM0, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r_r(.VADDPS, x86.XMM0, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .V128F32V128F32_V128F32,
         epsilon = 0.001,
@@ -2072,8 +2072,8 @@ run_avx_tests :: proc() {
     run_test(Test{
         name = "VMULPS xmm (30 cases)",
         instructions = {
-            x64.inst_r_r_r(.VMULPS, x64.XMM0, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r_r(.VMULPS, x86.XMM0, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .V128F32V128F32_V128F32,
         epsilon = 0.001,
@@ -2115,8 +2115,8 @@ run_avx_tests :: proc() {
     run_test(Test{
         name = "VSUBPS xmm (30 cases)",
         instructions = {
-            x64.inst_r_r_r(.VSUBPS, x64.XMM0, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r_r(.VSUBPS, x86.XMM0, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .V128F32V128F32_V128F32,
         epsilon = 0.001,
@@ -2158,8 +2158,8 @@ run_avx_tests :: proc() {
     run_test(Test{
         name = "VDIVPS xmm (30 cases)",
         instructions = {
-            x64.inst_r_r_r(.VDIVPS, x64.XMM0, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r_r(.VDIVPS, x86.XMM0, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .V128F32V128F32_V128F32,
         epsilon = 0.001,
@@ -2201,8 +2201,8 @@ run_avx_tests :: proc() {
     run_test(Test{
         name = "VADDPD xmm (30 cases)",
         instructions = {
-            x64.inst_r_r_r(.VADDPD, x64.XMM0, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r_r(.VADDPD, x86.XMM0, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .V128F64V128F64_V128F64,
         epsilon = 0.0001,
@@ -2244,8 +2244,8 @@ run_avx_tests :: proc() {
     run_test(Test{
         name = "VMULPD xmm (30 cases)",
         instructions = {
-            x64.inst_r_r_r(.VMULPD, x64.XMM0, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r_r(.VMULPD, x86.XMM0, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .V128F64V128F64_V128F64,
         epsilon = 0.0001,
@@ -2287,8 +2287,8 @@ run_avx_tests :: proc() {
     run_test(Test{
         name = "VMOVAPS xmm (20 cases)",
         instructions = {
-            x64.inst_r_r(.VMOVAPS, x64.XMM0, x64.XMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.VMOVAPS, x86.XMM0, x86.XMM1),
+            x86.inst_none(.RET),
         },
         test_type = .V128F32V128F32_V128F32,
         epsilon = 0.001,
@@ -2320,8 +2320,8 @@ run_avx_tests :: proc() {
     run_test(Test{
         name = "VXORPS xmm (10 cases)",
         instructions = {
-            x64.inst_r_r_r(.VXORPS, x64.XMM0, x64.XMM0, x64.XMM0),
-            x64.inst_none(.RET),
+            x86.inst_r_r_r(.VXORPS, x86.XMM0, x86.XMM0, x86.XMM0),
+            x86.inst_none(.RET),
         },
         test_type = .V128F32_V128F32,
         epsilon = 0.001,
@@ -2344,8 +2344,8 @@ run_avx_tests :: proc() {
     run_test(Test{
         name = "VADDPS ymm: encode/decode only",
         instructions = {
-            x64.inst_r_r_r(.VADDPS, x64.YMM0, x64.YMM1, x64.YMM2),
-            x64.inst_none(.RET),
+            x86.inst_r_r_r(.VADDPS, x86.YMM0, x86.YMM1, x86.YMM2),
+            x86.inst_none(.RET),
         },
         test_type = .Void_Void,
         cases = {{expected = i64(0)}},
@@ -2354,8 +2354,8 @@ run_avx_tests :: proc() {
     run_test(Test{
         name = "VMOVAPS ymm: encode/decode only",
         instructions = {
-            x64.inst_r_r(.VMOVAPS, x64.YMM0, x64.YMM1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.VMOVAPS, x86.YMM0, x86.YMM1),
+            x86.inst_none(.RET),
         },
         test_type = .Void_Void,
         cases = {{expected = i64(0)}},
@@ -2374,16 +2374,16 @@ run_large_tests :: proc() {
     run_test(Test{
         name = "factorial (21 cases)",
         instructions = {
-            x64.inst_r_i(.MOV, x64.EAX, 1, 4),
-            x64.inst_r_i(.MOV, x64.ECX, 2, 4),
-            x64.inst_r_r(.CMP, x64.ECX, x64.EDI),
-            x64.inst_rel(.JG, LOOP_END, 1),
-            x64.inst_r_r(.IMUL, x64.EAX, x64.ECX),
-            x64.inst_r(.INC, x64.ECX),
-            x64.inst_rel(.JMP, LOOP_START, 1),
-            x64.inst_none(.RET),
+            x86.inst_r_i(.MOV, x86.EAX, 1, 4),
+            x86.inst_r_i(.MOV, x86.ECX, 2, 4),
+            x86.inst_r_r(.CMP, x86.ECX, x86.EDI),
+            x86.inst_rel(.JG, LOOP_END, 1),
+            x86.inst_r_r(.IMUL, x86.EAX, x86.ECX),
+            x86.inst_r(.INC, x86.ECX),
+            x86.inst_rel(.JMP, LOOP_START, 1),
+            x86.inst_none(.RET),
         },
-        labels = {x64.Label_Definition(2), x64.Label_Definition(7)},
+        labels = {x86.Label_Definition(2), x86.Label_Definition(7)},
         test_type = .R64_R64,
         cases = {
             // 12! = 479001600 fits in 32-bit, 13! = 6227020800 overflows
@@ -2398,11 +2398,11 @@ run_large_tests :: proc() {
     run_test(Test{
         name = "sum 1..N (50 cases)",
         instructions = {
-            x64.inst_r_r(.MOV, x64.EAX, x64.EDI),
-            x64.inst_r(.INC, x64.EAX),
-            x64.inst_r_r(.IMUL, x64.EAX, x64.EDI),
-            x64.inst_r_i(.SHR, x64.EAX, 1, 1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.MOV, x86.EAX, x86.EDI),
+            x86.inst_r(.INC, x86.EAX),
+            x86.inst_r_r(.IMUL, x86.EAX, x86.EDI),
+            x86.inst_r_i(.SHR, x86.EAX, 1, 1),
+            x86.inst_none(.RET),
         },
         test_type = .R64_R64,
         cases = {
@@ -2428,25 +2428,25 @@ run_large_tests :: proc() {
         name = "fibonacci (30 cases)",
         instructions = {
             // if n <= 1, return n
-            x64.inst_r_r(.MOV, x64.EAX, x64.EDI),   // 0: result = n
-            x64.inst_r_i(.CMP, x64.EDI, 1, 1),      // 1: if n <= 1
-            x64.inst_rel(.JLE, FIB_DONE, 1),        // 2: return n
+            x86.inst_r_r(.MOV, x86.EAX, x86.EDI),   // 0: result = n
+            x86.inst_r_i(.CMP, x86.EDI, 1, 1),      // 1: if n <= 1
+            x86.inst_rel(.JLE, FIB_DONE, 1),        // 2: return n
             // a=0, b=1, count=n-1
-            x64.inst_r_r(.XOR, x64.EAX, x64.EAX),   // 3: a = 0
-            x64.inst_r_i(.MOV, x64.ECX, 1, 4),      // 4: b = 1
-            x64.inst_r_r(.MOV, x64.EDX, x64.EDI),   // 5: count = n
+            x86.inst_r_r(.XOR, x86.EAX, x86.EAX),   // 3: a = 0
+            x86.inst_r_i(.MOV, x86.ECX, 1, 4),      // 4: b = 1
+            x86.inst_r_r(.MOV, x86.EDX, x86.EDI),   // 5: count = n
             // loop:
-            x64.inst_r_r(.MOV, x64.ESI, x64.ECX),   // 6: tmp = b
-            x64.inst_r_r(.ADD, x64.ECX, x64.EAX),   // 7: b = b + a
-            x64.inst_r_r(.MOV, x64.EAX, x64.ESI),   // 8: a = tmp (old b)
-            x64.inst_r(.DEC, x64.EDX),              // 9: count--
-            x64.inst_r_i(.CMP, x64.EDX, 1, 1),      // 10: if count > 1
-            x64.inst_rel(.JG, FIB_LOOP, 1),         // 11: continue
-            x64.inst_r_r(.MOV, x64.EAX, x64.ECX),   // 12: return b
+            x86.inst_r_r(.MOV, x86.ESI, x86.ECX),   // 6: tmp = b
+            x86.inst_r_r(.ADD, x86.ECX, x86.EAX),   // 7: b = b + a
+            x86.inst_r_r(.MOV, x86.EAX, x86.ESI),   // 8: a = tmp (old b)
+            x86.inst_r(.DEC, x86.EDX),              // 9: count--
+            x86.inst_r_i(.CMP, x86.EDX, 1, 1),      // 10: if count > 1
+            x86.inst_rel(.JG, FIB_LOOP, 1),         // 11: continue
+            x86.inst_r_r(.MOV, x86.EAX, x86.ECX),   // 12: return b
             // done:
-            x64.inst_none(.RET),                    // 13
+            x86.inst_none(.RET),                    // 13
         },
-        labels = {x64.Label_Definition(6), x64.Label_Definition(13)},
+        labels = {x86.Label_Definition(6), x86.Label_Definition(13)},
         test_type = .R64_R64,
         cases = {
             case_i(0, 0), case_i(1, 1), case_i(2, 1), case_i(3, 2), case_i(4, 3),
@@ -2464,17 +2464,17 @@ run_large_tests :: proc() {
     run_test(Test{
         name = "popcount (50 cases)",
         instructions = {
-            x64.inst_r_r(.XOR, x64.EAX, x64.EAX),
-            x64.inst_r_r(.TEST, x64.EDI, x64.EDI),
-            x64.inst_rel(.JZ, POP_DONE, 1),
-            x64.inst_r(.INC, x64.EAX),
-            x64.inst_r_r(.MOV, x64.ECX, x64.EDI),
-            x64.inst_r(.DEC, x64.ECX),
-            x64.inst_r_r(.AND, x64.EDI, x64.ECX),
-            x64.inst_rel(.JMP, POP_LOOP, 1),
-            x64.inst_none(.RET),
+            x86.inst_r_r(.XOR, x86.EAX, x86.EAX),
+            x86.inst_r_r(.TEST, x86.EDI, x86.EDI),
+            x86.inst_rel(.JZ, POP_DONE, 1),
+            x86.inst_r(.INC, x86.EAX),
+            x86.inst_r_r(.MOV, x86.ECX, x86.EDI),
+            x86.inst_r(.DEC, x86.ECX),
+            x86.inst_r_r(.AND, x86.EDI, x86.ECX),
+            x86.inst_rel(.JMP, POP_LOOP, 1),
+            x86.inst_none(.RET),
         },
-        labels = {x64.Label_Definition(1), x64.Label_Definition(8)},
+        labels = {x86.Label_Definition(1), x86.Label_Definition(8)},
         test_type = .R64_R64,
         cases = {
             // Uses EDI (32-bit), so only 32-bit values work
@@ -2522,108 +2522,108 @@ run_bubble_sort_test :: proc() {
     OUTER_END :: 3
     INNER_END :: 4
 
-    insts: [dynamic]x64.Instruction
+    insts: [dynamic]x86.Instruction
     defer delete(insts)
 
     // Prologue - allocate 64 bytes for 8 qwords
-    append(&insts, x64.inst_r(.PUSH, x64.RBP))
-    append(&insts, x64.inst_r_r(.MOV, x64.RBP, x64.RSP))
-    append(&insts, x64.inst_r_i(.SUB, x64.RSP, 64, 1))
+    append(&insts, x86.inst_r(.PUSH, x86.RBP))
+    append(&insts, x86.inst_r_r(.MOV, x86.RBP, x86.RSP))
+    append(&insts, x86.inst_r_i(.SUB, x86.RSP, 64, 1))
 
     // Initialize array: arr = {8, 3, 7, 1, 5, 2, 6, 4}
-    append(&insts, x64.inst_r_i(.MOV, x64.RAX, 8, 4))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -64), 8, x64.RAX))
-    append(&insts, x64.inst_r_i(.MOV, x64.RAX, 3, 4))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -56), 8, x64.RAX))
-    append(&insts, x64.inst_r_i(.MOV, x64.RAX, 7, 4))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -48), 8, x64.RAX))
-    append(&insts, x64.inst_r_i(.MOV, x64.RAX, 1, 4))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -40), 8, x64.RAX))
-    append(&insts, x64.inst_r_i(.MOV, x64.RAX, 5, 4))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -32), 8, x64.RAX))
-    append(&insts, x64.inst_r_i(.MOV, x64.RAX, 2, 4))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -24), 8, x64.RAX))
-    append(&insts, x64.inst_r_i(.MOV, x64.RAX, 6, 4))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -16), 8, x64.RAX))
-    append(&insts, x64.inst_r_i(.MOV, x64.RAX, 4, 4))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -8), 8, x64.RAX))
+    append(&insts, x86.inst_r_i(.MOV, x86.RAX, 8, 4))
+    append(&insts, x86.inst_m_r(.MOV, x86.mem_base_disp(x86.RBP, -64), 8, x86.RAX))
+    append(&insts, x86.inst_r_i(.MOV, x86.RAX, 3, 4))
+    append(&insts, x86.inst_m_r(.MOV, x86.mem_base_disp(x86.RBP, -56), 8, x86.RAX))
+    append(&insts, x86.inst_r_i(.MOV, x86.RAX, 7, 4))
+    append(&insts, x86.inst_m_r(.MOV, x86.mem_base_disp(x86.RBP, -48), 8, x86.RAX))
+    append(&insts, x86.inst_r_i(.MOV, x86.RAX, 1, 4))
+    append(&insts, x86.inst_m_r(.MOV, x86.mem_base_disp(x86.RBP, -40), 8, x86.RAX))
+    append(&insts, x86.inst_r_i(.MOV, x86.RAX, 5, 4))
+    append(&insts, x86.inst_m_r(.MOV, x86.mem_base_disp(x86.RBP, -32), 8, x86.RAX))
+    append(&insts, x86.inst_r_i(.MOV, x86.RAX, 2, 4))
+    append(&insts, x86.inst_m_r(.MOV, x86.mem_base_disp(x86.RBP, -24), 8, x86.RAX))
+    append(&insts, x86.inst_r_i(.MOV, x86.RAX, 6, 4))
+    append(&insts, x86.inst_m_r(.MOV, x86.mem_base_disp(x86.RBP, -16), 8, x86.RAX))
+    append(&insts, x86.inst_r_i(.MOV, x86.RAX, 4, 4))
+    append(&insts, x86.inst_m_r(.MOV, x86.mem_base_disp(x86.RBP, -8), 8, x86.RAX))
 
     // r12 = i (outer loop counter)
-    append(&insts, x64.inst_r(.PUSH, x64.R12))
-    append(&insts, x64.inst_r(.PUSH, x64.R13))
-    append(&insts, x64.inst_r(.PUSH, x64.R14))
-    append(&insts, x64.inst_r(.PUSH, x64.R15))
+    append(&insts, x86.inst_r(.PUSH, x86.R12))
+    append(&insts, x86.inst_r(.PUSH, x86.R13))
+    append(&insts, x86.inst_r(.PUSH, x86.R14))
+    append(&insts, x86.inst_r(.PUSH, x86.R15))
 
-    append(&insts, x64.inst_r_r(.XOR, x64.R12D, x64.R12D))  // i = 0
+    append(&insts, x86.inst_r_r(.XOR, x86.R12D, x86.R12D))  // i = 0
 
     // OUTER_LOOP:
     outer_loop_idx := len(insts)
-    append(&insts, x64.inst_r_i(.CMP, x64.R12D, 7, 1))      // if i >= 7
-    append(&insts, x64.inst_rel(.JGE, OUTER_END, 1))         // goto end
+    append(&insts, x86.inst_r_i(.CMP, x86.R12D, 7, 1))      // if i >= 7
+    append(&insts, x86.inst_rel(.JGE, OUTER_END, 1))         // goto end
 
     // r13 = j (inner loop counter)
-    append(&insts, x64.inst_r_r(.XOR, x64.R13D, x64.R13D))  // j = 0
+    append(&insts, x86.inst_r_r(.XOR, x86.R13D, x86.R13D))  // j = 0
 
     // r14 = 7 - i (inner loop limit)
-    append(&insts, x64.inst_r_i(.MOV, x64.R14D, 7, 4))
-    append(&insts, x64.inst_r_r(.SUB, x64.R14D, x64.R12D))
+    append(&insts, x86.inst_r_i(.MOV, x86.R14D, 7, 4))
+    append(&insts, x86.inst_r_r(.SUB, x86.R14D, x86.R12D))
 
     // INNER_LOOP:
     inner_loop_idx := len(insts)
-    append(&insts, x64.inst_r_r(.CMP, x64.R13D, x64.R14D))  // if j >= 7-i
-    append(&insts, x64.inst_rel(.JGE, INNER_END, 1))         // goto inner_end
+    append(&insts, x86.inst_r_r(.CMP, x86.R13D, x86.R14D))  // if j >= 7-i
+    append(&insts, x86.inst_rel(.JGE, INNER_END, 1))         // goto inner_end
 
     // Load arr[j] and arr[j+1]
     // rcx = j * 8
-    append(&insts, x64.inst_r_r(.MOV, x64.ECX, x64.R13D))
-    append(&insts, x64.inst_r_i(.SHL, x64.ECX, 3, 1))
+    append(&insts, x86.inst_r_r(.MOV, x86.ECX, x86.R13D))
+    append(&insts, x86.inst_r_i(.SHL, x86.ECX, 3, 1))
 
     // rax = arr[j]
-    append(&insts, x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_disp(x64.RBP, -64), 8))
-    append(&insts, x64.inst_r_r(.ADD, x64.RAX, x64.RCX))
-    append(&insts, x64.inst_r_m(.MOV, x64.R8, x64.mem_base_only(x64.RAX), 8))   // r8 = arr[j]
-    append(&insts, x64.inst_r_m(.MOV, x64.R9, x64.mem_base_disp(x64.RAX, 8), 8)) // r9 = arr[j+1]
+    append(&insts, x86.inst_r_m(.LEA, x86.RAX, x86.mem_base_disp(x86.RBP, -64), 8))
+    append(&insts, x86.inst_r_r(.ADD, x86.RAX, x86.RCX))
+    append(&insts, x86.inst_r_m(.MOV, x86.R8, x86.mem_base_only(x86.RAX), 8))   // r8 = arr[j]
+    append(&insts, x86.inst_r_m(.MOV, x86.R9, x86.mem_base_disp(x86.RAX, 8), 8)) // r9 = arr[j+1]
 
     // if arr[j] <= arr[j+1], no swap
-    append(&insts, x64.inst_r_r(.CMP, x64.R8, x64.R9))
-    append(&insts, x64.inst_rel(.JLE, NO_SWAP, 1))
+    append(&insts, x86.inst_r_r(.CMP, x86.R8, x86.R9))
+    append(&insts, x86.inst_rel(.JLE, NO_SWAP, 1))
 
     // Swap: arr[j] = r9, arr[j+1] = r8
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_only(x64.RAX), 8, x64.R9))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RAX, 8), 8, x64.R8))
+    append(&insts, x86.inst_m_r(.MOV, x86.mem_base_only(x86.RAX), 8, x86.R9))
+    append(&insts, x86.inst_m_r(.MOV, x86.mem_base_disp(x86.RAX, 8), 8, x86.R8))
 
     // NO_SWAP:
     no_swap_idx := len(insts)
-    append(&insts, x64.inst_r(.INC, x64.R13D))              // j++
-    append(&insts, x64.inst_rel(.JMP, INNER_LOOP, 1))
+    append(&insts, x86.inst_r(.INC, x86.R13D))              // j++
+    append(&insts, x86.inst_rel(.JMP, INNER_LOOP, 1))
 
     // INNER_END:
     inner_end_idx := len(insts)
-    append(&insts, x64.inst_r(.INC, x64.R12D))              // i++
-    append(&insts, x64.inst_rel(.JMP, OUTER_LOOP, 1))
+    append(&insts, x86.inst_r(.INC, x86.R12D))              // i++
+    append(&insts, x86.inst_rel(.JMP, OUTER_LOOP, 1))
 
     // OUTER_END:
     outer_end_idx := len(insts)
 
     // Return arr[0] (should be 1, the minimum)
-    append(&insts, x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_disp(x64.RBP, -64), 8))
+    append(&insts, x86.inst_r_m(.MOV, x86.RAX, x86.mem_base_disp(x86.RBP, -64), 8))
 
     // Epilogue
-    append(&insts, x64.inst_r(.POP, x64.R15))
-    append(&insts, x64.inst_r(.POP, x64.R14))
-    append(&insts, x64.inst_r(.POP, x64.R13))
-    append(&insts, x64.inst_r(.POP, x64.R12))
-    append(&insts, x64.inst_r_r(.MOV, x64.RSP, x64.RBP))
-    append(&insts, x64.inst_r(.POP, x64.RBP))
-    append(&insts, x64.inst_none(.RET))
+    append(&insts, x86.inst_r(.POP, x86.R15))
+    append(&insts, x86.inst_r(.POP, x86.R14))
+    append(&insts, x86.inst_r(.POP, x86.R13))
+    append(&insts, x86.inst_r(.POP, x86.R12))
+    append(&insts, x86.inst_r_r(.MOV, x86.RSP, x86.RBP))
+    append(&insts, x86.inst_r(.POP, x86.RBP))
+    append(&insts, x86.inst_none(.RET))
 
     // Build labels array
-    labels: [5]x64.Label_Definition
-    labels[OUTER_LOOP] = x64.Label_Definition(outer_loop_idx)
-    labels[INNER_LOOP] = x64.Label_Definition(inner_loop_idx)
-    labels[NO_SWAP] = x64.Label_Definition(no_swap_idx)
-    labels[OUTER_END] = x64.Label_Definition(outer_end_idx)
-    labels[INNER_END] = x64.Label_Definition(inner_end_idx)
+    labels: [5]x86.Label_Definition
+    labels[OUTER_LOOP] = x86.Label_Definition(outer_loop_idx)
+    labels[INNER_LOOP] = x86.Label_Definition(inner_loop_idx)
+    labels[NO_SWAP] = x86.Label_Definition(no_swap_idx)
+    labels[OUTER_END] = x86.Label_Definition(outer_end_idx)
+    labels[INNER_END] = x86.Label_Definition(inner_end_idx)
 
     run_test(Test{
         name = fmt.tprintf("bubble_sort (8 elements, %d instructions)", len(insts)),
@@ -2653,26 +2653,26 @@ run_matrix_multiply_test :: proc() {
     J_END :: 4
     K_END :: 5
 
-    insts: [dynamic]x64.Instruction
+    insts: [dynamic]x86.Instruction
     defer delete(insts)
 
     // Prologue
-    append(&insts, x64.inst_r(.PUSH, x64.RBP))
-    append(&insts, x64.inst_r_r(.MOV, x64.RBP, x64.RSP))
-    append(&insts, x64.inst_r_i(.SUB, x64.RSP, 384, 4))
-    append(&insts, x64.inst_r(.PUSH, x64.R12))
-    append(&insts, x64.inst_r(.PUSH, x64.R13))
-    append(&insts, x64.inst_r(.PUSH, x64.R14))
-    append(&insts, x64.inst_r(.PUSH, x64.R15))
-    append(&insts, x64.inst_r(.PUSH, x64.RBX))
+    append(&insts, x86.inst_r(.PUSH, x86.RBP))
+    append(&insts, x86.inst_r_r(.MOV, x86.RBP, x86.RSP))
+    append(&insts, x86.inst_r_i(.SUB, x86.RSP, 384, 4))
+    append(&insts, x86.inst_r(.PUSH, x86.R12))
+    append(&insts, x86.inst_r(.PUSH, x86.R13))
+    append(&insts, x86.inst_r(.PUSH, x86.R14))
+    append(&insts, x86.inst_r(.PUSH, x86.R15))
+    append(&insts, x86.inst_r(.PUSH, x86.RBX))
 
     // Initialize A = {{1,2,3,4}, {5,6,7,8}, {9,10,11,12}, {13,14,15,16}}
     val: i64 = 1
     for row in 0..<4 {
         for col in 0..<4 {
             offset := i32(-128 + (row * 4 + col) * 8)
-            append(&insts, x64.inst_r_i(.MOV, x64.RAX, val, 4))
-            append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, offset), 8, x64.RAX))
+            append(&insts, x86.inst_r_i(.MOV, x86.RAX, val, 4))
+            append(&insts, x86.inst_m_r(.MOV, x86.mem_base_disp(x86.RBP, offset), 8, x86.RAX))
             val += 1
         }
     }
@@ -2682,112 +2682,112 @@ run_matrix_multiply_test :: proc() {
         for col in 0..<4 {
             offset := i32(-256 + (row * 4 + col) * 8)
             v: i64 = row == col ? 1 : 0
-            append(&insts, x64.inst_r_i(.MOV, x64.RAX, v, 4))
-            append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, offset), 8, x64.RAX))
+            append(&insts, x86.inst_r_i(.MOV, x86.RAX, v, 4))
+            append(&insts, x86.inst_m_r(.MOV, x86.mem_base_disp(x86.RBP, offset), 8, x86.RAX))
         }
     }
 
     // Initialize C = 0
-    append(&insts, x64.inst_r_r(.XOR, x64.EAX, x64.EAX))
+    append(&insts, x86.inst_r_r(.XOR, x86.EAX, x86.EAX))
     for i in 0..<16 {
         offset := i32(-384 + i * 8)
-        append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, offset), 8, x64.RAX))
+        append(&insts, x86.inst_m_r(.MOV, x86.mem_base_disp(x86.RBP, offset), 8, x86.RAX))
     }
 
     // Matrix multiply: C[i][j] = sum(A[i][k] * B[k][j])
     // r12 = i, r13 = j, r14 = k, r15 = accumulator
 
-    append(&insts, x64.inst_r_r(.XOR, x64.R12D, x64.R12D))  // i = 0
+    append(&insts, x86.inst_r_r(.XOR, x86.R12D, x86.R12D))  // i = 0
 
     // I_LOOP:
     i_loop_idx := len(insts)
-    append(&insts, x64.inst_r_i(.CMP, x64.R12D, 4, 1))
-    append(&insts, x64.inst_rel(.JGE, I_END, 4))
+    append(&insts, x86.inst_r_i(.CMP, x86.R12D, 4, 1))
+    append(&insts, x86.inst_rel(.JGE, I_END, 4))
 
-    append(&insts, x64.inst_r_r(.XOR, x64.R13D, x64.R13D))  // j = 0
+    append(&insts, x86.inst_r_r(.XOR, x86.R13D, x86.R13D))  // j = 0
 
     // J_LOOP:
     j_loop_idx := len(insts)
-    append(&insts, x64.inst_r_i(.CMP, x64.R13D, 4, 1))
-    append(&insts, x64.inst_rel(.JGE, J_END, 4))
+    append(&insts, x86.inst_r_i(.CMP, x86.R13D, 4, 1))
+    append(&insts, x86.inst_rel(.JGE, J_END, 4))
 
     // r15 = accumulator for C[i][j]
-    append(&insts, x64.inst_r_r(.XOR, x64.R15D, x64.R15D))
-    append(&insts, x64.inst_r_r(.XOR, x64.R14D, x64.R14D))  // k = 0
+    append(&insts, x86.inst_r_r(.XOR, x86.R15D, x86.R15D))
+    append(&insts, x86.inst_r_r(.XOR, x86.R14D, x86.R14D))  // k = 0
 
     // K_LOOP:
     k_loop_idx := len(insts)
-    append(&insts, x64.inst_r_i(.CMP, x64.R14D, 4, 1))
-    append(&insts, x64.inst_rel(.JGE, K_END, 4))
+    append(&insts, x86.inst_r_i(.CMP, x86.R14D, 4, 1))
+    append(&insts, x86.inst_rel(.JGE, K_END, 4))
 
     // Load A[i][k]: compute offset = (i*4 + k)*8, then load from rbp-128+offset
-    append(&insts, x64.inst_r_r(.MOV, x64.EAX, x64.R12D))   // eax = i
-    append(&insts, x64.inst_r_i(.SHL, x64.EAX, 2, 1))       // eax = i*4
-    append(&insts, x64.inst_r_r(.ADD, x64.EAX, x64.R14D))   // eax = i*4 + k
-    append(&insts, x64.inst_r_i(.SHL, x64.EAX, 3, 1))       // eax = (i*4+k)*8
-    append(&insts, x64.inst_r_r(.MOVSXD, x64.RCX, x64.EAX))
-    append(&insts, x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_disp(x64.RBP, -128), 8))
-    append(&insts, x64.inst_r_r(.ADD, x64.RAX, x64.RCX))
-    append(&insts, x64.inst_r_m(.MOV, x64.RBX, x64.mem_base_only(x64.RAX), 8))  // rbx = A[i][k]
+    append(&insts, x86.inst_r_r(.MOV, x86.EAX, x86.R12D))   // eax = i
+    append(&insts, x86.inst_r_i(.SHL, x86.EAX, 2, 1))       // eax = i*4
+    append(&insts, x86.inst_r_r(.ADD, x86.EAX, x86.R14D))   // eax = i*4 + k
+    append(&insts, x86.inst_r_i(.SHL, x86.EAX, 3, 1))       // eax = (i*4+k)*8
+    append(&insts, x86.inst_r_r(.MOVSXD, x86.RCX, x86.EAX))
+    append(&insts, x86.inst_r_m(.LEA, x86.RAX, x86.mem_base_disp(x86.RBP, -128), 8))
+    append(&insts, x86.inst_r_r(.ADD, x86.RAX, x86.RCX))
+    append(&insts, x86.inst_r_m(.MOV, x86.RBX, x86.mem_base_only(x86.RAX), 8))  // rbx = A[i][k]
 
     // Load B[k][j]: compute offset = (k*4 + j)*8, then load from rbp-256+offset
-    append(&insts, x64.inst_r_r(.MOV, x64.EAX, x64.R14D))   // eax = k
-    append(&insts, x64.inst_r_i(.SHL, x64.EAX, 2, 1))       // eax = k*4
-    append(&insts, x64.inst_r_r(.ADD, x64.EAX, x64.R13D))   // eax = k*4 + j
-    append(&insts, x64.inst_r_i(.SHL, x64.EAX, 3, 1))       // eax = (k*4+j)*8
-    append(&insts, x64.inst_r_r(.MOVSXD, x64.RCX, x64.EAX))
-    append(&insts, x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_disp(x64.RBP, -256), 8))
-    append(&insts, x64.inst_r_r(.ADD, x64.RAX, x64.RCX))
-    append(&insts, x64.inst_r_m(.MOV, x64.RCX, x64.mem_base_only(x64.RAX), 8))  // rcx = B[k][j]
+    append(&insts, x86.inst_r_r(.MOV, x86.EAX, x86.R14D))   // eax = k
+    append(&insts, x86.inst_r_i(.SHL, x86.EAX, 2, 1))       // eax = k*4
+    append(&insts, x86.inst_r_r(.ADD, x86.EAX, x86.R13D))   // eax = k*4 + j
+    append(&insts, x86.inst_r_i(.SHL, x86.EAX, 3, 1))       // eax = (k*4+j)*8
+    append(&insts, x86.inst_r_r(.MOVSXD, x86.RCX, x86.EAX))
+    append(&insts, x86.inst_r_m(.LEA, x86.RAX, x86.mem_base_disp(x86.RBP, -256), 8))
+    append(&insts, x86.inst_r_r(.ADD, x86.RAX, x86.RCX))
+    append(&insts, x86.inst_r_m(.MOV, x86.RCX, x86.mem_base_only(x86.RAX), 8))  // rcx = B[k][j]
 
     // r15 += rbx * rcx
-    append(&insts, x64.inst_r_r(.IMUL, x64.RBX, x64.RCX))
-    append(&insts, x64.inst_r_r(.ADD, x64.R15, x64.RBX))
+    append(&insts, x86.inst_r_r(.IMUL, x86.RBX, x86.RCX))
+    append(&insts, x86.inst_r_r(.ADD, x86.R15, x86.RBX))
 
-    append(&insts, x64.inst_r(.INC, x64.R14D))              // k++
-    append(&insts, x64.inst_rel(.JMP, K_LOOP, 4))
+    append(&insts, x86.inst_r(.INC, x86.R14D))              // k++
+    append(&insts, x86.inst_rel(.JMP, K_LOOP, 4))
 
     // K_END: Store C[i][j] = r15
     k_end_idx := len(insts)
-    append(&insts, x64.inst_r_r(.MOV, x64.EAX, x64.R12D))   // eax = i
-    append(&insts, x64.inst_r_i(.SHL, x64.EAX, 2, 1))       // eax = i*4
-    append(&insts, x64.inst_r_r(.ADD, x64.EAX, x64.R13D))   // eax = i*4 + j
-    append(&insts, x64.inst_r_i(.SHL, x64.EAX, 3, 1))       // eax = (i*4+j)*8
-    append(&insts, x64.inst_r_r(.MOVSXD, x64.RCX, x64.EAX))
-    append(&insts, x64.inst_r_m(.LEA, x64.RAX, x64.mem_base_disp(x64.RBP, -384), 8))
-    append(&insts, x64.inst_r_r(.ADD, x64.RAX, x64.RCX))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_only(x64.RAX), 8, x64.R15))
+    append(&insts, x86.inst_r_r(.MOV, x86.EAX, x86.R12D))   // eax = i
+    append(&insts, x86.inst_r_i(.SHL, x86.EAX, 2, 1))       // eax = i*4
+    append(&insts, x86.inst_r_r(.ADD, x86.EAX, x86.R13D))   // eax = i*4 + j
+    append(&insts, x86.inst_r_i(.SHL, x86.EAX, 3, 1))       // eax = (i*4+j)*8
+    append(&insts, x86.inst_r_r(.MOVSXD, x86.RCX, x86.EAX))
+    append(&insts, x86.inst_r_m(.LEA, x86.RAX, x86.mem_base_disp(x86.RBP, -384), 8))
+    append(&insts, x86.inst_r_r(.ADD, x86.RAX, x86.RCX))
+    append(&insts, x86.inst_m_r(.MOV, x86.mem_base_only(x86.RAX), 8, x86.R15))
 
-    append(&insts, x64.inst_r(.INC, x64.R13D))              // j++
-    append(&insts, x64.inst_rel(.JMP, J_LOOP, 4))
+    append(&insts, x86.inst_r(.INC, x86.R13D))              // j++
+    append(&insts, x86.inst_rel(.JMP, J_LOOP, 4))
 
     // J_END:
     j_end_idx := len(insts)
-    append(&insts, x64.inst_r(.INC, x64.R12D))              // i++
-    append(&insts, x64.inst_rel(.JMP, I_LOOP, 4))
+    append(&insts, x86.inst_r(.INC, x86.R12D))              // i++
+    append(&insts, x86.inst_rel(.JMP, I_LOOP, 4))
 
     // I_END: Return C[0][0]
     i_end_idx := len(insts)
-    append(&insts, x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_disp(x64.RBP, -384), 8))
+    append(&insts, x86.inst_r_m(.MOV, x86.RAX, x86.mem_base_disp(x86.RBP, -384), 8))
 
     // Epilogue
-    append(&insts, x64.inst_r(.POP, x64.RBX))
-    append(&insts, x64.inst_r(.POP, x64.R15))
-    append(&insts, x64.inst_r(.POP, x64.R14))
-    append(&insts, x64.inst_r(.POP, x64.R13))
-    append(&insts, x64.inst_r(.POP, x64.R12))
-    append(&insts, x64.inst_r_r(.MOV, x64.RSP, x64.RBP))
-    append(&insts, x64.inst_r(.POP, x64.RBP))
-    append(&insts, x64.inst_none(.RET))
+    append(&insts, x86.inst_r(.POP, x86.RBX))
+    append(&insts, x86.inst_r(.POP, x86.R15))
+    append(&insts, x86.inst_r(.POP, x86.R14))
+    append(&insts, x86.inst_r(.POP, x86.R13))
+    append(&insts, x86.inst_r(.POP, x86.R12))
+    append(&insts, x86.inst_r_r(.MOV, x86.RSP, x86.RBP))
+    append(&insts, x86.inst_r(.POP, x86.RBP))
+    append(&insts, x86.inst_none(.RET))
 
     // Labels
-    labels: [6]x64.Label_Definition
-    labels[I_LOOP] = x64.Label_Definition(i_loop_idx)
-    labels[J_LOOP] = x64.Label_Definition(j_loop_idx)
-    labels[K_LOOP] = x64.Label_Definition(k_loop_idx)
-    labels[I_END] = x64.Label_Definition(i_end_idx)
-    labels[J_END] = x64.Label_Definition(j_end_idx)
-    labels[K_END] = x64.Label_Definition(k_end_idx)
+    labels: [6]x86.Label_Definition
+    labels[I_LOOP] = x86.Label_Definition(i_loop_idx)
+    labels[J_LOOP] = x86.Label_Definition(j_loop_idx)
+    labels[K_LOOP] = x86.Label_Definition(k_loop_idx)
+    labels[I_END] = x86.Label_Definition(i_end_idx)
+    labels[J_END] = x86.Label_Definition(j_end_idx)
+    labels[K_END] = x86.Label_Definition(k_end_idx)
 
     run_test(Test{
         name = fmt.tprintf("matrix_multiply 4x4 (%d instructions)", len(insts)),
@@ -2812,112 +2812,112 @@ run_prime_sieve_test :: proc() {
     COUNT_LOOP :: 5
     COUNT_END :: 6
 
-    insts: [dynamic]x64.Instruction
+    insts: [dynamic]x86.Instruction
     defer delete(insts)
 
     // Prologue
-    append(&insts, x64.inst_r(.PUSH, x64.RBP))
-    append(&insts, x64.inst_r_r(.MOV, x64.RBP, x64.RSP))
-    append(&insts, x64.inst_r_i(.SUB, x64.RSP, 16, 1))
-    append(&insts, x64.inst_r(.PUSH, x64.R12))
-    append(&insts, x64.inst_r(.PUSH, x64.R13))
-    append(&insts, x64.inst_r(.PUSH, x64.R14))
-    append(&insts, x64.inst_r(.PUSH, x64.R15))
-    append(&insts, x64.inst_r(.PUSH, x64.RBX))
+    append(&insts, x86.inst_r(.PUSH, x86.RBP))
+    append(&insts, x86.inst_r_r(.MOV, x86.RBP, x86.RSP))
+    append(&insts, x86.inst_r_i(.SUB, x86.RSP, 16, 1))
+    append(&insts, x86.inst_r(.PUSH, x86.R12))
+    append(&insts, x86.inst_r(.PUSH, x86.R13))
+    append(&insts, x86.inst_r(.PUSH, x86.R14))
+    append(&insts, x86.inst_r(.PUSH, x86.R15))
+    append(&insts, x86.inst_r(.PUSH, x86.RBX))
 
     // Initialize sieve: all bits set (all numbers initially prime)
     // But clear bits 0 and 1 (0 and 1 are not prime)
     // -1 = all 1s, -4 = ...11111100 (clears bits 0,1)
-    append(&insts, x64.inst_r_i(.MOV, x64.RAX, -1, 8))
-    append(&insts, x64.inst_r_i(.AND, x64.RAX, -4, 1))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -8), 8, x64.RAX))
+    append(&insts, x86.inst_r_i(.MOV, x86.RAX, -1, 8))
+    append(&insts, x86.inst_r_i(.AND, x86.RAX, -4, 1))
+    append(&insts, x86.inst_m_r(.MOV, x86.mem_base_disp(x86.RBP, -8), 8, x86.RAX))
 
     // r12 = i (current number to check)
-    append(&insts, x64.inst_r_i(.MOV, x64.R12D, 2, 4))
+    append(&insts, x86.inst_r_i(.MOV, x86.R12D, 2, 4))
 
     // OUTER_LOOP: for i = 2; i*i <= 64; i++
     outer_loop_idx := len(insts)
-    append(&insts, x64.inst_r_r(.MOV, x64.EAX, x64.R12D))
-    append(&insts, x64.inst_r_r(.IMUL, x64.EAX, x64.R12D))  // eax = i*i
-    append(&insts, x64.inst_r_i(.CMP, x64.EAX, 64, 1))
-    append(&insts, x64.inst_rel(.JG, OUTER_END, 1))
+    append(&insts, x86.inst_r_r(.MOV, x86.EAX, x86.R12D))
+    append(&insts, x86.inst_r_r(.IMUL, x86.EAX, x86.R12D))  // eax = i*i
+    append(&insts, x86.inst_r_i(.CMP, x86.EAX, 64, 1))
+    append(&insts, x86.inst_rel(.JG, OUTER_END, 1))
 
     // Check if i is still marked prime (bit i is set)
-    append(&insts, x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_disp(x64.RBP, -8), 8))
-    append(&insts, x64.inst_r_r(.MOV, x64.ECX, x64.R12D))   // cl = i (shift count)
-    append(&insts, x64.inst_r_r(.MOV, x64.RDX, x64.RAX))
-    append(&insts, x64.inst_r_r(.SHR, x64.RDX, x64.CL))      // shr rdx, cl
-    append(&insts, x64.inst_r_i(.TEST, x64.EDX, 1, 4))
-    append(&insts, x64.inst_rel(.JZ, NOT_PRIME, 1))         // if bit not set, not prime
+    append(&insts, x86.inst_r_m(.MOV, x86.RAX, x86.mem_base_disp(x86.RBP, -8), 8))
+    append(&insts, x86.inst_r_r(.MOV, x86.ECX, x86.R12D))   // cl = i (shift count)
+    append(&insts, x86.inst_r_r(.MOV, x86.RDX, x86.RAX))
+    append(&insts, x86.inst_r_r(.SHR, x86.RDX, x86.CL))      // shr rdx, cl
+    append(&insts, x86.inst_r_i(.TEST, x86.EDX, 1, 4))
+    append(&insts, x86.inst_rel(.JZ, NOT_PRIME, 1))         // if bit not set, not prime
 
     // Mark all multiples of i as not prime
     // r13 = j = i*i (starting point)
-    append(&insts, x64.inst_r_r(.MOV, x64.R13D, x64.R12D))
-    append(&insts, x64.inst_r_r(.IMUL, x64.R13D, x64.R12D))
+    append(&insts, x86.inst_r_r(.MOV, x86.R13D, x86.R12D))
+    append(&insts, x86.inst_r_r(.IMUL, x86.R13D, x86.R12D))
 
     // INNER_LOOP: for j = i*i; j < 64; j += i
     inner_loop_idx := len(insts)
-    append(&insts, x64.inst_r_i(.CMP, x64.R13D, 64, 1))
-    append(&insts, x64.inst_rel(.JGE, INNER_END, 1))
+    append(&insts, x86.inst_r_i(.CMP, x86.R13D, 64, 1))
+    append(&insts, x86.inst_rel(.JGE, INNER_END, 1))
 
     // Clear bit j in sieve: sieve &= ~(1 << j)
-    append(&insts, x64.inst_r_i(.MOV, x64.RAX, 1, 8))
-    append(&insts, x64.inst_r_r(.MOV, x64.ECX, x64.R13D))   // cl = j
-    append(&insts, x64.inst_r_r(.SHL, x64.RAX, x64.CL))      // shl rax, cl
-    append(&insts, x64.inst_r(.NOT, x64.RAX))               // rax = ~(1 << j)
-    append(&insts, x64.inst_r_m(.MOV, x64.RDX, x64.mem_base_disp(x64.RBP, -8), 8))
-    append(&insts, x64.inst_r_r(.AND, x64.RDX, x64.RAX))
-    append(&insts, x64.inst_m_r(.MOV, x64.mem_base_disp(x64.RBP, -8), 8, x64.RDX))
+    append(&insts, x86.inst_r_i(.MOV, x86.RAX, 1, 8))
+    append(&insts, x86.inst_r_r(.MOV, x86.ECX, x86.R13D))   // cl = j
+    append(&insts, x86.inst_r_r(.SHL, x86.RAX, x86.CL))      // shl rax, cl
+    append(&insts, x86.inst_r(.NOT, x86.RAX))               // rax = ~(1 << j)
+    append(&insts, x86.inst_r_m(.MOV, x86.RDX, x86.mem_base_disp(x86.RBP, -8), 8))
+    append(&insts, x86.inst_r_r(.AND, x86.RDX, x86.RAX))
+    append(&insts, x86.inst_m_r(.MOV, x86.mem_base_disp(x86.RBP, -8), 8, x86.RDX))
 
-    append(&insts, x64.inst_r_r(.ADD, x64.R13D, x64.R12D))  // j += i
-    append(&insts, x64.inst_rel(.JMP, INNER_LOOP, 1))
+    append(&insts, x86.inst_r_r(.ADD, x86.R13D, x86.R12D))  // j += i
+    append(&insts, x86.inst_rel(.JMP, INNER_LOOP, 1))
 
     // INNER_END: (fall through to NOT_PRIME)
     inner_end_idx := len(insts)
 
     // NOT_PRIME: increment i and continue
     not_prime_idx := len(insts)
-    append(&insts, x64.inst_r(.INC, x64.R12D))              // i++
-    append(&insts, x64.inst_rel(.JMP, OUTER_LOOP, 1))
+    append(&insts, x86.inst_r(.INC, x86.R12D))              // i++
+    append(&insts, x86.inst_rel(.JMP, OUTER_LOOP, 1))
 
     // OUTER_END: Count set bits in sieve (popcount)
     outer_end_idx := len(insts)
-    append(&insts, x64.inst_r_m(.MOV, x64.RAX, x64.mem_base_disp(x64.RBP, -8), 8))
-    append(&insts, x64.inst_r_r(.XOR, x64.R14D, x64.R14D))  // r14 = count = 0
+    append(&insts, x86.inst_r_m(.MOV, x86.RAX, x86.mem_base_disp(x86.RBP, -8), 8))
+    append(&insts, x86.inst_r_r(.XOR, x86.R14D, x86.R14D))  // r14 = count = 0
 
     // COUNT_LOOP: while rax != 0: count++, rax &= rax-1
     count_loop_idx := len(insts)
-    append(&insts, x64.inst_r_r(.TEST, x64.RAX, x64.RAX))
-    append(&insts, x64.inst_rel(.JZ, COUNT_END, 1))
-    append(&insts, x64.inst_r(.INC, x64.R14D))              // count++
-    append(&insts, x64.inst_r_r(.MOV, x64.RDX, x64.RAX))
-    append(&insts, x64.inst_r(.DEC, x64.RDX))               // rdx = rax - 1
-    append(&insts, x64.inst_r_r(.AND, x64.RAX, x64.RDX))    // clear lowest set bit
-    append(&insts, x64.inst_rel(.JMP, COUNT_LOOP, 1))
+    append(&insts, x86.inst_r_r(.TEST, x86.RAX, x86.RAX))
+    append(&insts, x86.inst_rel(.JZ, COUNT_END, 1))
+    append(&insts, x86.inst_r(.INC, x86.R14D))              // count++
+    append(&insts, x86.inst_r_r(.MOV, x86.RDX, x86.RAX))
+    append(&insts, x86.inst_r(.DEC, x86.RDX))               // rdx = rax - 1
+    append(&insts, x86.inst_r_r(.AND, x86.RAX, x86.RDX))    // clear lowest set bit
+    append(&insts, x86.inst_rel(.JMP, COUNT_LOOP, 1))
 
     // COUNT_END: return count
     count_end_idx := len(insts)
-    append(&insts, x64.inst_r_r(.MOV, x64.EAX, x64.R14D))
+    append(&insts, x86.inst_r_r(.MOV, x86.EAX, x86.R14D))
 
     // Epilogue
-    append(&insts, x64.inst_r(.POP, x64.RBX))
-    append(&insts, x64.inst_r(.POP, x64.R15))
-    append(&insts, x64.inst_r(.POP, x64.R14))
-    append(&insts, x64.inst_r(.POP, x64.R13))
-    append(&insts, x64.inst_r(.POP, x64.R12))
-    append(&insts, x64.inst_r_r(.MOV, x64.RSP, x64.RBP))
-    append(&insts, x64.inst_r(.POP, x64.RBP))
-    append(&insts, x64.inst_none(.RET))
+    append(&insts, x86.inst_r(.POP, x86.RBX))
+    append(&insts, x86.inst_r(.POP, x86.R15))
+    append(&insts, x86.inst_r(.POP, x86.R14))
+    append(&insts, x86.inst_r(.POP, x86.R13))
+    append(&insts, x86.inst_r(.POP, x86.R12))
+    append(&insts, x86.inst_r_r(.MOV, x86.RSP, x86.RBP))
+    append(&insts, x86.inst_r(.POP, x86.RBP))
+    append(&insts, x86.inst_none(.RET))
 
     // Labels
-    labels: [7]x64.Label_Definition
-    labels[OUTER_LOOP] = x64.Label_Definition(outer_loop_idx)
-    labels[INNER_LOOP] = x64.Label_Definition(inner_loop_idx)
-    labels[NOT_PRIME] = x64.Label_Definition(not_prime_idx)
-    labels[OUTER_END] = x64.Label_Definition(outer_end_idx)
-    labels[INNER_END] = x64.Label_Definition(inner_end_idx)
-    labels[COUNT_LOOP] = x64.Label_Definition(count_loop_idx)
-    labels[COUNT_END] = x64.Label_Definition(count_end_idx)
+    labels: [7]x86.Label_Definition
+    labels[OUTER_LOOP] = x86.Label_Definition(outer_loop_idx)
+    labels[INNER_LOOP] = x86.Label_Definition(inner_loop_idx)
+    labels[NOT_PRIME] = x86.Label_Definition(not_prime_idx)
+    labels[OUTER_END] = x86.Label_Definition(outer_end_idx)
+    labels[INNER_END] = x86.Label_Definition(inner_end_idx)
+    labels[COUNT_LOOP] = x86.Label_Definition(count_loop_idx)
+    labels[COUNT_END] = x86.Label_Definition(count_end_idx)
 
     run_test(Test{
         name = fmt.tprintf("prime_sieve (%d instructions)", len(insts)),
@@ -2951,11 +2951,11 @@ run_decode_only_tests :: proc() {
 
 run_label_map_tests :: proc() {
     // Test Label_Map with named labels
-    lm: x64.Label_Map
-    x64.label_map_init(&lm)
-    defer x64.label_map_destroy(&lm)
+    lm: x86.Label_Map
+    x86.label_map_init(&lm)
+    defer x86.label_map_destroy(&lm)
 
-    instructions: [dynamic]x64.Instruction
+    instructions: [dynamic]x86.Instruction
     defer delete(instructions)
 
     // Build a simple loop:
@@ -2968,28 +2968,28 @@ run_label_map_tests :: proc() {
     //     ret
 
     // Reserve forward ref for "done"
-    done := x64.label_reserve(&lm, "done")
+    done := x86.label_reserve(&lm, "done")
 
     // Define "loop_start" at current position
-    loop_start := x64.label_named(&lm, "loop_start", &instructions)
+    loop_start := x86.label_named(&lm, "loop_start", &instructions)
 
-    x64.emit_r(&instructions, .DEC, x64.RDI)
-    x64.emit_rel(&instructions, .JNZ, loop_start)
-    x64.emit_rel(&instructions, .JMP, done)
+    x86.emit_r(&instructions, .DEC, x86.RDI)
+    x86.emit_rel(&instructions, .JNZ, loop_start)
+    x86.emit_rel(&instructions, .JMP, done)
 
     // Define "done" position
-    x64.label_set(&lm, "done", &instructions)
-    x64.emit_ri(&instructions, .MOV, x64.EAX, 42, 4)
-    x64.emit_none(&instructions, .RET)
+    x86.label_set(&lm, "done", &instructions)
+    x86.emit_ri(&instructions, .MOV, x86.EAX, 42, 4)
+    x86.emit_none(&instructions, .RET)
 
     // Encode
     code_buf: [256]u8
-    relocs: [dynamic]x64.Relocation
-    errs: [dynamic]x64.Error
+    relocs: [dynamic]x86.Relocation
+    errs: [dynamic]x86.Error
     defer delete(relocs)
     defer delete(errs)
 
-    result := x64.encode(instructions[:], lm.labels[:], code_buf[:], &relocs, &errs, true, 0)
+    result := x86.encode(instructions[:], lm.labels[:], code_buf[:], &relocs, &errs, true, 0)
 
     if !result.success {
         fmt.printf("%s[FAIL]%s Label_Map test - encoding failed\n", RED, RESET)
@@ -2998,19 +2998,19 @@ run_label_map_tests :: proc() {
     }
 
     // Decode to get inst_info for printing
-    decoded_insts: [dynamic]x64.Instruction
-    decoded_info: [dynamic]x64.Instruction_Info
-    decoded_labels: [dynamic]x64.Label_Definition
-    decode_errors: [dynamic]x64.Error
+    decoded_insts: [dynamic]x86.Instruction
+    decoded_info: [dynamic]x86.Instruction_Info
+    decoded_labels: [dynamic]x86.Label_Definition
+    decode_errors: [dynamic]x86.Error
     defer delete(decoded_insts)
     defer delete(decoded_info)
     defer delete(decoded_labels)
     defer delete(decode_errors)
 
-    x64.decode(code_buf[:result.byte_count], nil, &decoded_insts, &decoded_info, &decoded_labels, &decode_errors)
+    x86.decode(code_buf[:result.byte_count], nil, &decoded_insts, &decoded_info, &decoded_labels, &decode_errors)
 
     // Print with named labels
-    output := x64.tprint(decoded_insts[:], decoded_info[:], lm.labels[:], label_names=&lm.names)
+    output := x86.tprint(decoded_insts[:], decoded_info[:], lm.labels[:], label_names=&lm.names)
 
     // Verify output contains named labels
     // Note: JNZ and JNE are the same instruction, decoder may output either
@@ -3043,33 +3043,33 @@ run_label_map_tests :: proc() {
 run_benchmarks :: proc() {
     ITERATIONS :: 10000
 
-    bench_insts := []x64.Instruction{
-        x64.inst_r(.PUSH, x64.RBP),
-        x64.inst_r_r(.MOV, x64.RBP, x64.RSP),
-        x64.inst_r_i(.SUB, x64.RSP, 0x20, 1),
-        x64.inst_r_r(.MOV, x64.RAX, x64.RDI),
-        x64.inst_r_r(.ADD, x64.RAX, x64.RSI),
-        x64.inst_r_r(.XOR, x64.ECX, x64.ECX),
-        x64.inst_r_r(.IMUL, x64.RAX, x64.RDX),
-        x64.inst_r_i(.ADD, x64.RSP, 0x20, 1),
-        x64.inst_r(.POP, x64.RBP),
-        x64.inst_none(.RET),
-        x64.inst_r_r(.MOVAPS, x64.XMM0, x64.XMM1),
-        x64.inst_r_r(.ADDPS, x64.XMM0, x64.XMM2),
-        x64.inst_r_r(.VMOVAPS, x64.YMM0, x64.YMM1),
-        x64.inst_r_r_r(.VADDPS, x64.YMM0, x64.YMM1, x64.YMM2),
+    bench_insts := []x86.Instruction{
+        x86.inst_r(.PUSH, x86.RBP),
+        x86.inst_r_r(.MOV, x86.RBP, x86.RSP),
+        x86.inst_r_i(.SUB, x86.RSP, 0x20, 1),
+        x86.inst_r_r(.MOV, x86.RAX, x86.RDI),
+        x86.inst_r_r(.ADD, x86.RAX, x86.RSI),
+        x86.inst_r_r(.XOR, x86.ECX, x86.ECX),
+        x86.inst_r_r(.IMUL, x86.RAX, x86.RDX),
+        x86.inst_r_i(.ADD, x86.RSP, 0x20, 1),
+        x86.inst_r(.POP, x86.RBP),
+        x86.inst_none(.RET),
+        x86.inst_r_r(.MOVAPS, x86.XMM0, x86.XMM1),
+        x86.inst_r_r(.ADDPS, x86.XMM0, x86.XMM2),
+        x86.inst_r_r(.VMOVAPS, x86.YMM0, x86.YMM1),
+        x86.inst_r_r_r(.VADDPS, x86.YMM0, x86.YMM1, x86.YMM2),
     }
 
     code_buf: [4096]u8
-    labels: [4]x64.Label_Definition
+    labels: [4]x86.Label_Definition
 
     // Encode
     enc_start := time.now()
     enc_bytes := 0
     for _ in 0..<ITERATIONS {
-        relocs: [dynamic]x64.Relocation
-        errs: [dynamic]x64.Error
-        result := x64.encode(bench_insts, labels[:], code_buf[:], &relocs, &errs, true, 0)
+        relocs: [dynamic]x86.Relocation
+        errs: [dynamic]x86.Error
+        result := x86.encode(bench_insts, labels[:], code_buf[:], &relocs, &errs, true, 0)
         enc_bytes += int(result.byte_count)
         delete(relocs)
         delete(errs)
@@ -3079,11 +3079,11 @@ run_benchmarks :: proc() {
     // Get encoded length for decode
     encoded_len: u32
     {
-        relocs: [dynamic]x64.Relocation
-        errs: [dynamic]x64.Error
+        relocs: [dynamic]x86.Relocation
+        errs: [dynamic]x86.Error
         defer delete(relocs)
         defer delete(errs)
-        result := x64.encode(bench_insts, labels[:], code_buf[:], &relocs, &errs, true, 0)
+        result := x86.encode(bench_insts, labels[:], code_buf[:], &relocs, &errs, true, 0)
         encoded_len = result.byte_count
     }
 
@@ -3091,11 +3091,11 @@ run_benchmarks :: proc() {
     dec_start := time.now()
     dec_insts := 0
     for _ in 0..<ITERATIONS {
-        insts: [dynamic]x64.Instruction
-        info: [dynamic]x64.Instruction_Info
-        lbls: [dynamic]x64.Label_Definition
-        errs: [dynamic]x64.Error
-        x64.decode(code_buf[:encoded_len], nil, &insts, &info, &lbls, &errs)
+        insts: [dynamic]x86.Instruction
+        info: [dynamic]x86.Instruction_Info
+        lbls: [dynamic]x86.Label_Definition
+        errs: [dynamic]x86.Error
+        x86.decode(code_buf[:encoded_len], nil, &insts, &info, &lbls, &errs)
         dec_insts += len(insts)
         delete(insts)
         delete(info)

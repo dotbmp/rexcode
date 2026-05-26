@@ -1,7 +1,7 @@
-# rexcode `x64` — Complete API Extraction
+# rexcode `x86` — Complete API Extraction
 
-> Snapshot of the entire public surface of the `x64` subpackage
-> (`rexcode/x64/`), grouped by module. This is the reference the
+> Snapshot of the entire public surface of the `x86` subpackage
+> (`rexcode/x86/`), grouped by module. This is the reference the
 > cross-architecture design ([cross_arch_design.md](cross_arch_design.md))
 > is built against.
 
@@ -497,21 +497,21 @@ into an overload set:
 inst_mov :: proc{ inst_mov_r8_r8, inst_mov_r64_r64, inst_mov_r64_imm64, … }
 emit_mov :: proc{ emit_mov_r8_r8, … }
 ```
-So `x64.inst_mov(.RAX, .RBX)` resolves the right encoding at compile time
+So `x86.inst_mov(.RAX, .RBX)` resolves the right encoding at compile time
 with full type checking, no runtime dispatch.
 
 ---
 
-## 11. Tools (`x64/tools/`)
+## 11. Tools (`x86/tools/`)
 
 | File | Package | Role |
 |---|---|---|
 | `gen_decode_tables.odin` | `main` (`-file`) | walk `ENCODING_TABLE` → emit `decoding_tables.odin` |
 | `gen_mnemonic_builders.odin` | `main` (`-file`) | walk `ENCODING_TABLE` → emit `mnemonic_builders.odin` |
-| `verify_tables.odin` | `main`, imports `x64 "../"` | check decode tables consistent with `ENCODING_TABLE` |
+| `verify_tables.odin` | `main`, imports `x86 "../"` | check decode tables consistent with `ENCODING_TABLE` |
 
-Tests live in `x64/tests/test.odin` (`package x64_tests`, `import x64 "../"`),
-run with `odin run x64/tests`.
+Tests live in `x86/tests/test.odin` (`package x86_tests`, `import x86 "../"`),
+run with `odin run x86/tests`.
 
 ---
 

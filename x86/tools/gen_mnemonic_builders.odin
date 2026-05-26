@@ -15,10 +15,10 @@ import "core:fmt"
 import "core:os"
 import "core:strings"
 import "core:slice"
-import x64 "../"
+import x86 "../"
 
 // Convert mnemonic to lowercase string
-mnemonic_to_lower :: proc(m: x64.Mnemonic) -> string {
+mnemonic_to_lower :: proc(m: x86.Mnemonic) -> string {
     name := fmt.tprintf("%v", m)
     return strings.to_lower(name)
 }
@@ -30,13 +30,13 @@ Operand_Signature :: struct {
 }
 
 Operand_Info :: struct {
-    op_type: x64.Operand_Type,
+    op_type: x86.Operand_Type,
     is_memory: bool, // For RM operands, distinguishes reg vs mem variant
 }
 
 // Collected procedure to generate
 Proc_Entry :: struct {
-    mnemonic: x64.Mnemonic,
+    mnemonic: x86.Mnemonic,
     sig: Operand_Signature,
     proc_name: string,
 }
@@ -50,7 +50,7 @@ main :: proc() {
     generate_memory_wrappers(&sb)
 
     // Collect all procedures grouped by mnemonic
-    procs_by_mnemonic: map[x64.Mnemonic][dynamic]Proc_Entry
+    procs_by_mnemonic: map[x86.Mnemonic][dynamic]Proc_Entry
     defer {
         for _, v in procs_by_mnemonic {
             delete(v)
@@ -62,10 +62,10 @@ main :: proc() {
     seen_proc_names: map[string]bool
     defer delete(seen_proc_names)
 
-    for mnemonic in x64.Mnemonic {
+    for mnemonic in x86.Mnemonic {
         if mnemonic == .INVALID { continue }
 
-        encodings := x64.ENCODING_TABLE[mnemonic]
+        encodings := x86.ENCODING_TABLE[mnemonic]
         if len(encodings) == 0 { continue }
 
         for enc in encodings {
@@ -107,12 +107,12 @@ main :: proc() {
 `)
 
     // Sort mnemonics for consistent output
-    mnemonic_list: [dynamic]x64.Mnemonic
+    mnemonic_list: [dynamic]x86.Mnemonic
     defer delete(mnemonic_list)
     for m in procs_by_mnemonic {
         append(&mnemonic_list, m)
     }
-    slice.sort_by(mnemonic_list[:], proc(a, b: x64.Mnemonic) -> bool {
+    slice.sort_by(mnemonic_list[:], proc(a, b: x86.Mnemonic) -> bool {
         return int(a) < int(b)
     })
 
@@ -185,7 +185,7 @@ main :: proc() {
 }
 
 generate_header :: proc(sb: ^strings.Builder) {
-    strings.write_string(sb, `package x64
+    strings.write_string(sb, `package x86
 
 // =============================================================================
 // GENERATED FILE - DO NOT EDIT
@@ -250,7 +250,7 @@ mem512 :: #force_inline proc "contextless" (m: Memory) -> Mem512 {
 // Returns true if:
 // 1. All operands are NONE (no-operand instruction like RET, NOP)
 // 2. At least one explicit (non-implicit) operand exists
-can_generate_builder :: proc(enc: x64.Encoding) -> bool {
+can_generate_builder :: proc(enc: x86.Encoding) -> bool {
     has_any_operand := false
     has_explicit := false
 
@@ -283,7 +283,7 @@ can_generate_builder :: proc(enc: x64.Encoding) -> bool {
 }
 
 // Get all variants for an encoding (expands RM operands into reg and mem variants)
-get_operand_variants :: proc(enc: x64.Encoding) -> []Operand_Signature {
+get_operand_variants :: proc(enc: x86.Encoding) -> []Operand_Signature {
     result: [dynamic]Operand_Signature
 
     // Count RM operands
@@ -363,7 +363,7 @@ get_operand_variants :: proc(enc: x64.Encoding) -> []Operand_Signature {
     return result[:]
 }
 
-is_rm_operand :: proc(op: x64.Operand_Type) -> bool {
+is_rm_operand :: proc(op: x86.Operand_Type) -> bool {
     #partial switch op {
     case .RM8, .RM16, .RM32, .RM64:
         return true
@@ -381,7 +381,7 @@ is_rm_operand :: proc(op: x64.Operand_Type) -> bool {
     return false
 }
 
-is_memory_only_operand :: proc(op: x64.Operand_Type) -> bool {
+is_memory_only_operand :: proc(op: x86.Operand_Type) -> bool {
     #partial switch op {
     case .M, .M8, .M16, .M32, .M64, .M80, .M128, .M256, .M512:
         return true
@@ -389,7 +389,7 @@ is_memory_only_operand :: proc(op: x64.Operand_Type) -> bool {
     return false
 }
 
-is_implicit_operand :: proc(op: x64.Operand_Type) -> bool {
+is_implicit_operand :: proc(op: x86.Operand_Type) -> bool {
     #partial switch op {
     case .AL_IMPL, .AX_IMPL, .EAX_IMPL, .RAX_IMPL, .CL_IMPL, .DX_IMPL, .ONE_IMPL, .ST0_IMPL, .XMM0_IMPL:
         return true
@@ -446,7 +446,7 @@ can_generate_operand :: proc(info: Operand_Info) -> bool {
 }
 
 // Generate unique signature key for deduplication
-signature_key :: proc(mnemonic: x64.Mnemonic, sig: Operand_Signature) -> string {
+signature_key :: proc(mnemonic: x86.Mnemonic, sig: Operand_Signature) -> string {
     sb := strings.builder_make()
     defer strings.builder_destroy(&sb)
 
@@ -461,7 +461,7 @@ signature_key :: proc(mnemonic: x64.Mnemonic, sig: Operand_Signature) -> string 
 }
 
 // Generate procedure name from mnemonic and signature (without prefix)
-generate_proc_name :: proc(mnemonic: x64.Mnemonic, sig: Operand_Signature) -> string {
+generate_proc_name :: proc(mnemonic: x86.Mnemonic, sig: Operand_Signature) -> string {
     sb := strings.builder_make()
     defer strings.builder_destroy(&sb)
 

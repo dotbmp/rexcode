@@ -1,4 +1,4 @@
-package x64
+package x86
 
 // SECTION: 8. INSTRUCTION ENCODING TABLE (ENCODING_TABLE)
 // =============================================================================

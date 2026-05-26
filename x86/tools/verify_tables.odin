@@ -8,7 +8,7 @@ package main
 // Run with: odin run verify_tables.odin -file
 
 import "core:fmt"
-import x64 "../"
+import x86 "../"
 
 main :: proc() {
     fmt.println("Verifying decoder tables...")
@@ -33,7 +33,7 @@ main :: proc() {
             expected_disp = 4
         }
         
-        info := x64.MODRM_TABLE[i]
+        info := x86.MODRM_TABLE[i]
         if info.mod != expected_mod || info.reg != expected_reg || info.rm != expected_rm ||
            info.has_sib != expected_has_sib || info.disp_size != expected_disp {
             fmt.printf("ERROR: MODRM_TABLE[0x%02X] mismatch\n", i)
@@ -61,7 +61,7 @@ main :: proc() {
             expected_index = 0xFF
         }
         
-        info := x64.SIB_TABLE[i]
+        info := x86.SIB_TABLE[i]
         if info.scale != expected_scale || info.index != expected_index || info.base != expected_base {
             fmt.printf("ERROR: SIB_TABLE[0x%02X] mismatch\n", i)
             fmt.printf("  expected: scale=%d index=%d base=%d\n", expected_scale, expected_index, expected_base)
@@ -77,9 +77,9 @@ main :: proc() {
     entry_errors := 0
     
     // Check that each entry in LEGACY_DECODE_ENTRIES corresponds to something in ENC_TABLE
-    for entry in x64.LEGACY_DECODE_ENTRIES {
+    for entry in x86.LEGACY_DECODE_ENTRIES {
         // Find matching encoding in ENC_TABLE
-        encodings := x64.ENCODING_TABLE[entry.mnemonic]
+        encodings := x86.ENCODING_TABLE[entry.mnemonic]
         found := false
         for enc in encodings {
             if enc.opcode == entry.opcode && 
@@ -110,14 +110,14 @@ main :: proc() {
         }
     }
     errors += entry_errors
-    fmt.printf("Decode entries: %d entries, %s\n", len(x64.LEGACY_DECODE_ENTRIES), entry_errors == 0 ? "PASS" : "FAIL")
+    fmt.printf("Decode entries: %d entries, %s\n", len(x86.LEGACY_DECODE_ENTRIES), entry_errors == 0 ? "PASS" : "FAIL")
     
     // Verify index tables
     fmt.println("\n--- Index Table Verification ---")
     index_errors := 0
     
     // Test a few known opcodes
-    test_cases := []struct{esc: x64.Escape, prefix: u8, opcode: u8, expected_mnemonic: x64.Mnemonic}{
+    test_cases := []struct{esc: x86.Escape, prefix: u8, opcode: u8, expected_mnemonic: x86.Mnemonic}{
         {.NONE, 0, 0x00, .ADD},     // ADD rm8, r8
         {.NONE, 0, 0x50, .PUSH},    // PUSH rAX
         // Note: 0x90 is XCHG EAX,EAX which is canonically NOP, but encoded as XCHG in ENCODING_TABLE
@@ -128,12 +128,12 @@ main :: proc() {
     }
     
     for tc in test_cases {
-        idx: x64.Decode_Index
+        idx: x86.Decode_Index
         switch tc.esc {
-        case .NONE:  idx = x64.DECODE_INDEX_LEGACY[tc.prefix][tc.opcode]
-        case ._0F:   idx = x64.DECODE_INDEX_ESC_0F[tc.prefix][tc.opcode]
-        case ._0F38: idx = x64.DECODE_INDEX_ESC_0F38[tc.prefix][tc.opcode]
-        case ._0F3A: idx = x64.DECODE_INDEX_ESC_0F3A[tc.prefix][tc.opcode]
+        case .NONE:  idx = x86.DECODE_INDEX_LEGACY[tc.prefix][tc.opcode]
+        case ._0F:   idx = x86.DECODE_INDEX_ESC_0F[tc.prefix][tc.opcode]
+        case ._0F38: idx = x86.DECODE_INDEX_ESC_0F38[tc.prefix][tc.opcode]
+        case ._0F3A: idx = x86.DECODE_INDEX_ESC_0F3A[tc.prefix][tc.opcode]
         }
         
         if idx.count == 0 {
@@ -141,7 +141,7 @@ main :: proc() {
                        tc.expected_mnemonic, tc.esc, tc.prefix, tc.opcode)
             index_errors += 1
         } else {
-            entry := x64.LEGACY_DECODE_ENTRIES[idx.start]
+            entry := x86.LEGACY_DECODE_ENTRIES[idx.start]
             if entry.mnemonic != tc.expected_mnemonic {
                 fmt.printf("ERROR: Expected %v but got %v at esc=%v prefix=%d opcode=0x%02X\n",
                            tc.expected_mnemonic, entry.mnemonic, tc.esc, tc.prefix, tc.opcode)

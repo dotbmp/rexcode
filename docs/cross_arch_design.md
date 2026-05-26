@@ -1,11 +1,11 @@
 # rexcode — Cross-Architecture API Design
 
-> How to grow rexcode from an x64-only encoder/decoder into a multi-target
-> library (x64, RISC-V, ARM64, MIPS, …) **without** flattening every
+> How to grow rexcode from an x86-only encoder/decoder into a multi-target
+> library (x86, RISC-V, ARM64, MIPS, …) **without** flattening every
 > architecture to a lowest common denominator and **without** adding
 > runtime overhead to the single-target hot path.
 >
-> Companion to [x64_api.md](x64_api.md). Written ahead of the RISC-V
+> Companion to [x86_api.md](x86_api.md). Written ahead of the RISC-V
 > subpackage.
 
 ---
@@ -40,7 +40,7 @@ generic glue (§5, §7).
 
 Strip away the x86 specifics and every target needs the same nine things:
 
-| # | Concept | Example in x64 |
+| # | Concept | Example in x86 |
 |---|---|---|
 | 1 | A **register** = (class, hw number, size) | `Register` distinct u16 |
 | 2 | **Operands** tagged reg / mem / imm / relative | `Operand` + `Operand_Kind` |
@@ -69,7 +69,7 @@ This is the heart of the analysis. Ranked from "diverges hardest" to
 
 | ISA | Width | Mechanism |
 |---|---|---|
-| x64 | 1–15 B, variable | legacy prefixes → REX/VEX/EVEX → escape → opcode → ModRM → SIB → disp → imm |
+| x86 | 1–15 B, variable | legacy prefixes → REX/VEX/EVEX → escape → opcode → ModRM → SIB → disp → imm |
 | RISC-V | 4 B (2 B for "C") | pack fixed bitfields; ~6 formats (R/I/S/B/U/J) |
 | ARM64 | 4 B fixed | pack per-class bitfields; many classes; bitmask-imm encoder |
 | MIPS | 4 B fixed | 3 formats (R/I/J), very regular |
@@ -84,14 +84,14 @@ them does (§7).**
 
 | ISA | Addressing modes |
 |---|---|
-| x64 | `[base + index*scale + disp32]`, RIP-relative, segment override, addr-size override |
+| x86 | `[base + index*scale + disp32]`, RIP-relative, segment override, addr-size override |
 | RISC-V | `disp12(base)` only — no index, no scale |
 | MIPS | `imm16(base)` only |
 | ARM64 | `[base]`, `[base,#imm]`, `[base,Xm{,LSL#n}]`, `[base,Wm,SXTW]`, pre/post-index `[base,#imm]!` / `[base],#imm`, PC-rel literal |
 
-The x64 `Memory` bit_field (with `segment`, `addr_size_override`,
+The x86 `Memory` bit_field (with `segment`, `addr_size_override`,
 index+scale) is deeply x86-flavored. RISC-V's memory is `{base, i32 disp}`.
-ARM adds **writeback** (a mode x64 cannot express) and extend/shift on the
+ARM adds **writeback** (a mode x86 cannot express) and extend/shift on the
 index. **Conclusion: `Memory` is per-arch.** What generalizes is only the
 *role*: a `MEMORY`-kind operand carrying an arch-defined payload.
 
@@ -102,7 +102,7 @@ index. **Conclusion: `Memory` is per-arch.** What generalizes is only the
   (B-type, J-type) and shifts them; ARM has bitmask-immediate and shifted
   forms. All of that lives inside `encode_one`; the `Operand` just holds
   the clean value.
-- **Size association differs:** x64 carries an explicit `size: u8` and
+- **Size association differs:** x86 carries an explicit `size: u8` and
   uses it to select an encoding; RISC-V/ARM bake width into the mnemonic
   (`LW` vs `LD`, `W0` vs `X0`). Keep `size` in the shared operand shape as
   a *carrier*; let each arch decide how much it matters.
@@ -120,7 +120,7 @@ make the type enum a per-arch parameter.**
 
 The `(class, hw_number)`-packed `distinct u16` scheme generalizes well.
 What differs:
-- x64: REX/EVEX extension bits, AH↔SPL aliasing, RIP pseudo-reg.
+- x86: REX/EVEX extension bits, AH↔SPL aliasing, RIP pseudo-reg.
 - RISC-V: clean 5-bit fields, `x0`=hardwired zero, ABI names
   (`zero/ra/sp/gp/tp/t0../s0../a0..`), separate `f`/`v` files.
 - ARM64: reg #31 means **SP or XZR depending on instruction** (a
@@ -154,7 +154,7 @@ Shareable: `Token`, `Token_Kind` (the kinds are generic), `Print_Options`,
 the builder/number-formatting helpers, and the whole family of output
 sinks (`sbprint/print/aprint/tprint/bprint/fprint/wprint` + `ln`). Per-arch:
 `register_name`, `print_memory` (syntax differs wildly),
-`mnemonic_to_string`, and the size-suffix convention (x64's `.b/.w/.d` is
+`mnemonic_to_string`, and the size-suffix convention (x86's `.b/.w/.d` is
 x86-only; RISC-V puts width in the mnemonic).
 
 ### Divergence summary
@@ -186,7 +186,7 @@ Three tempting designs that **violate** the no-compromise rule:
    still can't represent ARM writeback cleanly. ✗
 
 2. **A runtime `interface`/vtable the encoder calls per instruction.**
-   Adds an indirect call to the hottest loop (x64 does ~17 M inst/s — a
+   Adds an indirect call to the hottest loop (x86 does ~17 M inst/s — a
    per-instruction `proc` pointer is a measurable tax) and defeats
    inlining. ✗ on the default path.
 
@@ -212,13 +212,13 @@ rexcode/
     pipeline.odin          #   parametric encode_stream/decode_stream (§7)
     target.odin            #   optional runtime Target vtable (§5.3)
 
-  x64/                     # exists today; refactor to import isa
+  x86/                     # exists today; refactor to import isa
     registers.odin operands.odin instructions.odin mnemonics.odin
     encoding_types.odin encoder.odin decoder.odin printer.odin
     encoding_table.odin decoding_tables.odin mnemonic_builders.odin
     tests/  tools/
 
-  riscv/                   # next: same shape as x64/
+  riscv/                   # next: same shape as x86/
     registers.odin operands.odin instructions.odin mnemonics.odin
     encoding_types.odin encoder.odin decoder.odin printer.odin
     encoding_table.odin decoding_tables.odin mnemonic_builders.odin
@@ -228,11 +228,11 @@ rexcode/
 ```
 
 - **`isa` depends on nothing.** Each arch package depends on `isa` and
-  **re-exports** the shared types (e.g. `x64.Result`, `x64.Label_Map`)
-  so a consumer of `x64` sees one coherent namespace and never imports
+  **re-exports** the shared types (e.g. `x86.Result`, `x86.Label_Map`)
+  so a consumer of `x86` sees one coherent namespace and never imports
   `isa` directly unless writing arch-generic tooling.
 - Each arch package is **self-contained** (its own tests/tools), matching
-  the move already done for x64.
+  the move already done for x86.
 
 ---
 
@@ -241,9 +241,9 @@ rexcode/
 ### 5.1 Layer A — direct single-arch use (default, zero overhead)
 
 ```odin
-import "rexcode/x64"
+import "rexcode/x86"
 code: [4096]u8
-res := x64.encode(insts[:], labels[:], code[:], &relocs, &errors)
+res := x86.encode(insts[:], labels[:], code[:], &relocs, &errors)
 ```
 Fully static, fully inlined, exactly as fast as today. **99% of consumers
 live here.**
@@ -253,7 +253,7 @@ live here.**
 Because every arch package exposes the *same names with the same
 signatures* (§6), code that only touches the shared vocabulary
 (`Label_Map`, `encode`, `tprint`, `Result`, `Relocation`) can be written
-against `import arch "rexcode/x64"` and re-pointed at `rexcode/riscv` by
+against `import arch "rexcode/x86"` and re-pointed at `rexcode/riscv` by
 changing one import — as long as the arch-specific operand construction is
 isolated (e.g. behind your own per-arch helper). Still 100% compile-time,
 zero overhead.
@@ -269,10 +269,10 @@ Target :: struct {
     name:       string,
     decode:     proc(data: []u8, out: ^Decoded) -> Result,   // bytes → generic Decoded
     print:      proc(d: ^Decoded, opts: ^Print_Options) -> string,
-    inst_align: u32,   // 1 for x64, 4 for riscv/arm64/mips
-    max_inst:   u32,   // 15 for x64, 4 for riscv (8 for C-pairs), 4 for arm64
+    inst_align: u32,   // 1 for x86, 4 for riscv/arm64/mips
+    max_inst:   u32,   // 15 for x86, 4 for riscv (8 for C-pairs), 4 for arm64
 }
-// each arch: x64.TARGET: isa.Target = { … }
+// each arch: x86.TARGET: isa.Target = { … }
 ```
 This boundary trades in **bytes and a generic `Decoded` view**, not the
 concrete `Instruction`, so it never forces a unified instruction struct.
@@ -307,7 +307,7 @@ Token  Token_Kind  Print_Options  DEFAULT_PRINT_OPTIONS
 ```
 op_reg(r) op_mem(m, size) op_imm(v, size) op_label(id, size)
 mem_*(…)            # arch-specific set; at minimum mem_base_disp
-                    # (mem_base in x64 is an accessor, not a constructor;
+                    # (mem_base in x86 is an accessor, not a constructor;
                     # use mem_base_only for the no-displacement case)
 op_<class>(typed)   # typed safe constructors where the arch has classes
 ```
@@ -315,12 +315,12 @@ op_<class>(typed)   # typed safe constructors where the arch has classes
 ### Instruction builders & emitters
 
 Builder names spell out each operand kind separated by underscores
-(matches x64's existing convention):
+(matches x86's existing convention):
 
 ```
 inst_none / inst_r / inst_r_r / inst_r_i / inst_r_m / inst_m_r / …
 emit_none / emit_r / emit_rr / emit_ri / emit_rm / emit_mr / …
-            # NB: emit_* uses concatenated suffixes (legacy x64 spelling)
+            # NB: emit_* uses concatenated suffixes (legacy x86 spelling)
 inst_<mnemonic>(…) / emit_<mnemonic>(…)   # generated typed overloads
 ```
 
@@ -378,7 +378,7 @@ encode_stream :: proc(
 }
 ```
 
-x64's current `encode()` becomes a thin wrapper that passes its
+x86's current `encode()` becomes a thin wrapper that passes its
 `encode_one` (the prefix/ModRM/SIB body); RISC-V's wrapper passes its
 12-line bitfield packer. The label/relocation machinery — the part that's
 easy to get subtly wrong — is written and tested **once**.
@@ -420,7 +420,7 @@ Notable RISC-V-only concerns the design already accommodates:
   `Relocation` struct with RISC-V's type enum; resolution of the *pair* is
   a RISC-V detail layered on the shared reloc list.
 - **Compressed (C) extension** → variable 2/4-byte width handled by
-  `decode_one` returning a length, exactly like x64's variable length —
+  `decode_one` returning a length, exactly like x86's variable length —
   the shared decode driver already threads instruction length.
 
 If RISC-V slots cleanly into the contract (it does above), the contract is
@@ -430,15 +430,15 @@ sound for the regular fixed-width ISAs (ARM64, MIPS) too.
 
 ## 9. Recommended next steps
 
-1. **Stabilize x64 first.** Resolve the constructor-rename drift noted in
-   [x64_api.md](x64_api.md#known-drift) (tests/README vs `operands.odin`)
-   so x64 is the clean reference the contract is extracted from.
+1. **Stabilize x86 first.** Resolve the constructor-rename drift noted in
+   [x86_api.md](x86_api.md#known-drift) (tests/README vs `operands.odin`)
+   so x86 is the clean reference the contract is extracted from.
 2. **Extract `isa`** by lifting the *already-arch-independent* files:
    `labels.odin`, the `Relocation`/`Error`/`Result` types, and the printer
-   framework (tokens/options/sinks/number-formatting). Make `x64`
+   framework (tokens/options/sinks/number-formatting). Make `x86`
    re-export them. This is a low-risk refactor that proves the split.
 3. **Add the parametric `encode_stream`/`decode_stream`** to `isa` and
-   reduce x64's `encode`/`decode` to wrappers. Validate against the
+   reduce x86's `encode`/`decode` to wrappers. Validate against the
    existing test suite (same bytes out).
 4. **Write the RISC-V package against the contract** (§6) and the mapping
    (§8), reusing `isa` wholesale. Build its `encoding_table.odin` by hand,
@@ -447,7 +447,7 @@ sound for the regular fixed-width ISAs (ARM64, MIPS) too.
    vtable (§5.3). Don't build it speculatively.
 
 The deliverable order matters: every step is independently shippable, and
-x64 keeps working (and keeps its performance) throughout.
+x86 keeps working (and keeps its performance) throughout.
 
 ---
 
@@ -461,6 +461,6 @@ tables, and the actual `encode_one`/`decode_one` bytes. Bind the family
 together with a strict **naming contract** so packages are drop-in
 swappable at source level with zero runtime cost, and reserve a single
 opt-in runtime `Target` vtable for the rare tool that needs to choose an
-architecture dynamically. x64 keeps every cycle of its current
+architecture dynamically. x86 keeps every cycle of its current
 performance; RISC-V (and later ARM/MIPS) gets the boring 60% for free and
 writes only the 40% that is genuinely its own.

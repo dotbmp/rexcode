@@ -15,7 +15,7 @@ import "core:fmt"
 import "core:os"
 import "core:strings"
 import "core:slice"
-import x64 "../"
+import x86 "../"
 
 main :: proc() {
     fmt.println("Generating decoder tables from ENC_TABLE...")
@@ -38,7 +38,7 @@ main :: proc() {
 }
 
 generate_header :: proc(sb: ^strings.Builder) {
-    strings.write_string(sb, `package x64
+    strings.write_string(sb, `package x86
 
 // =============================================================================
 // GENERATED FILE - DO NOT EDIT
@@ -134,16 +134,16 @@ SIB_Info :: struct #packed {
 
 // Collected entry for sorting and output
 Collected_Entry :: struct {
-    esc: x64.Escape,
+    esc: x86.Escape,
     prefix: u8,
     opcode: u8,
     ext: u8,  // 0xFF if not using modrm_reg_ext
-    mnemonic: x64.Mnemonic,
-    ops: [4]x64.Operand_Type,
-    enc: [4]x64.Operand_Encoding,
-    flags: x64.Encoding_Flags,
-    vex_w: x64.VEX_W,
-    vex_l: x64.VEX_L,
+    mnemonic: x86.Mnemonic,
+    ops: [4]x86.Operand_Type,
+    enc: [4]x86.Operand_Encoding,
+    flags: x86.Encoding_Flags,
+    vex_w: x86.VEX_W,
+    vex_l: x86.VEX_L,
 }
 
 generate_opcode_tables :: proc(sb: ^strings.Builder) {
@@ -152,8 +152,8 @@ generate_opcode_tables :: proc(sb: ^strings.Builder) {
     vex_entries: [dynamic]Collected_Entry
     evex_entries: [dynamic]Collected_Entry
     
-    for mnemonic in x64.Mnemonic {
-        encodings := x64.ENCODING_TABLE[mnemonic]
+    for mnemonic in x86.Mnemonic {
+        encodings := x86.ENCODING_TABLE[mnemonic]
         for enc in encodings {
             entry := Collected_Entry{
                 esc = enc.flags.esc,
@@ -326,7 +326,7 @@ write_vex_decode_entry :: proc(sb: ^strings.Builder, entry: Collected_Entry) {
     strings.write_string(sb, "},\n")
 }
 
-write_enc_flags :: proc(sb: ^strings.Builder, flags: x64.Encoding_Flags) {
+write_enc_flags :: proc(sb: ^strings.Builder, flags: x86.Encoding_Flags) {
     parts: [dynamic]string
     defer delete(parts)
     
@@ -389,7 +389,7 @@ generate_vex_index_tables :: proc(sb: ^strings.Builder, entries: []Collected_Ent
 `, name))
 
     for esc_idx in 0..<3 {
-        esc: x64.Escape
+        esc: x86.Escape
         esc_name: string
         switch esc_idx {
         case 0: esc = ._0F; esc_name = "0F"
@@ -457,7 +457,7 @@ Decode_Index :: struct {
 `)
     
     // Generate for each escape sequence
-    for esc in x64.Escape {
+    for esc in x86.Escape {
         esc_name: string
         switch esc {
         case .NONE:  esc_name = "LEGACY"
