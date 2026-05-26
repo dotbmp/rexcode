@@ -245,7 +245,7 @@ VEX_L :: enum u8 {
 // SECTION: 6.5 Encoding Flags
 // -----------------------------------------------------------------------------
 
-Encoding_Flags :: bit_field u16 {
+Encoding_Flags :: bit_field u32 {
     esc:           Escape   | 2, // escape sequence
     prefix:        u8       | 2, // mandatory prefix: 0=none, 1=66, 2=F3, 3=F2
     vex_type:      VEX_Type | 2, // VEX/EVEX/XOP
@@ -257,6 +257,7 @@ Encoding_Flags :: bit_field u16 {
     lock_ok:       bool     | 1, // LOCK prefix valid
     rep_ok:        bool     | 1, // REP prefix valid
     modrm_reg_ext: bool     | 1, // ModR/M reg field is opcode extension (use ext field)
+    mode_32_only:  bool     | 1, // only valid in Mode._32 (e.g. short-form INC/DEC at 0x40-0x4F)
 }
 
 // -----------------------------------------------------------------------------
@@ -269,9 +270,9 @@ Encoding :: struct #packed {
     enc: [4]Operand_Encoding, // 4 bytes - operand encodings
     opcode: u8,               // 1 byte - primary opcode byte
     ext: u8,                  // 1 byte - ModR/M reg extension (/0-/7) or secondary opcode
-    flags: Encoding_Flags,    // 2 bytes
+    flags: Encoding_Flags,    // 4 bytes
 }
-#assert(size_of(Encoding) == 14)
+#assert(size_of(Encoding) == 16)
 
 // Prefix byte constants
 PREFIX_66 :: 1
@@ -294,6 +295,7 @@ encoding_flags :: #force_inline proc "contextless" (
     lock_ok: bool = false,
     rep_ok: bool = false,
     modrm_reg_ext: bool = false,
+    mode_32_only: bool = false,
 ) -> Encoding_Flags {
     return Encoding_Flags{
         esc = esc,
@@ -307,6 +309,7 @@ encoding_flags :: #force_inline proc "contextless" (
         lock_ok = lock_ok,
         rep_ok = rep_ok,
         modrm_reg_ext = modrm_reg_ext,
+        mode_32_only = mode_32_only,
     }
 }
 

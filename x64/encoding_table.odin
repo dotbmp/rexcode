@@ -228,12 +228,23 @@ ENCODING_TABLE: [Mnemonic][]Encoding = {
         {.IDIV, {.RM64, .NONE, .NONE, .NONE}, {.MR, .NONE, .NONE, .NONE}, 0xF7, 7, encoding_flags(modrm_reg_ext=true, force_rex_w=true)},
     },
     .INC = {
+        // i386 short forms (0x40+rd / 0x48+rd) -- 1 byte vs 2 bytes for FF /0.
+        // These collide with REX in long mode so the matcher filters them
+        // out when mode != _32 via mode_32_only. Listed first so the encoder
+        // prefers them in i386.
+        {.INC, {.R16, .NONE, .NONE, .NONE}, {.OP_R, .NONE, .NONE, .NONE}, 0x40, 0, encoding_flags(mode_32_only=true)},
+        {.INC, {.R32, .NONE, .NONE, .NONE}, {.OP_R, .NONE, .NONE, .NONE}, 0x40, 0, encoding_flags(mode_32_only=true)},
+
         {.INC, {.RM8, .NONE, .NONE, .NONE}, {.MR, .NONE, .NONE, .NONE}, 0xFE, 0, encoding_flags(modrm_reg_ext=true, lock_ok=true)},
         {.INC, {.RM16, .NONE, .NONE, .NONE}, {.MR, .NONE, .NONE, .NONE}, 0xFF, 0, encoding_flags(modrm_reg_ext=true, lock_ok=true)},
         {.INC, {.RM32, .NONE, .NONE, .NONE}, {.MR, .NONE, .NONE, .NONE}, 0xFF, 0, encoding_flags(modrm_reg_ext=true, lock_ok=true)},
         {.INC, {.RM64, .NONE, .NONE, .NONE}, {.MR, .NONE, .NONE, .NONE}, 0xFF, 0, encoding_flags(modrm_reg_ext=true, lock_ok=true, force_rex_w=true)},
     },
     .DEC = {
+        // i386 short forms -- see comment on .INC.
+        {.DEC, {.R16, .NONE, .NONE, .NONE}, {.OP_R, .NONE, .NONE, .NONE}, 0x48, 0, encoding_flags(mode_32_only=true)},
+        {.DEC, {.R32, .NONE, .NONE, .NONE}, {.OP_R, .NONE, .NONE, .NONE}, 0x48, 0, encoding_flags(mode_32_only=true)},
+
         {.DEC, {.RM8, .NONE, .NONE, .NONE}, {.MR, .NONE, .NONE, .NONE}, 0xFE, 1, encoding_flags(modrm_reg_ext=true, lock_ok=true)},
         {.DEC, {.RM16, .NONE, .NONE, .NONE}, {.MR, .NONE, .NONE, .NONE}, 0xFF, 1, encoding_flags(modrm_reg_ext=true, lock_ok=true)},
         {.DEC, {.RM32, .NONE, .NONE, .NONE}, {.MR, .NONE, .NONE, .NONE}, 0xFF, 1, encoding_flags(modrm_reg_ext=true, lock_ok=true)},

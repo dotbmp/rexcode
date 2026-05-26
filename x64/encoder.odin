@@ -678,8 +678,13 @@ encode :: proc(
 // -----------------------------------------------------------------------------
 
 // Check if instruction matches encoding (inlined for hot path).
-// `mode` lets default_64 entries match 32-bit operands in i386.
+// `mode` lets default_64 entries match 32-bit operands in i386 and
+// filters out mode-restricted (mode_32_only) encodings when not in i386.
 encoding_matches_inline :: #force_inline proc "contextless" (inst: ^Instruction, enc: ^Encoding, mode: Mode) -> bool {
+    // Mode gate: skip i386-only encodings (short-form INC/DEC at 0x40-0x4F)
+    // when not in Mode._32.
+    if enc.flags.mode_32_only && mode != ._32 { return false }
+
     // Count non-implicit encoding operands
     encoding_operand_count: u8 = 0
     for i in 0..<4 {

@@ -124,6 +124,17 @@ main :: proc() {
         []x64.Instruction{x64.inst_none(.RET)},
         []u8{0xC3})
 
+    // Short-form INC/DEC: 1-byte encoding in i386 (mode_32_only entries).
+    expect_encode("INC EAX (short)",
+        []x64.Instruction{x64.inst_r(.INC, x64.EAX)},
+        []u8{0x40})
+    expect_encode("DEC EDI (short)",
+        []x64.Instruction{x64.inst_r(.DEC, x64.EDI)},
+        []u8{0x4F})
+    expect_encode("INC AX (short, 0x66)",
+        []x64.Instruction{x64.inst_r(.INC, x64.AX)},
+        []u8{0x66, 0x40})
+
     // 64-bit register in 32-bit mode: force_rex_w doesn't match any 32-bit
     // form; should fail to find an encoding (NO_MATCHING_ENCODING).
     expect_encode_fails("MOV RAX, RBX in _32",
