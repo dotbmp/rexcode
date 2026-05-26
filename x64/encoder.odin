@@ -105,6 +105,39 @@ encode :: proc(
             continue
         }
 
+        // i386 operand validation. The following don't exist in 32-bit
+        // protected mode and must be rejected up front so we don't
+        // silently emit bytes that mean something else (e.g. SPL would
+        // encode as AH in 32-bit). Catches legacy AND VEX/EVEX paths.
+        if mode == ._32 {
+            invalid := false
+            for i in 0..<inst.operand_count {
+                op := &inst.ops[i]
+                if op.kind == .REGISTER {
+                    // R8-R15, XMM8-31, YMM8-31, ZMM8-31 require REX/VEX/EVEX extension.
+                    if reg_needs_rex(op.reg) { invalid = true; break }
+                    // SPL/BPL/SIL/DIL (REG_GPR8 hw 4-7) don't exist in i386;
+                    // those encodings decode as AH/CH/DH/BH there. Users
+                    // wanting high-byte regs should use REG_GPR8H (AH..BH).
+                    if reg_class(op.reg) == REG_GPR8 {
+                        hw := reg_hw(op.reg)
+                        if hw >= 4 && hw <= 7 { invalid = true; break }
+                    }
+                } else if op.kind == .MEMORY {
+                    m := op.mem
+                    if (mem_has_base(m)  && m.base_ext)  ||
+                       (mem_has_index(m) && m.index_ext) {
+                        invalid = true; break
+                    }
+                }
+            }
+            if invalid {
+                append(errors, Error{u32(instruction_index), .OPERAND_MISMATCH, {}})
+                has_errors = true
+                continue
+            }
+        }
+
         // Find matching encoding from table (O(1) mnemonic lookup)
         encodings := ENCODING_TABLE[inst.mnemonic]
         if len(encodings) == 0 {

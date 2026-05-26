@@ -133,6 +133,24 @@ main :: proc() {
     expect_encode_fails("MOV EAX, R8D in _32",
         []x64.Instruction{x64.inst_r_r(.MOV, x64.EAX, x64.R8D)})
 
+    // SPL doesn't exist in i386 (encoding 4 in REG_GPR8 = AH there).
+    // The pre-check rejects rather than silently encoding as MOV AH, AL.
+    expect_encode_fails("MOV SPL, AL in _32",
+        []x64.Instruction{x64.inst_r_r(.MOV, x64.SPL, x64.AL)})
+
+    // XMM8 doesn't exist in i386 (VEX.B would be required).
+    expect_encode_fails("VMOVAPS XMM8, XMM0 in _32",
+        []x64.Instruction{x64.inst_r_r(.VMOVAPS, x64.XMM8, x64.XMM0)})
+
+    // Memory with R8 as base: base_ext set, rejected pre-encoding.
+    expect_encode_fails("MOV EAX, [R8] in _32",
+        []x64.Instruction{x64.inst_r_m(.MOV, x64.EAX, x64.mem_base_only(x64.R8), 4)})
+
+    // AH-BH are fine in 32-bit (REG_GPR8H class, not REG_GPR8 hw 4-7).
+    expect_encode("MOV AH, AL in _32",
+        []x64.Instruction{x64.inst_r_r(.MOV, x64.AH, x64.AL)},
+        []u8{0x88, 0xC4})
+
     fmt.println()
     fmt.println("=== i386 (Mode._32) decode tests ===")
 
