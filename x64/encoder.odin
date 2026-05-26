@@ -61,6 +61,7 @@ encode :: proc(
     errors:       ^[dynamic]Error, // Errors appended here
     resolve:      bool       = true,
     base_address: u64        = 0,
+    mode:         Mode       = ._64,           // i386 vs x86-64 mode
 ) -> Result {
     code_pos: u32 = 0
     has_errors := false
@@ -107,7 +108,7 @@ encode :: proc(
         // Find the first encoding that matches operands
         matched_enc: ^Encoding = nil
         for &e in encodings {
-            if encoding_matches_inline(&inst, &e) {
+            if encoding_matches_inline(&inst, &e, mode) {
                 matched_enc = &e
                 break
             }
@@ -332,16 +333,27 @@ encode :: proc(
                 }
             }
 
-            // SPL, BPL, SIL, DIL require REX
-            for i in 0..<inst.operand_count {
-                op := &inst.ops[i]
-                if op.kind == .REGISTER {
-                    class := reg_class(op.reg)
-                    hw := reg_hw(op.reg)
-                    if class == REG_GPR8 && hw >= 4 && hw <= 7 {
-                        if rex == 0 { rex = 0x40 }
+            // SPL, BPL, SIL, DIL require REX (long mode only).
+            if mode == ._64 {
+                for i in 0..<inst.operand_count {
+                    op := &inst.ops[i]
+                    if op.kind == .REGISTER {
+                        class := reg_class(op.reg)
+                        hw := reg_hw(op.reg)
+                        if class == REG_GPR8 && hw >= 4 && hw <= 7 {
+                            if rex == 0 { rex = 0x40 }
+                        }
                     }
                 }
+            }
+
+            // 32-bit mode forbids the REX prefix entirely. If any operand
+            // demanded REX bits (R8-R15, SPL/BPL/SIL/DIL, force_rex_w),
+            // the instruction is not legal i386.
+            if mode == ._32 && rex != 0 {
+                append(errors, Error{u32(instruction_index), .OPERAND_MISMATCH, {}})
+                has_errors = true
+                continue
             }
 
             if rex != 0 {
@@ -624,8 +636,9 @@ encode :: proc(
 // SECTION: 7.7 Inline Helper Functions
 // -----------------------------------------------------------------------------
 
-// Check if instruction matches encoding (inlined for hot path)
-encoding_matches_inline :: #force_inline proc "contextless" (inst: ^Instruction, enc: ^Encoding) -> bool {
+// Check if instruction matches encoding (inlined for hot path).
+// `mode` lets default_64 entries match 32-bit operands in i386.
+encoding_matches_inline :: #force_inline proc "contextless" (inst: ^Instruction, enc: ^Encoding, mode: Mode) -> bool {
     // Count non-implicit encoding operands
     encoding_operand_count: u8 = 0
     for i in 0..<4 {
@@ -658,7 +671,8 @@ encoding_matches_inline :: #force_inline proc "contextless" (inst: ^Instruction,
             if is_implicit_op_inline(op_type) { continue }
 
             if user_idx >= inst.operand_count - 1 { return false }
-            if !operand_matches_inline(&inst.ops[user_idx], op_type) { return false }
+            effective_op_type := mode_rewrite_op_type(op_type, mode, enc.flags.default_64)
+            if !operand_matches_inline(&inst.ops[user_idx], effective_op_type) { return false }
             user_idx += 1
         }
         return user_idx == inst.operand_count - 1
@@ -675,7 +689,8 @@ encoding_matches_inline :: #force_inline proc "contextless" (inst: ^Instruction,
         if is_implicit_op_inline(op_type) { continue }
 
         if user_idx >= inst.operand_count { return false }
-        if !operand_matches_inline(&inst.ops[user_idx], op_type) { return false }
+        effective_op_type := mode_rewrite_op_type(op_type, mode, enc.flags.default_64)
+        if !operand_matches_inline(&inst.ops[user_idx], effective_op_type) { return false }
         user_idx += 1
     }
 

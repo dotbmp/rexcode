@@ -17,6 +17,44 @@ Relocation      :: isa.Relocation
 Relocation_Type :: isa.Relocation_Type
 
 // -----------------------------------------------------------------------------
+// SECTION: 6.0b CPU mode
+// -----------------------------------------------------------------------------
+//
+// x86 has two encoding modes this package handles: 64-bit long mode
+// (the default) and 32-bit protected mode (i386 / IA-32). The mode is
+// passed to encode/decode and gates a handful of divergent rules:
+//
+//   - Opcodes 0x40-0x4F are REX prefixes in _64, short-form INC/DEC in _32.
+//   - ModRM.mod=00, rm=101 (no SIB) is [RIP+disp32] in _64, [disp32] in _32.
+//   - Memory base/index registers are 64-bit in _64, 32-bit in _32.
+//   - REX is illegal in _32; SPL/BPL/SIL/DIL and R8-R15 don't exist there.
+//   - default_64 (PUSH/POP/CALL implicit 64-bit operand size) applies only in _64.
+//   - 64-bit-only operand types (R64/RM64/IMM64) are unreachable in _32.
+//
+// 16-bit real mode is out of scope -- ModRM addressing is genuinely
+// different there. Add a _16 variant + a separate addressing path
+// when/if needed.
+Mode :: enum u8 {
+    _64,    // long mode (x86-64), default
+    _32,    // protected mode (i386 / IA-32)
+}
+
+// Mode-rewrite for `default_64` encodings: in i386, an encoding tagged
+// `default_64` is the "default operand size" form, which is 32-bit (not
+// 64-bit) -- so its R64/RM64 operand types decode/match as R32/RM32. The
+// encoded bytes are identical (default_64 means no REX.W); only the
+// interpretation of the operand width changes.
+mode_rewrite_op_type :: #force_inline proc "contextless" (op_type: Operand_Type, mode: Mode, default_64: bool) -> Operand_Type {
+    if mode == ._32 && default_64 {
+        #partial switch op_type {
+        case .R64:  return .R32
+        case .RM64: return .RM32
+        }
+    }
+    return op_type
+}
+
+// -----------------------------------------------------------------------------
 // SECTION: 6.1 Operand Type Descriptors
 // -----------------------------------------------------------------------------
 

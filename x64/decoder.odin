@@ -47,6 +47,7 @@ Instruction_Info :: struct {
 Decoder_State :: struct {
     data: []u8,             // Input bytes
     position: int,          // Current position
+    mode: Mode,             // CPU mode (._64 = long mode, ._32 = i386)
 
     // Decoded prefix state
     rex: u8,
@@ -147,6 +148,13 @@ decode_prefixes :: #force_inline proc(state: ^Decoder_State) -> Error_Code {
             state.prefix_67 = true
             pos += 1
         case 12:
+            if state.mode == ._32 {
+                // In i386, bytes 0x40-0x4F are short-form INC/DEC opcodes,
+                // not REX prefixes. End the prefix-decoding loop here so
+                // the opcode dispatcher picks them up.
+                state.position = pos
+                return .NONE
+            }
             state.rex = b
             pos += 1
         case 13:
@@ -350,11 +358,16 @@ decode_opcode :: proc(state: ^Decoder_State) -> (entry: ^Decode_Entry, vex_entry
                                 return e, nil, .NONE
                             }
                         } else {
-                            is_64 := e.flags.default_64 || (state.rex & 0x08 != 0)
+                            is_64 := state.mode == ._64 && (e.flags.default_64 || (state.rex & 0x08 != 0))
                             if is_64 && op0 == .R64 {
                                 return e, nil, .NONE
                             }
                             if !is_64 && op0 == .R32 {
+                                return e, nil, .NONE
+                            }
+                            // i386: default_64 entries are the "default operand size" form,
+                            // which is 32-bit; bytes encode the same as long-mode R64+default_64.
+                            if state.mode == ._32 && op0 == .R64 && e.flags.default_64 {
                                 return e, nil, .NONE
                             }
                         }
@@ -409,11 +422,15 @@ decode_opcode :: proc(state: ^Decoder_State) -> (entry: ^Decode_Entry, vex_entry
                     }
                 } else {
                     // No prefix - check if default_64 or REX.W
-                    is_64 := e.flags.default_64 || (state.rex & 0x08 != 0)
+                    is_64 := state.mode == ._64 && (e.flags.default_64 || (state.rex & 0x08 != 0))
                     if is_64 && op0 == .R64 {
                         return e, nil, .NONE
                     }
                     if !is_64 && op0 == .R32 {
+                        return e, nil, .NONE
+                    }
+                    // i386: default_64 entries are the "default operand size" form (32-bit).
+                    if state.mode == ._32 && op0 == .R64 && e.flags.default_64 {
                         return e, nil, .NONE
                     }
                 }
@@ -604,7 +621,10 @@ decode_operands :: proc(state: ^Decoder_State, entry: ^Decode_Entry) -> (inst: I
             break
         }
 
-        inst.ops[i], err = decode_single_operand(state, op_type, op_enc, modrm_info, sib_info, has_sib)
+        // i386: default_64 entries have R64/RM64 operand types but
+        // really mean R32/RM32 in 32-bit mode (same encoded bytes).
+        effective := mode_rewrite_op_type(op_type, state.mode, entry.flags.default_64)
+        inst.ops[i], err = decode_single_operand(state, effective, op_enc, modrm_info, sib_info, has_sib)
         if err != .NONE {
             return {}, err
         }
@@ -839,6 +859,11 @@ decode_memory_operand :: proc(state: ^Decoder_State, modrm_info: ModRM_Info,
     scale: u8 = 1
     displacement: i32 = 0
 
+    // Address-register width: 32-bit in i386, 64-bit in long mode.
+    addr_reg_from_num :: #force_inline proc(num: u8, mode: Mode) -> Register {
+        return mode == ._32 ? gpr32_from_num(num) : gpr64_from_num(num)
+    }
+
     if has_sib {
         // SIB addressing
         base_number := sib_info.base
@@ -850,7 +875,7 @@ decode_memory_operand :: proc(state: ^Decoder_State, modrm_info: ModRM_Info,
         if sib_info.base == 5 && modrm_info.mod == 0 {
             base_reg = NONE
         } else {
-            base_reg = gpr64_from_num(base_number)
+            base_reg = addr_reg_from_num(base_number, state.mode)
         }
 
         // Index register (0xFF means no index)
@@ -859,20 +884,26 @@ decode_memory_operand :: proc(state: ^Decoder_State, modrm_info: ModRM_Info,
             if state.rex & 0x02 != 0 {  // REX.X
                 index_number += 8
             }
-            index_reg = gpr64_from_num(index_number)
+            index_reg = addr_reg_from_num(index_number, state.mode)
             scale = sib_info.scale
         }
     } else {
         // Simple addressing with ModR/M.rm as base
         if modrm_info.mod == 0 && modrm_info.rm == 5 {
-            // RIP-relative
-            base_reg = RIP
+            // In long mode this is [RIP + disp32]; in i386 it's [disp32]
+            // (RIP doesn't exist) -- leave base as NONE, displacement
+            // carries the absolute address.
+            if state.mode == ._64 {
+                base_reg = RIP
+            } else {
+                base_reg = NONE
+            }
         } else {
             base_number := modrm_info.rm
             if state.rex & 0x01 != 0 {  // REX.B
                 base_number += 8
             }
-            base_reg = gpr64_from_num(base_number)
+            base_reg = addr_reg_from_num(base_number, state.mode)
         }
     }
 
@@ -984,6 +1015,7 @@ decode :: proc(
     inst_info:    ^[dynamic]Instruction_Info,
     label_defs:   ^[dynamic]Label_Definition,
     errors:       ^[dynamic]Error,
+    mode:         Mode = ._64,
 ) -> Result {
     if len(data) == 0 {
         return Result{success = true}
@@ -1012,6 +1044,7 @@ decode :: proc(
         state := Decoder_State{
             data = data[pos:],
             position = 0,
+            mode = mode,
             segment = NONE,
         }
 
@@ -1021,6 +1054,40 @@ decode :: proc(
             append(errors, Error{inst_idx = u32(len(instructions)), code = err})
             has_errors = true
             break
+        }
+
+        // Phase 1.5: i386 short-form INC/DEC (0x40-0x4F). These bytes are
+        // REX prefixes in long mode (handled in decode_prefixes), but in
+        // i386 they are 1-byte INC/DEC EAX..EDI (or AX..DI with 0x66).
+        // ENCODING_TABLE doesn't carry these forms (they collide with REX
+        // in 64-bit and the table is shared), so we materialise the
+        // instruction inline here.
+        if state.mode == ._32 && state.position < len(state.data) {
+            b := state.data[state.position]
+            if b >= 0x40 && b <= 0x4F {
+                state.position += 1
+                reg_num := b & 0x07
+                is_dec  := (b & 0x08) != 0
+                reg: Register = state.prefix_66 ? gpr16_from_num(reg_num) : gpr32_from_num(reg_num)
+
+                inst.mnemonic      = is_dec ? Mnemonic.DEC : Mnemonic.INC
+                inst.operand_count = 1
+                inst.ops[0]        = op_reg(reg)
+                inst.length        = u8(state.position)
+                inst.flags.lock    = state.has_lock
+                inst.flags.rep     = state.prefix_f2 ? .REPNE : (state.prefix_f3 ? .REP : .NONE)
+                inst.flags.addr32  = state.prefix_67
+                inst.flags.segment = state.segment != NONE ? u8(reg_hw(state.segment)) + 1 : 0
+
+                info.has_lock = state.has_lock
+                info.rep      = inst.flags.rep
+                info.segment  = state.segment
+
+                append(instructions, inst)
+                append(inst_info, info)
+                pos += u32(state.position)
+                continue
+            }
         }
 
         // Phase 2: Decode opcode and find instruction entry
