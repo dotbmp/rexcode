@@ -110,6 +110,21 @@ main :: proc() {
     check("PINTOH",  .PINTOH,  0x700002A9, 0xFC0007FF)
     check("MFSA",    .MFSA,    0x00000028, 0xFFFF07FF)
 
+    // MIPS32 R6
+    check("BC",      .BC,      0xC8000000, 0xFC000000)
+    check("BALC",    .BALC,    0xE8000000, 0xFC000000)
+    check("JIC",     .JIC,     0xD8000000, 0xFFE00000)
+    check("BEQZC",   .BEQZC,   0xD8000000, 0xFC000000)
+    check("AUI",     .AUI,     0x3C000000, 0xFC000000)
+    check("MUH",     .MUH,     0x000000D8, 0xFC0007FF)
+    check("MODU",    .MODU,    0x000000DB, 0xFC0007FF)
+    check("LSA",     .LSA,     0x00000005, 0xFC00071F)
+    check("SELEQZ",  .SELEQZ,  0x00000035, 0xFC0007FF)
+    check("BITSWAP", .BITSWAP, 0x7C000020, 0xFFE007FF)
+    check("BC1EQZ",  .BC1EQZ,  0x45200000, 0xFFE00000)
+    check("CRC32B",  .CRC32B,  0x7C00000F, 0xFC00F8FF)
+    check("CRC32CD", .CRC32CD, 0x7C00034F, 0xFC00F8FF)
+
     fmt.println()
     fmt.printfln("==> %d passed, %d failed", passes, failures)
     if failures > 0 { os.exit(1) }
