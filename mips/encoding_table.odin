@@ -776,4 +776,84 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
 
     // SIGRIE: signal reserved-instruction exception (R6 reserved encoding).
     .SIGRIE = { {.SIGRIE, {.IMM16U,.NONE,.NONE,.NONE}, {.IMM_16,.NONE,.NONE,.NONE}, 0x04170000, 0xFFFF0000, .MIPS32_R6, {}} },
+
+    // =========================================================================
+    // §11 MIPS DSP ASE (rev 1 + rev 2) — focused subset
+    // =========================================================================
+    //
+    // DSP lives in SPECIAL3 (op=0x1F) with funct + shamt sub-spaces. Below
+    // is the most-used core (saturating add/sub, dot-product-accumulate,
+    // extract-from-accumulator, indexed loads, BPOSGE32, BITREV, INSV).
+    // Many ops use accumulators ac0-ac3 encoded in the rd slot (low 2 bits);
+    // the user passes the accumulator number as an immediate in the rd
+    // operand position. Full DSP coverage is a follow-up.
+
+    // ADDU.QB sub-space (funct=0x10, shamt selects)
+    .ADDU_QB    = { {.ADDU_QB,    {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000010, 0xFC0007FF, .DSP_R1, {}} },
+    .SUBU_QB    = { {.SUBU_QB,    {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000050, 0xFC0007FF, .DSP_R1, {}} },
+    .ADDU_S_QB  = { {.ADDU_S_QB,  {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000110, 0xFC0007FF, .DSP_R1, {}} },
+    .SUBU_S_QB  = { {.SUBU_S_QB,  {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000150, 0xFC0007FF, .DSP_R1, {}} },
+    .ADDQ_PH    = { {.ADDQ_PH,    {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000310, 0xFC0007FF, .DSP_R1, {}} },
+    .SUBQ_PH    = { {.SUBQ_PH,    {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000350, 0xFC0007FF, .DSP_R1, {}} },
+    .ADDQ_S_PH  = { {.ADDQ_S_PH,  {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000390, 0xFC0007FF, .DSP_R1, {}} },
+    .SUBQ_S_PH  = { {.SUBQ_S_PH,  {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C0003D0, 0xFC0007FF, .DSP_R1, {}} },
+    .ADDQ_S_W   = { {.ADDQ_S_W,   {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000550, 0xFC0007FF, .DSP_R1, {}} },
+    .SUBQ_S_W   = { {.SUBQ_S_W,   {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000590, 0xFC0007FF, .DSP_R1, {}} },
+    .ADDSC      = { {.ADDSC,      {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000410, 0xFC0007FF, .DSP_R1, {}} },
+    .ADDWC      = { {.ADDWC,      {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000450, 0xFC0007FF, .DSP_R1, {}} },
+
+    // ABSQ_S.PH sub-space (funct=0x12, shamt selects). Unary RD <- RT.
+    .ABSQ_S_PH      = { {.ABSQ_S_PH,      {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000052, 0xFFE007FF, .DSP_R1, {}} },
+    .ABSQ_S_W       = { {.ABSQ_S_W,       {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000112, 0xFFE007FF, .DSP_R1, {}} },
+    .PRECEQ_W_PHL   = { {.PRECEQ_W_PHL,   {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000192, 0xFFE007FF, .DSP_R1, {}} },
+    .PRECEQ_W_PHR   = { {.PRECEQ_W_PHR,   {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C0001D2, 0xFFE007FF, .DSP_R1, {}} },
+    .PRECEQU_PH_QBL = { {.PRECEQU_PH_QBL, {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000252, 0xFFE007FF, .DSP_R1, {}} },
+    .PRECEQU_PH_QBR = { {.PRECEQU_PH_QBR, {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C0002D2, 0xFFE007FF, .DSP_R1, {}} },
+    .PRECEU_PH_QBL  = { {.PRECEU_PH_QBL,  {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000352, 0xFFE007FF, .DSP_R1, {}} },
+    .PRECEU_PH_QBR  = { {.PRECEU_PH_QBR,  {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C0003D2, 0xFFE007FF, .DSP_R1, {}} },
+    .BITREV         = { {.BITREV,         {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C0006D2, 0xFFE007FF, .DSP_R2, {}} },
+
+    // SHLL.QB sub-space (funct=0x13, shamt selects).
+    .SHLL_QB   = { {.SHLL_QB,   {.GPR,.GPR,.IMM5,.NONE}, {.RD,.RT,.IMM_5,.NONE}, 0x7C000013, 0xFFE0073F, .DSP_R1, {}} },
+    .SHRL_QB   = { {.SHRL_QB,   {.GPR,.GPR,.IMM5,.NONE}, {.RD,.RT,.IMM_5,.NONE}, 0x7C000053, 0xFFE0073F, .DSP_R1, {}} },
+    .SHLLV_QB  = { {.SHLLV_QB,  {.GPR,.GPR,.GPR,.NONE},  {.RD,.RT,.RS,.NONE},    0x7C000093, 0xFC0007FF, .DSP_R1, {}} },
+    .SHRLV_QB  = { {.SHRLV_QB,  {.GPR,.GPR,.GPR,.NONE},  {.RD,.RT,.RS,.NONE},    0x7C0000D3, 0xFC0007FF, .DSP_R1, {}} },
+    .SHLL_PH   = { {.SHLL_PH,   {.GPR,.GPR,.IMM5,.NONE}, {.RD,.RT,.IMM_5,.NONE}, 0x7C000213, 0xFFE0073F, .DSP_R1, {}} },
+    .SHRA_PH   = { {.SHRA_PH,   {.GPR,.GPR,.IMM5,.NONE}, {.RD,.RT,.IMM_5,.NONE}, 0x7C000253, 0xFFE0073F, .DSP_R1, {}} },
+    .SHLL_S_PH = { {.SHLL_S_PH, {.GPR,.GPR,.IMM5,.NONE}, {.RD,.RT,.IMM_5,.NONE}, 0x7C000313, 0xFFE0073F, .DSP_R1, {}} },
+    .SHLL_S_W  = { {.SHLL_S_W,  {.GPR,.GPR,.IMM5,.NONE}, {.RD,.RT,.IMM_5,.NONE}, 0x7C000513, 0xFFE0073F, .DSP_R1, {}} },
+    .SHRA_R_W  = { {.SHRA_R_W,  {.GPR,.GPR,.IMM5,.NONE}, {.RD,.RT,.IMM_5,.NONE}, 0x7C000553, 0xFFE0073F, .DSP_R1, {}} },
+
+    // Dot-product accumulate sub-space (funct=0x30/0x32). Take ac in rd (2-bit).
+    .DPAU_H_QBL = { {.DPAU_H_QBL, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000030, 0xFC0007FF, .DSP_R1, {}} },
+    .DPAU_H_QBR = { {.DPAU_H_QBR, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000070, 0xFC0007FF, .DSP_R1, {}} },
+    .DPSU_H_QBL = { {.DPSU_H_QBL, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C0000B0, 0xFC0007FF, .DSP_R1, {}} },
+    .DPSU_H_QBR = { {.DPSU_H_QBR, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C0000F0, 0xFC0007FF, .DSP_R1, {}} },
+    .DPAQ_S_W_PH = { {.DPAQ_S_W_PH, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000130, 0xFC0007FF, .DSP_R1, {}} },
+    .DPSQ_S_W_PH = { {.DPSQ_S_W_PH, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000170, 0xFC0007FF, .DSP_R1, {}} },
+    .MULSAQ_S_W_PH = { {.MULSAQ_S_W_PH, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C0001B0, 0xFC0007FF, .DSP_R1, {}} },
+    .DPAQ_SA_L_W = { {.DPAQ_SA_L_W, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000330, 0xFC0007FF, .DSP_R1, {}} },
+    .DPSQ_SA_L_W = { {.DPSQ_SA_L_W, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000370, 0xFC0007FF, .DSP_R1, {}} },
+
+    // Extract-from-accumulator sub-space (funct=0x38, shamt selects).
+    .EXTR_W    = { {.EXTR_W,    {.GPR,.IMM5,.IMM5,.NONE}, {.RT,.RS,.RD,.NONE}, 0x7C000038, 0xFC00073F, .DSP_R1, {}} },
+    .EXTRV_W   = { {.EXTRV_W,   {.GPR,.IMM5,.GPR,.NONE},  {.RT,.RD,.RS,.NONE}, 0x7C000078, 0xFC0007FF, .DSP_R1, {}} },
+    .EXTR_R_W  = { {.EXTR_R_W,  {.GPR,.IMM5,.IMM5,.NONE}, {.RT,.RS,.RD,.NONE}, 0x7C000138, 0xFC00073F, .DSP_R1, {}} },
+    .EXTR_RS_W = { {.EXTR_RS_W, {.GPR,.IMM5,.IMM5,.NONE}, {.RT,.RS,.RD,.NONE}, 0x7C000178, 0xFC00073F, .DSP_R1, {}} },
+    .EXTR_S_H  = { {.EXTR_S_H,  {.GPR,.IMM5,.IMM5,.NONE}, {.RT,.RS,.RD,.NONE}, 0x7C0003B8, 0xFC00073F, .DSP_R1, {}} },
+    .EXTP      = { {.EXTP,      {.GPR,.IMM5,.IMM5,.NONE}, {.RT,.RS,.RD,.NONE}, 0x7C0000B8, 0xFC00073F, .DSP_R1, {}} },
+    .EXTPV     = { {.EXTPV,     {.GPR,.IMM5,.GPR,.NONE},  {.RT,.RD,.RS,.NONE}, 0x7C0000F8, 0xFC0007FF, .DSP_R1, {}} },
+    .RDDSP     = { {.RDDSP,     {.GPR,.IMM5,.NONE,.NONE}, {.RD,.RS,.NONE,.NONE}, 0x7C000638, 0xFC1F07FF, .DSP_R1, {}} },
+    .WRDSP     = { {.WRDSP,     {.GPR,.IMM5,.NONE,.NONE}, {.RS,.RD,.NONE,.NONE}, 0x7C0007F8, 0xFC00FFFF, .DSP_R1, {}} },
+
+    // Indexed loads (SPECIAL3 funct=0x0A).
+    .LWX  = { {.LWX,  {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C00000A, 0xFC0007FF, .DSP_R1, {}} },
+    .LHX  = { {.LHX,  {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C00010A, 0xFC0007FF, .DSP_R1, {}} },
+    .LBUX = { {.LBUX, {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C00018A, 0xFC0007FF, .DSP_R1, {}} },
+
+    // Insert variable (SPECIAL3 funct=0x0C).
+    .INSV = { {.INSV, {.GPR,.GPR,.NONE,.NONE}, {.RT,.RS,.NONE,.NONE}, 0x7C00000C, 0xFC00FFFF, .DSP_R1, {}} },
+
+    // REGIMM branch on DSPControl.pos >= 32.
+    .BPOSGE32 = { {.BPOSGE32, {.REL16,.NONE,.NONE,.NONE}, {.BRANCH_16,.NONE,.NONE,.NONE}, 0x041C0000, 0xFFFF0000, .DSP_R1, {delay_slot=true}} },
 }

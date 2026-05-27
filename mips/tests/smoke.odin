@@ -125,6 +125,17 @@ main :: proc() {
     check("CRC32B",  .CRC32B,  0x7C00000F, 0xFC00F8FF)
     check("CRC32CD", .CRC32CD, 0x7C00034F, 0xFC00F8FF)
 
+    // MIPS DSP ASE
+    check("ADDU.QB",    .ADDU_QB,    0x7C000010, 0xFC0007FF)
+    check("ADDQ.PH",    .ADDQ_PH,    0x7C000310, 0xFC0007FF)
+    check("DPAQ.S.W.PH",.DPAQ_S_W_PH,0x7C000130, 0xFC0007FF)
+    check("EXTR.W",     .EXTR_W,     0x7C000038, 0xFC00073F)
+    check("RDDSP",      .RDDSP,      0x7C000638, 0xFC1F07FF)
+    check("BITREV",     .BITREV,     0x7C0006D2, 0xFFE007FF)
+    check("LWX",        .LWX,        0x7C00000A, 0xFC0007FF)
+    check("INSV",       .INSV,       0x7C00000C, 0xFC00FFFF)
+    check("BPOSGE32",   .BPOSGE32,   0x041C0000, 0xFFFF0000)
+
     fmt.println()
     fmt.printfln("==> %d passed, %d failed", passes, failures)
     if failures > 0 { os.exit(1) }
