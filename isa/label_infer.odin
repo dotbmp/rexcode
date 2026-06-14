@@ -27,11 +27,15 @@ Branch_Target :: struct {
 //   - else create a fresh label ID and append it.
 //
 // label_defs may grow.
+//
+// Parametric over the caller's relocation type `$R`: the body only reads
+// `.offset` and `.label_id`, so any per-arch `Relocation` struct with
+// those fields works. Monomorphizes at the call site with no overhead.
 infer_labels_from_branches :: proc(
     branches:    []Branch_Target,
     decoded_end: u32,
     label_defs:  ^[dynamic]Label_Definition,
-    relocs:      []Relocation,
+    relocs:      []$R,
 ) {
     offset_to_label: map[u32]u32
     defer delete(offset_to_label)

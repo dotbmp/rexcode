@@ -30,11 +30,20 @@ import "../isa"
 // is sign-extended and pre-scaled by element size, so the effective
 // range is `±64 × element_size` bytes.
 
-Result          :: isa.Result
-Error           :: isa.Error
-Error_Code      :: isa.Error_Code
-Relocation      :: isa.Relocation
-Relocation_Type :: isa.Relocation_Type
+Result           :: isa.Result
+Error            :: isa.Error
+Error_Code       :: isa.Error_Code
+Label_Definition :: isa.Label_Definition
+LABEL_UNDEFINED  :: isa.LABEL_UNDEFINED
+// Relocation and Relocation_Type live in reloc.odin (per-arch by design).
+
+// N64 is big-endian; carry the same Endianness enum as mips/ for
+// uniformity even though only BIG is "wire-correct" for RSP IMEM in
+// most toolchains.
+Endianness :: enum u8 {
+    LITTLE = 0,
+    BIG    = 1,
+}
 
 ISA :: enum u8 {
     RSP_SCALAR,    // scalar MIPS subset on the RSP core

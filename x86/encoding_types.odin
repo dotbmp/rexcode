@@ -13,8 +13,7 @@ import "../isa"
 Result          :: isa.Result
 Error           :: isa.Error
 Error_Code      :: isa.Error_Code
-Relocation      :: isa.Relocation
-Relocation_Type :: isa.Relocation_Type
+// Relocation and Relocation_Type live in reloc.odin (per-arch by design).
 
 // -----------------------------------------------------------------------------
 // SECTION: 6.0b CPU mode

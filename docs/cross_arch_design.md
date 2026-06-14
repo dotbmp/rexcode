@@ -135,9 +135,12 @@ Per-arch `enum u16`, `INVALID=0`. Nothing to share but the convention.
 
 ### 2.7 Labels — **no divergence**
 
-`labels.odin` is pure bookkeeping. The only arch-tinged piece is
-`Reference_Kind {REL8,REL32,ABS64}`, trivially parameterized. **Fully
-shareable as-is.**
+`labels.odin` is pure bookkeeping. The array-index model
+(`Label_Definition`, `label`, `label_forward`, `label_set_at`,
+`Label_Map`, `label_named`, `label_reserve`, `label_set`) lives in
+`isa/labels.odin` and is parametric over the Instruction type. **Fully
+shared.** Each arch's `encode()` rewrites label_defs from instruction
+indices to byte offsets between pass 1 and pass 2.
 
 ### 2.8 Errors / Result — **low divergence**
 
@@ -161,7 +164,7 @@ x86-only; RISC-V puts width in the mnemonic).
 
 | Component | Verdict | What's shared | What's per-arch |
 |---|---|---|---|
-| Labels | ✅ shared | everything | (Reference_Kind param) |
+| Labels | ✅ shared | everything | — |
 | Result / Error struct | ✅ shared | struct shapes | error-code extras |
 | Relocation struct | ✅ shared | struct shape | type enum |
 | Printer framework | ◑ split | tokens, options, sinks, num-fmt | reg/mem/mnemonic formatting |

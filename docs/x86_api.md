@@ -246,23 +246,10 @@ AVX-512, BMI, FMA, AES, …). `INVALID = 0` is the sentinel.
 
 ## 5. Labels & references (`labels.odin`)
 
-Two coexisting models: a **stateful** `Label_State` (full assembler-style)
-and a lightweight **array-index** model (`Label_Definition`) used by
-`encode()`/`decode()`.
-
-### Stateful model
-
-```odin
-Label :: distinct u32
-Reference_Kind :: enum u8 { REL8, REL32, ABS64 }
-Reference :: struct #packed { offset: u32, ref_offset: u8, size: u8,
-                              kind: Reference_Kind, _pad: u8, target: Label }
-Label_State :: struct { labels: map[Label]u32, references: [dynamic]Reference,
-                        next_label: Label }
-```
-`label_state_init(allocator) -> Label_State`, `label_state_destroy(^)`,
-`label_create(^) -> Label`, `label_define(^, Label, offset)`,
-`label_reference(^, Reference)`, `labels_resolve(^, code: []u8) -> bool`.
+Lightweight **array-index** model (`Label_Definition`) used by
+`encode()`/`decode()`. The label-construction procedures live in
+`isa/labels.odin` and are parametric over the Instruction type, so they
+work directly for any arch without per-arch wrappers.
 
 ### Array-index model (used by encode/decode)
 

@@ -1,113 +1,21 @@
 package isa
 
 // =============================================================================
-// LABELS AND REFERENCES (architecture-independent)
+// LABELS (architecture-independent bookkeeping)
 // =============================================================================
 //
-// Two label models coexist:
+// The *array-index* label model lives here -- it's genuinely universal:
+// every arch's `encode()` consumes a `[]Label_Definition` and `decode()`
+// populates one identically. The procedures are parametric over the
+// Instruction type (`$T`), so each arch calls them as `isa.label(...)`
+// without per-arch re-exports.
+
+// -----------------------------------------------------------------------------
+// Array-index model (used by every arch's encode/decode hot path)
+// -----------------------------------------------------------------------------
 //
-//   - Stateful (Label_State): full assembler-style. Labels and Reference
-//     entries live in maps/arrays; labels_resolve() patches all references
-//     once positions are known.
-//
-//   - Array-index (Label_Definition + Label_Map): lightweight. The encoder
-//     stores label_id → instruction_index then rewrites in place to
-//     label_id → byte_offset during encoding.
-//
-// All bookkeeping here is arch-independent. The few helpers that touch a
-// `^[dynamic]Instruction` are parametric on the instruction type and
-// monomorphize per arch at compile time -- zero runtime cost.
-
-// -----------------------------------------------------------------------------
-// Stateful model
-// -----------------------------------------------------------------------------
-
-Label :: distinct u32
-
-Reference_Kind :: enum u8 {
-    REL8,      // 8-bit PC-relative (short jumps)
-    REL32,     // 32-bit PC-relative (near jumps, RIP-relative)
-    ABS64,     // 64-bit absolute (movabs)
-}
-
-Reference :: struct #packed {
-    offset:     u32,            // byte offset in output where the fixup is needed
-    ref_offset: u8,             // offset within the instruction to the value to patch
-    size:       u8,             // size of value to patch (1, 4, or 8)
-    kind:       Reference_Kind,
-    _pad:       u8,
-    target:     Label,          // target label
-}
-
-Label_State :: struct {
-    labels:     map[Label]u32,        // label -> offset (defined labels only)
-    references: [dynamic]Reference,    // unresolved references
-    next_label: Label,
-}
-
-label_state_init :: proc(allocator := context.allocator) -> Label_State {
-    return Label_State{
-        labels     = make(map[Label]u32, 64, allocator),
-        references = make([dynamic]Reference, 0, 64, allocator),
-        next_label = Label(1),
-    }
-}
-
-label_state_destroy :: proc(state: ^Label_State) {
-    delete(state.labels)
-    delete(state.references)
-}
-
-label_create :: proc(state: ^Label_State) -> Label {
-    l := state.next_label
-    state.next_label = Label(u32(state.next_label) + 1)
-    return l
-}
-
-label_define :: proc(state: ^Label_State, label: Label, offset: u32) {
-    state.labels[label] = offset
-}
-
-label_reference :: proc(state: ^Label_State, reference: Reference) {
-    append(&state.references, reference)
-}
-
-// Resolve all references. Returns false if any label is undefined or
-// out of range for the reference kind.
-labels_resolve :: proc(state: ^Label_State, code: []u8) -> bool {
-    for reference in state.references {
-        target_offset, ok := state.labels[reference.target]
-        if !ok {
-            return false
-        }
-
-        patch_offset := reference.offset + u32(reference.ref_offset)
-
-        switch reference.kind {
-        case .REL8:
-            relative := i32(target_offset) - i32(reference.offset) - i32(reference.size)
-            if relative < -128 || relative > 127 {
-                return false
-            }
-            code[patch_offset] = u8(i8(relative))
-
-        case .REL32:
-            relative := i32(target_offset) - i32(reference.offset) - i32(reference.size)
-            (cast(^i32)&code[patch_offset])^ = relative
-
-        case .ABS64:
-            (cast(^u64)&code[patch_offset])^ = u64(target_offset)
-        }
-    }
-    return true
-}
-
-// -----------------------------------------------------------------------------
-// Array-index model (used by encode/decode hot paths)
-// -----------------------------------------------------------------------------
-
 // Label_Definition maps a label ID to:
-//   - the instruction index where it's defined (as input to encode), then
+//   - the instruction index where it's defined (input to encode), then
 //   - the byte offset of that instruction (rewritten in place by encode).
 Label_Definition :: distinct u32
 
@@ -126,6 +34,17 @@ label_forward :: #force_inline proc(labels: ^[dynamic]Label_Definition) -> u32 {
     id := u32(len(labels))
     append(labels, LABEL_UNDEFINED)
     return id
+}
+
+// Define a previously reserved (anonymous) label's position. Pairs with
+// `label_forward` to support `1: ... jlt <1` / `... jlt 1> ... 1:` style
+// forward and backward local labels:
+//
+//   fwd := label_forward(&labels)
+//   ... encode body that references fwd ...
+//   label_set_at(&labels, fwd, &instructions)
+label_set_at :: #force_inline proc(labels: ^[dynamic]Label_Definition, id: u32, instructions: ^[dynamic]$T) {
+    labels[id] = Label_Definition(len(instructions))
 }
 
 // Label_Map: named labels.

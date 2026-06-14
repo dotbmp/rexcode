@@ -70,6 +70,8 @@ main :: proc() {
     check("STV",  .STV,  0xE8005800, 0xFC00F800)
 
     fmt.println()
-    fmt.printfln("==> %d passed, %d failed", passes, failures)
+    fmt.printfln("==> table: %d passed, %d failed", passes, failures)
     if failures > 0 { os.exit(1) }
+
+    run_rsp_pipeline_tests()
 }

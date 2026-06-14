@@ -54,24 +54,24 @@ disasm := x86.tprint(decoded_insts[:], decoded_info[:], decoded_labels[:])
 ## Instruction Builders
 
 ```odin
-x86.inst_none(.RET)                                                      // No operands
-x86.inst_r(.PUSH, x86.RAX)                                               // Single register
-x86.inst_r_r(.MOV, x86.RAX, x86.RBX)                                     // Register to register
-x86.inst_r_i(.MOV, x86.EAX, 42, 4)                                       // Immediate (with size)
-x86.inst_r_r_r(.VADDPS, x86.XMM0, x86.XMM1, x86.XMM2)                    // 3-operand VEX
-x86.inst_m_r(.MOV, x86.mem_base_only(x86.RSP), 8, x86.RAX)                    // Memory destination
+x86.inst_none(.RET)                                              // No operands
+x86.inst_r(.PUSH, x86.RAX)                                       // Single register
+x86.inst_r_r(.MOV, x86.RAX, x86.RBX)                             // Register to register
+x86.inst_r_i(.MOV, x86.EAX, 42, 4)                               // Immediate (with size)
+x86.inst_r_r_r(.VADDPS, x86.XMM0, x86.XMM1, x86.XMM2)            // 3-operand VEX
+x86.inst_m_r(.MOV, x86.mem_base_only(x86.RSP), 8, x86.RAX)       // Memory destination
 x86.inst_r_m(.MOV, x86.RAX, x86.mem_base_disp(x86.RBP, -8), 8)   // Memory source
-x86.inst_rel(.JMP, label_id, 1)                                          // Relative branch
+x86.inst_rel(.JMP, label_id, 1)                                  // Relative branch
 ```
 
 ## Memory Operands
 
 ```odin
-x86.mem_base_only(x86.RAX)                                  // [RAX]
-x86.mem_base_disp(x86.RBP, -16)                // [RBP - 16]
-x86.mem_base_index(x86.RAX, x86.RCX, 4)                // [RAX + RCX*4]
+x86.mem_base_only(x86.RAX)                        // [RAX]
+x86.mem_base_disp(x86.RBP, -16)                   // [RBP - 16]
+x86.mem_base_index(x86.RAX, x86.RCX, 4)           // [RAX + RCX*4]
 x86.mem_base_index_disp(x86.RAX, x86.RCX, 8, 32)  // [RAX + RCX*8 + 32]
-x86.mem_rip_disp(0)                                // [RIP + disp]
+x86.mem_rip_disp(0)                               // [RIP + disp]
 ```
 
 ## Labels

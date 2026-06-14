@@ -21,6 +21,7 @@ REG_CP2D  :: 0x0500    // COP2 data register (GTE V*/MAC*/SXY*; VU vf*)
 REG_CP2C  :: 0x0600    // COP2 control register
 REG_HILO  :: 0x0700    // HI / LO multiply-divide accumulators
 REG_VFPU  :: 0x0800    // PSP Allegrex VFPU (matrix-organised)
+REG_MSA   :: 0x0900    // MIPS SIMD Architecture $w0-$w31 (128-bit vectors)
 
 NONE :: Register(0xFFFF)
 
@@ -188,3 +189,38 @@ cp2d_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
 cp2c_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
     return num < 32 ? Register(REG_CP2C | u16(num)) : NONE
 }
+
+msa_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
+    return num < 32 ? Register(REG_MSA | u16(num)) : NONE
+}
+
+// VFPU register builder. 7-bit hardware index (0..127); the high bit of
+// the byte (bit 7) is reserved for future use as an orientation flag if
+// needed. Callers requesting a VFPU.s/.p/.t/.q operand bake the format
+// into the mnemonic.
+vfpu_from_num :: #force_inline proc "contextless" (num: u8) -> Register {
+    return num < 128 ? Register(REG_VFPU | u16(num)) : NONE
+}
+
+reg_is_vfpu :: #force_inline proc "contextless" (r: Register) -> bool {
+    return reg_class(r) == REG_VFPU
+}
+
+// VFPU hardware-id accessor (7 bits vs the standard reg_hw's 5).
+reg_vfpu_hw :: #force_inline proc "contextless" (r: Register) -> u8 {
+    return u8(r) & 0x7F
+}
+
+reg_is_msa :: #force_inline proc "contextless" (r: Register) -> bool {
+    return reg_class(r) == REG_MSA
+}
+
+// MSA $w0..$w31 constants for ergonomic use.
+W0  :: Register(REG_MSA |  0); W1  :: Register(REG_MSA |  1); W2  :: Register(REG_MSA |  2); W3  :: Register(REG_MSA |  3)
+W4  :: Register(REG_MSA |  4); W5  :: Register(REG_MSA |  5); W6  :: Register(REG_MSA |  6); W7  :: Register(REG_MSA |  7)
+W8  :: Register(REG_MSA |  8); W9  :: Register(REG_MSA |  9); W10 :: Register(REG_MSA | 10); W11 :: Register(REG_MSA | 11)
+W12 :: Register(REG_MSA | 12); W13 :: Register(REG_MSA | 13); W14 :: Register(REG_MSA | 14); W15 :: Register(REG_MSA | 15)
+W16 :: Register(REG_MSA | 16); W17 :: Register(REG_MSA | 17); W18 :: Register(REG_MSA | 18); W19 :: Register(REG_MSA | 19)
+W20 :: Register(REG_MSA | 20); W21 :: Register(REG_MSA | 21); W22 :: Register(REG_MSA | 22); W23 :: Register(REG_MSA | 23)
+W24 :: Register(REG_MSA | 24); W25 :: Register(REG_MSA | 25); W26 :: Register(REG_MSA | 26); W27 :: Register(REG_MSA | 27)
+W28 :: Register(REG_MSA | 28); W29 :: Register(REG_MSA | 29); W30 :: Register(REG_MSA | 30); W31 :: Register(REG_MSA | 31)

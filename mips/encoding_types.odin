@@ -33,11 +33,12 @@ import "../isa"
 // (op=0x18, 0x19, 0x35, 0x37, 0x3F, ...) with their own layouts.
 
 // Re-exports from isa.
-Result          :: isa.Result
-Error           :: isa.Error
-Error_Code      :: isa.Error_Code
-Relocation      :: isa.Relocation
-Relocation_Type :: isa.Relocation_Type
+Result           :: isa.Result
+Error            :: isa.Error
+Error_Code       :: isa.Error_Code
+Label_Definition :: isa.Label_Definition
+LABEL_UNDEFINED  :: isa.LABEL_UNDEFINED
+// Relocation and Relocation_Type live in reloc.odin (per-arch by design).
 
 // Endianness flag (controls how the encoder serialises 32-bit words to bytes).
 // Console targets: PS1, PS2, PSP = LITTLE; N64 = BIG; "MIPS canonical" = BIG.
@@ -103,6 +104,10 @@ Operand_Type :: enum u8 {
     // VFPU registers (PSP) — single, pair, triple, quad
     VFPU_S, VFPU_P, VFPU_T, VFPU_Q,
     VFPU_M_P, VFPU_M_T, VFPU_M_Q,    // matrix forms
+
+    // MSA vector register (W0..W31). Format suffix (.B/.H/.W/.D) is baked
+    // into the mnemonic, so a single operand-type is enough at match time.
+    MSA_VEC,
 
     // Immediates
     IMM5,                // 5-bit shift amount or small literal
@@ -175,8 +180,61 @@ Operand_Encoding :: enum u8 {
     GTE_CV_BITS,   // bits 14-13
     GTE_LM_BIT,    // bit 10
 
-    // PSP VFPU placements (rough — refine when filling VFPU table)
+    // ---- PSP VFPU register slots ------------------------------------------
+    //
+    // VFPU registers use 7-bit IDs (0..127). The standard 3-operand layout:
+    //   bits 22:16 = vt   (7-bit register ID)
+    //   bits 14:8  = vs   (7-bit register ID)
+    //   bits  6:0  = vd   (7-bit register ID)
+    // The width-modifier bits (bit 15 + bit 7) are NOT operand-driven --
+    // they're baked into the form's static `bits` per the .s/.p/.t/.q
+    // mnemonic suffix, so:
+    //   .s = bit15=0, bit7=0
+    //   .p = bit15=0, bit7=1
+    //   .t = bit15=1, bit7=0
+    //   .q = bit15=1, bit7=1
     VFPU_VD, VFPU_VS, VFPU_VT,
+
+    // VFPU register for memory ops where the 7-bit ID is SPLIT:
+    //   bits 20:16 = vt[6:2]   (top 5 bits at the rt position)
+    //   bits  1:0  = vt[1:0]   (bottom 2 bits at the very low position)
+    // Used by LV.S / SV.S / LV.Q / SV.Q.
+    VFPU_VT_MEM,
+
+    // VFPU SP-style memory operand: base GPR at bits 25:21 + signed-16
+    // displacement at bits 15:2 (low 2 bits forced 0 = multiple of 4 for S,
+    // multiple of 16 for Q -- user responsible for alignment).
+    VFPU_OFFSET_BASE,
+
+    // VFPU prefix immediate: 20-bit prefix mask at bits 19:0 (VPFXS/T/D).
+    VFPU_PFX,
+
+    // VFPU constant selector / 5-bit immediate at bits 20:16 (VCST, VF2I*).
+    VFPU_CONST,
+
+    // VFPU 4-bit condition code at bits 3:0 (VCMP).
+    VFPU_COND4,
+
+    // VFPU 3-bit VCC selector at bits 18:16 (BVF / BVT / BVFL / BVTL).
+    VFPU_CC3,
+
+    // MSA 3R-format register slots:
+    //   wd at bits 10:6 (alias of RD/SHAMT bit positions)
+    //   ws at bits 15:11 (alias of RD)
+    //   wt at bits 20:16 (alias of RT)
+    WD, WS, WT,
+
+    // MSA element-index / immediate fields used by some forms (ELM/I5/BIT)
+    MSA_I5,        // 5-bit immediate at bits 20:16 (LDI/I5 forms)
+    MSA_S10,       // signed 10-bit displacement at bits 25:16 (MI10 load/store)
+    MSA_BIT5,      // bit position (5-bit) at bits 16:11 (BIT form)
+
+    // MSA memory operand: base GPR at bits 15:11 + signed 10-bit disp at 25:16,
+    // scaled by element size (1/2/4/8 for B/H/W/D).
+    MSA_OFFSET_BASE_B,
+    MSA_OFFSET_BASE_H,
+    MSA_OFFSET_BASE_W,
+    MSA_OFFSET_BASE_D,
 }
 
 // A single instruction encoding. `bits` holds the static pattern;

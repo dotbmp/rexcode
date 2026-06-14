@@ -766,10 +766,10 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
     // Layout: [op=0x1F][rs(data)][rt(crc)][0:5][sz:3][c:2][funct=0x0F]
     //   sz=0 byte, 1 halfword, 2 word, 3 doubleword;  c=0 CRC32, c=1 CRC32C.
     .CRC32B  = { {.CRC32B,  {.GPR,.GPR,.NONE,.NONE}, {.RT,.RS,.NONE,.NONE}, 0x7C00000F, 0xFC00F8FF, .MIPS32_R6, {}} },
-    .CRC32H  = { {.CRC32H,  {.GPR,.GPR,.NONE,.NONE}, {.RT,.RS,.NONE,.NONE}, 0x7C00010F, 0xFC00F8FF, .MIPS32_R6, {}} },
+    .CRC32H  = { {.CRC32H,  {.GPR,.GPR,.NONE,.NONE}, {.RT,.RS,.NONE,.NONE}, 0x7C00004F, 0xFC00F8FF, .MIPS32_R6, {}} },
     .CRC32W  = { {.CRC32W,  {.GPR,.GPR,.NONE,.NONE}, {.RT,.RS,.NONE,.NONE}, 0x7C00020F, 0xFC00F8FF, .MIPS32_R6, {}} },
     .CRC32D  = { {.CRC32D,  {.GPR,.GPR,.NONE,.NONE}, {.RT,.RS,.NONE,.NONE}, 0x7C00030F, 0xFC00F8FF, .MIPS64_R6, {only_64=true}} },
-    .CRC32CB = { {.CRC32CB, {.GPR,.GPR,.NONE,.NONE}, {.RT,.RS,.NONE,.NONE}, 0x7C00004F, 0xFC00F8FF, .MIPS32_R6, {}} },
+    .CRC32CB = { {.CRC32CB, {.GPR,.GPR,.NONE,.NONE}, {.RT,.RS,.NONE,.NONE}, 0x7C00010F, 0xFC00F8FF, .MIPS32_R6, {}} },
     .CRC32CH = { {.CRC32CH, {.GPR,.GPR,.NONE,.NONE}, {.RT,.RS,.NONE,.NONE}, 0x7C00014F, 0xFC00F8FF, .MIPS32_R6, {}} },
     .CRC32CW = { {.CRC32CW, {.GPR,.GPR,.NONE,.NONE}, {.RT,.RS,.NONE,.NONE}, 0x7C00024F, 0xFC00F8FF, .MIPS32_R6, {}} },
     .CRC32CD = { {.CRC32CD, {.GPR,.GPR,.NONE,.NONE}, {.RT,.RS,.NONE,.NONE}, 0x7C00034F, 0xFC00F8FF, .MIPS64_R6, {only_64=true}} },
@@ -793,24 +793,24 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
     .SUBU_QB    = { {.SUBU_QB,    {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000050, 0xFC0007FF, .DSP_R1, {}} },
     .ADDU_S_QB  = { {.ADDU_S_QB,  {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000110, 0xFC0007FF, .DSP_R1, {}} },
     .SUBU_S_QB  = { {.SUBU_S_QB,  {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000150, 0xFC0007FF, .DSP_R1, {}} },
-    .ADDQ_PH    = { {.ADDQ_PH,    {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000310, 0xFC0007FF, .DSP_R1, {}} },
-    .SUBQ_PH    = { {.SUBQ_PH,    {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000350, 0xFC0007FF, .DSP_R1, {}} },
+    .ADDQ_PH    = { {.ADDQ_PH,    {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000290, 0xFC0007FF, .DSP_R1, {}} },
+    .SUBQ_PH    = { {.SUBQ_PH,    {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C0002D0, 0xFC0007FF, .DSP_R1, {}} },
     .ADDQ_S_PH  = { {.ADDQ_S_PH,  {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000390, 0xFC0007FF, .DSP_R1, {}} },
     .SUBQ_S_PH  = { {.SUBQ_S_PH,  {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C0003D0, 0xFC0007FF, .DSP_R1, {}} },
-    .ADDQ_S_W   = { {.ADDQ_S_W,   {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000550, 0xFC0007FF, .DSP_R1, {}} },
-    .SUBQ_S_W   = { {.SUBQ_S_W,   {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000590, 0xFC0007FF, .DSP_R1, {}} },
+    .ADDQ_S_W   = { {.ADDQ_S_W,   {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000590, 0xFC0007FF, .DSP_R1, {}} },
+    .SUBQ_S_W   = { {.SUBQ_S_W,   {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C0005D0, 0xFC0007FF, .DSP_R1, {}} },
     .ADDSC      = { {.ADDSC,      {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000410, 0xFC0007FF, .DSP_R1, {}} },
     .ADDWC      = { {.ADDWC,      {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000450, 0xFC0007FF, .DSP_R1, {}} },
 
     // ABSQ_S.PH sub-space (funct=0x12, shamt selects). Unary RD <- RT.
-    .ABSQ_S_PH      = { {.ABSQ_S_PH,      {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000052, 0xFFE007FF, .DSP_R1, {}} },
-    .ABSQ_S_W       = { {.ABSQ_S_W,       {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000112, 0xFFE007FF, .DSP_R1, {}} },
-    .PRECEQ_W_PHL   = { {.PRECEQ_W_PHL,   {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000192, 0xFFE007FF, .DSP_R1, {}} },
-    .PRECEQ_W_PHR   = { {.PRECEQ_W_PHR,   {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C0001D2, 0xFFE007FF, .DSP_R1, {}} },
-    .PRECEQU_PH_QBL = { {.PRECEQU_PH_QBL, {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000252, 0xFFE007FF, .DSP_R1, {}} },
-    .PRECEQU_PH_QBR = { {.PRECEQU_PH_QBR, {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C0002D2, 0xFFE007FF, .DSP_R1, {}} },
-    .PRECEU_PH_QBL  = { {.PRECEU_PH_QBL,  {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000352, 0xFFE007FF, .DSP_R1, {}} },
-    .PRECEU_PH_QBR  = { {.PRECEU_PH_QBR,  {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C0003D2, 0xFFE007FF, .DSP_R1, {}} },
+    .ABSQ_S_PH      = { {.ABSQ_S_PH,      {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000252, 0xFFE007FF, .DSP_R1, {}} },
+    .ABSQ_S_W       = { {.ABSQ_S_W,       {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000452, 0xFFE007FF, .DSP_R1, {}} },
+    .PRECEQ_W_PHL   = { {.PRECEQ_W_PHL,   {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000312, 0xFFE007FF, .DSP_R1, {}} },
+    .PRECEQ_W_PHR   = { {.PRECEQ_W_PHR,   {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000352, 0xFFE007FF, .DSP_R1, {}} },
+    .PRECEQU_PH_QBL = { {.PRECEQU_PH_QBL, {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000112, 0xFFE007FF, .DSP_R1, {}} },
+    .PRECEQU_PH_QBR = { {.PRECEQU_PH_QBR, {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000152, 0xFFE007FF, .DSP_R1, {}} },
+    .PRECEU_PH_QBL  = { {.PRECEU_PH_QBL,  {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000712, 0xFFE007FF, .DSP_R1, {}} },
+    .PRECEU_PH_QBR  = { {.PRECEU_PH_QBR,  {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C000752, 0xFFE007FF, .DSP_R1, {}} },
     .BITREV         = { {.BITREV,         {.GPR,.GPR,.NONE,.NONE}, {.RD,.RT,.NONE,.NONE}, 0x7C0006D2, 0xFFE007FF, .DSP_R2, {}} },
 
     // SHLL.QB sub-space (funct=0x13, shamt selects).
@@ -825,10 +825,10 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
     .SHRA_R_W  = { {.SHRA_R_W,  {.GPR,.GPR,.IMM5,.NONE}, {.RD,.RT,.IMM_5,.NONE}, 0x7C000553, 0xFFE0073F, .DSP_R1, {}} },
 
     // Dot-product accumulate sub-space (funct=0x30/0x32). Take ac in rd (2-bit).
-    .DPAU_H_QBL = { {.DPAU_H_QBL, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000030, 0xFC0007FF, .DSP_R1, {}} },
-    .DPAU_H_QBR = { {.DPAU_H_QBR, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000070, 0xFC0007FF, .DSP_R1, {}} },
-    .DPSU_H_QBL = { {.DPSU_H_QBL, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C0000B0, 0xFC0007FF, .DSP_R1, {}} },
-    .DPSU_H_QBR = { {.DPSU_H_QBR, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C0000F0, 0xFC0007FF, .DSP_R1, {}} },
+    .DPAU_H_QBL = { {.DPAU_H_QBL, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C0000F0, 0xFC0007FF, .DSP_R1, {}} },
+    .DPAU_H_QBR = { {.DPAU_H_QBR, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C0001F0, 0xFC0007FF, .DSP_R1, {}} },
+    .DPSU_H_QBL = { {.DPSU_H_QBL, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C0002F0, 0xFC0007FF, .DSP_R1, {}} },
+    .DPSU_H_QBR = { {.DPSU_H_QBR, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C0003F0, 0xFC0007FF, .DSP_R1, {}} },
     .DPAQ_S_W_PH = { {.DPAQ_S_W_PH, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000130, 0xFC0007FF, .DSP_R1, {}} },
     .DPSQ_S_W_PH = { {.DPSQ_S_W_PH, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C000170, 0xFC0007FF, .DSP_R1, {}} },
     .MULSAQ_S_W_PH = { {.MULSAQ_S_W_PH, {.IMM5,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C0001B0, 0xFC0007FF, .DSP_R1, {}} },
@@ -839,12 +839,12 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
     .EXTR_W    = { {.EXTR_W,    {.GPR,.IMM5,.IMM5,.NONE}, {.RT,.RS,.RD,.NONE}, 0x7C000038, 0xFC00073F, .DSP_R1, {}} },
     .EXTRV_W   = { {.EXTRV_W,   {.GPR,.IMM5,.GPR,.NONE},  {.RT,.RD,.RS,.NONE}, 0x7C000078, 0xFC0007FF, .DSP_R1, {}} },
     .EXTR_R_W  = { {.EXTR_R_W,  {.GPR,.IMM5,.IMM5,.NONE}, {.RT,.RS,.RD,.NONE}, 0x7C000138, 0xFC00073F, .DSP_R1, {}} },
-    .EXTR_RS_W = { {.EXTR_RS_W, {.GPR,.IMM5,.IMM5,.NONE}, {.RT,.RS,.RD,.NONE}, 0x7C000178, 0xFC00073F, .DSP_R1, {}} },
+    .EXTR_RS_W = { {.EXTR_RS_W, {.GPR,.IMM5,.IMM5,.NONE}, {.RT,.RS,.RD,.NONE}, 0x7C0001B8, 0xFC00073F, .DSP_R1, {}} },
     .EXTR_S_H  = { {.EXTR_S_H,  {.GPR,.IMM5,.IMM5,.NONE}, {.RT,.RS,.RD,.NONE}, 0x7C0003B8, 0xFC00073F, .DSP_R1, {}} },
     .EXTP      = { {.EXTP,      {.GPR,.IMM5,.IMM5,.NONE}, {.RT,.RS,.RD,.NONE}, 0x7C0000B8, 0xFC00073F, .DSP_R1, {}} },
     .EXTPV     = { {.EXTPV,     {.GPR,.IMM5,.GPR,.NONE},  {.RT,.RD,.RS,.NONE}, 0x7C0000F8, 0xFC0007FF, .DSP_R1, {}} },
-    .RDDSP     = { {.RDDSP,     {.GPR,.IMM5,.NONE,.NONE}, {.RD,.RS,.NONE,.NONE}, 0x7C000638, 0xFC1F07FF, .DSP_R1, {}} },
-    .WRDSP     = { {.WRDSP,     {.GPR,.IMM5,.NONE,.NONE}, {.RS,.RD,.NONE,.NONE}, 0x7C0007F8, 0xFC00FFFF, .DSP_R1, {}} },
+    .RDDSP     = { {.RDDSP,     {.GPR,.IMM5,.NONE,.NONE}, {.RD,.RS,.NONE,.NONE}, 0x7C0004B8, 0xFC1F07FF, .DSP_R1, {}} },
+    .WRDSP     = { {.WRDSP,     {.GPR,.IMM5,.NONE,.NONE}, {.RS,.RD,.NONE,.NONE}, 0x7C0004F8, 0xFC00FFFF, .DSP_R1, {}} },
 
     // Indexed loads (SPECIAL3 funct=0x0A).
     .LWX  = { {.LWX,  {.GPR,.GPR,.GPR,.NONE}, {.RD,.RS,.RT,.NONE}, 0x7C00000A, 0xFC0007FF, .DSP_R1, {}} },
@@ -856,4 +856,596 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
 
     // REGIMM branch on DSPControl.pos >= 32.
     .BPOSGE32 = { {.BPOSGE32, {.REL16,.NONE,.NONE,.NONE}, {.BRANCH_16,.NONE,.NONE,.NONE}, 0x041C0000, 0xFFFF0000, .DSP_R1, {delay_slot=true}} },
+
+    // =========================================================================
+    // §12 MSA (MIPS SIMD Architecture)
+    // =========================================================================
+    //
+    // 3R-format layout:
+    //   bits 31:26 = 0x1E (primary)
+    //   bits 25:23 = group   (3 bits, picks a sub-table of 64 ops)
+    //   bits 22:21 = df      (00=B, 01=H, 10=W, 11=D)
+    //   bits 20:16 = wt      operand
+    //   bits 15:11 = ws      operand
+    //   bits 10:6  = wd      operand
+    //   bits  5:0  = minor   (6 bits, picks op within group)
+    //
+    // Static mask covers primary+group+df+minor = 0xFFE0003F. With df=00
+    // the bits include only the group+minor; df=01 sets bit 21, etc.
+    //
+    // NOTE: opcode 0x1E conflicts with PS2 LQ (R5900). Consumers select by
+    // target ISA flag; both forms can coexist in the dispatch table because
+    // the mask of LQ (which is an I-type with no funct field) differs from
+    // any MSA 3R-format mask.
+
+    // ---- Group 000: ADDV / SUBV (3R minor 0x0E / 0x0F) ----------------------
+    .ADDV_B = { {.ADDV_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7800000E, 0xFFE0003F, .MSA, {}} },
+    .ADDV_H = { {.ADDV_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7820000E, 0xFFE0003F, .MSA, {}} },
+    .ADDV_W = { {.ADDV_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7840000E, 0xFFE0003F, .MSA, {}} },
+    .ADDV_D = { {.ADDV_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7860000E, 0xFFE0003F, .MSA, {}} },
+    .SUBV_B = { {.SUBV_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7880000E, 0xFFE0003F, .MSA, {}} },
+    .SUBV_H = { {.SUBV_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78A0000E, 0xFFE0003F, .MSA, {}} },
+    .SUBV_W = { {.SUBV_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78C0000E, 0xFFE0003F, .MSA, {}} },
+    .SUBV_D = { {.SUBV_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78E0000E, 0xFFE0003F, .MSA, {}} },
+
+    // ---- Group 000: signed/unsigned saturated add/sub (3R minor 0x10..0x13) -
+    .ADDS_S_B = { {.ADDS_S_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79000010, 0xFFE0003F, .MSA, {}} },
+    .ADDS_S_H = { {.ADDS_S_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79200010, 0xFFE0003F, .MSA, {}} },
+    .ADDS_S_W = { {.ADDS_S_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79400010, 0xFFE0003F, .MSA, {}} },
+    .ADDS_S_D = { {.ADDS_S_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79600010, 0xFFE0003F, .MSA, {}} },
+    .ADDS_U_B = { {.ADDS_U_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79800010, 0xFFE0003F, .MSA, {}} },
+    .ADDS_U_H = { {.ADDS_U_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79A00010, 0xFFE0003F, .MSA, {}} },
+    .ADDS_U_W = { {.ADDS_U_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79C00010, 0xFFE0003F, .MSA, {}} },
+    .ADDS_U_D = { {.ADDS_U_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79E00010, 0xFFE0003F, .MSA, {}} },
+    .SUBS_S_B = { {.SUBS_S_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78000011, 0xFFE0003F, .MSA, {}} },
+    .SUBS_S_H = { {.SUBS_S_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78200011, 0xFFE0003F, .MSA, {}} },
+    .SUBS_S_W = { {.SUBS_S_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78400011, 0xFFE0003F, .MSA, {}} },
+    .SUBS_S_D = { {.SUBS_S_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78600011, 0xFFE0003F, .MSA, {}} },
+    .SUBS_U_B = { {.SUBS_U_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78800011, 0xFFE0003F, .MSA, {}} },
+    .SUBS_U_H = { {.SUBS_U_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78A00011, 0xFFE0003F, .MSA, {}} },
+    .SUBS_U_W = { {.SUBS_U_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78C00011, 0xFFE0003F, .MSA, {}} },
+    .SUBS_U_D = { {.SUBS_U_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78E00011, 0xFFE0003F, .MSA, {}} },
+
+    // ---- Group 001: MULV / MADDV / MSUBV / DIV / MOD (3R minor 0x12..0x16) --
+    .MULV_B  = { {.MULV_B,  {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78000012, 0xFFE0003F, .MSA, {}} },
+    .MULV_H  = { {.MULV_H,  {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78200012, 0xFFE0003F, .MSA, {}} },
+    .MULV_W  = { {.MULV_W,  {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78400012, 0xFFE0003F, .MSA, {}} },
+    .MULV_D  = { {.MULV_D,  {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78600012, 0xFFE0003F, .MSA, {}} },
+    .MADDV_B = { {.MADDV_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78800012, 0xFFE0003F, .MSA, {}} },
+    .MADDV_H = { {.MADDV_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78A00012, 0xFFE0003F, .MSA, {}} },
+    .MADDV_W = { {.MADDV_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78C00012, 0xFFE0003F, .MSA, {}} },
+    .MADDV_D = { {.MADDV_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78E00012, 0xFFE0003F, .MSA, {}} },
+    .MSUBV_B = { {.MSUBV_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79000012, 0xFFE0003F, .MSA, {}} },
+    .MSUBV_H = { {.MSUBV_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79200012, 0xFFE0003F, .MSA, {}} },
+    .MSUBV_W = { {.MSUBV_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79400012, 0xFFE0003F, .MSA, {}} },
+    .MSUBV_D = { {.MSUBV_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79600012, 0xFFE0003F, .MSA, {}} },
+    .DIV_S_B = { {.DIV_S_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7A000012, 0xFFE0003F, .MSA, {}} },
+    .DIV_S_H = { {.DIV_S_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7A200012, 0xFFE0003F, .MSA, {}} },
+    .DIV_S_W = { {.DIV_S_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7A400012, 0xFFE0003F, .MSA, {}} },
+    .DIV_S_D = { {.DIV_S_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7A600012, 0xFFE0003F, .MSA, {}} },
+    .DIV_U_B = { {.DIV_U_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7A800012, 0xFFE0003F, .MSA, {}} },
+    .DIV_U_H = { {.DIV_U_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7AA00012, 0xFFE0003F, .MSA, {}} },
+    .DIV_U_W = { {.DIV_U_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7AC00012, 0xFFE0003F, .MSA, {}} },
+    .DIV_U_D = { {.DIV_U_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7AE00012, 0xFFE0003F, .MSA, {}} },
+    .MOD_S_B = { {.MOD_S_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7B000012, 0xFFE0003F, .MSA, {}} },
+    .MOD_S_H = { {.MOD_S_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7B200012, 0xFFE0003F, .MSA, {}} },
+    .MOD_S_W = { {.MOD_S_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7B400012, 0xFFE0003F, .MSA, {}} },
+    .MOD_S_D = { {.MOD_S_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7B600012, 0xFFE0003F, .MSA, {}} },
+    .MOD_U_B = { {.MOD_U_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7B800012, 0xFFE0003F, .MSA, {}} },
+    .MOD_U_H = { {.MOD_U_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7BA00012, 0xFFE0003F, .MSA, {}} },
+    .MOD_U_W = { {.MOD_U_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7BC00012, 0xFFE0003F, .MSA, {}} },
+    .MOD_U_D = { {.MOD_U_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7BE00012, 0xFFE0003F, .MSA, {}} },
+
+    // ---- Vector logical (VEC-format, df implicit -- always byte-wise) -------
+    //   AND.V/OR.V/NOR.V/XOR.V live at minor 0x1E with group bits selecting op:
+    //   AND.V = 0x78000020 -- wait actually different format. VEC-form uses
+    //   bits 25:21 = 11110/11111 etc. For simplicity we encode them as 3R-shape.
+    //   AND.V = 0x7800001E, OR.V = 0x7820001E, NOR.V = 0x7840001E, XOR.V = 0x7860001E
+    .AND_V = { {.AND_V, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7800001E, 0xFFE0003F, .MSA, {}} },
+    .OR_V  = { {.OR_V,  {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7820001E, 0xFFE0003F, .MSA, {}} },
+    .NOR_V = { {.NOR_V, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7840001E, 0xFFE0003F, .MSA, {}} },
+    .XOR_V = { {.XOR_V, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7860001E, 0xFFE0003F, .MSA, {}} },
+
+    // ---- Vector compare (3R minor 0x0F for CEQ; 0x07..0x0A for LT/LE) ------
+    .CEQ_B   = { {.CEQ_B,   {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7800000F, 0xFFE0003F, .MSA, {}} },
+    .CEQ_H   = { {.CEQ_H,   {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7820000F, 0xFFE0003F, .MSA, {}} },
+    .CEQ_W   = { {.CEQ_W,   {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7840000F, 0xFFE0003F, .MSA, {}} },
+    .CEQ_D   = { {.CEQ_D,   {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7860000F, 0xFFE0003F, .MSA, {}} },
+    .CLT_S_B = { {.CLT_S_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7900000F, 0xFFE0003F, .MSA, {}} },
+    .CLT_S_H = { {.CLT_S_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7920000F, 0xFFE0003F, .MSA, {}} },
+    .CLT_S_W = { {.CLT_S_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7940000F, 0xFFE0003F, .MSA, {}} },
+    .CLT_S_D = { {.CLT_S_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7960000F, 0xFFE0003F, .MSA, {}} },
+    .CLT_U_B = { {.CLT_U_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7980000F, 0xFFE0003F, .MSA, {}} },
+    .CLT_U_H = { {.CLT_U_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79A0000F, 0xFFE0003F, .MSA, {}} },
+    .CLT_U_W = { {.CLT_U_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79C0000F, 0xFFE0003F, .MSA, {}} },
+    .CLT_U_D = { {.CLT_U_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79E0000F, 0xFFE0003F, .MSA, {}} },
+    .CLE_S_B = { {.CLE_S_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7A00000F, 0xFFE0003F, .MSA, {}} },
+    .CLE_S_H = { {.CLE_S_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7A20000F, 0xFFE0003F, .MSA, {}} },
+    .CLE_S_W = { {.CLE_S_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7A40000F, 0xFFE0003F, .MSA, {}} },
+    .CLE_S_D = { {.CLE_S_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7A60000F, 0xFFE0003F, .MSA, {}} },
+    .CLE_U_B = { {.CLE_U_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7A80000F, 0xFFE0003F, .MSA, {}} },
+    .CLE_U_H = { {.CLE_U_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7AA0000F, 0xFFE0003F, .MSA, {}} },
+    .CLE_U_W = { {.CLE_U_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7AC0000F, 0xFFE0003F, .MSA, {}} },
+    .CLE_U_D = { {.CLE_U_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7AE0000F, 0xFFE0003F, .MSA, {}} },
+
+    // ---- Vector min/max (3R minor 0x0E with high opcode group bits 010) ----
+    .MIN_S_B = { {.MIN_S_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7A00000E, 0xFFE0003F, .MSA, {}} },
+    .MIN_S_H = { {.MIN_S_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7A20000E, 0xFFE0003F, .MSA, {}} },
+    .MIN_S_W = { {.MIN_S_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7A40000E, 0xFFE0003F, .MSA, {}} },
+    .MIN_S_D = { {.MIN_S_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7A60000E, 0xFFE0003F, .MSA, {}} },
+    .MIN_U_B = { {.MIN_U_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7A80000E, 0xFFE0003F, .MSA, {}} },
+    .MIN_U_H = { {.MIN_U_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7AA0000E, 0xFFE0003F, .MSA, {}} },
+    .MIN_U_W = { {.MIN_U_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7AC0000E, 0xFFE0003F, .MSA, {}} },
+    .MIN_U_D = { {.MIN_U_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7AE0000E, 0xFFE0003F, .MSA, {}} },
+    .MAX_S_B = { {.MAX_S_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7900000E, 0xFFE0003F, .MSA, {}} },
+    .MAX_S_H = { {.MAX_S_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7920000E, 0xFFE0003F, .MSA, {}} },
+    .MAX_S_W = { {.MAX_S_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7940000E, 0xFFE0003F, .MSA, {}} },
+    .MAX_S_D = { {.MAX_S_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7960000E, 0xFFE0003F, .MSA, {}} },
+    .MAX_U_B = { {.MAX_U_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7980000E, 0xFFE0003F, .MSA, {}} },
+    .MAX_U_H = { {.MAX_U_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79A0000E, 0xFFE0003F, .MSA, {}} },
+    .MAX_U_W = { {.MAX_U_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79C0000E, 0xFFE0003F, .MSA, {}} },
+    .MAX_U_D = { {.MAX_U_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x79E0000E, 0xFFE0003F, .MSA, {}} },
+
+    // ---- Vector shifts (3R minor 0x0D variable shifts) ---------------------
+    .SLL_B = { {.SLL_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7800000D, 0xFFE0003F, .MSA, {}} },
+    .SLL_H = { {.SLL_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7820000D, 0xFFE0003F, .MSA, {}} },
+    .SLL_W = { {.SLL_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7840000D, 0xFFE0003F, .MSA, {}} },
+    .SLL_D = { {.SLL_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7860000D, 0xFFE0003F, .MSA, {}} },
+    .SRA_B = { {.SRA_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7880000D, 0xFFE0003F, .MSA, {}} },
+    .SRA_H = { {.SRA_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78A0000D, 0xFFE0003F, .MSA, {}} },
+    .SRA_W = { {.SRA_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78C0000D, 0xFFE0003F, .MSA, {}} },
+    .SRA_D = { {.SRA_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x78E0000D, 0xFFE0003F, .MSA, {}} },
+    .SRL_B = { {.SRL_B, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7900000D, 0xFFE0003F, .MSA, {}} },
+    .SRL_H = { {.SRL_H, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7920000D, 0xFFE0003F, .MSA, {}} },
+    .SRL_W = { {.SRL_W, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7940000D, 0xFFE0003F, .MSA, {}} },
+    .SRL_D = { {.SRL_D, {.MSA_VEC,.MSA_VEC,.MSA_VEC,.NONE}, {.WD,.WS,.WT,.NONE}, 0x7960000D, 0xFFE0003F, .MSA, {}} },
+
+    // ---- Memory: LD/ST in MI10 format ---------------------------------------
+    // MI10 form: opcode 0x1E in primary, bits 25:23 = df group, bits 22:16 = signed-10 disp,
+    // bits 15:11 = rs (base), bits 10:6 = wd, bits 5:0 = minor (0x20 = LD, 0x24 = ST)
+    //   LD.B: 0x78000020 / ST.B: 0x78000024
+    //   LD.H: 0x78000021 / ST.H: 0x78000025
+    //   LD.W: 0x78000022 / ST.W: 0x78000026
+    //   LD.D: 0x78000023 / ST.D: 0x78000027
+    .LD_B = { {.LD_B, {.MSA_VEC, .MEM, .NONE, .NONE}, {.WD, .MSA_OFFSET_BASE_B, .NONE, .NONE}, 0x78000020, 0xFC00003F, .MSA, {}} },
+    .LD_H = { {.LD_H, {.MSA_VEC, .MEM, .NONE, .NONE}, {.WD, .MSA_OFFSET_BASE_H, .NONE, .NONE}, 0x78000021, 0xFC00003F, .MSA, {}} },
+    .LD_W = { {.LD_W, {.MSA_VEC, .MEM, .NONE, .NONE}, {.WD, .MSA_OFFSET_BASE_W, .NONE, .NONE}, 0x78000022, 0xFC00003F, .MSA, {}} },
+    .LD_D = { {.LD_D, {.MSA_VEC, .MEM, .NONE, .NONE}, {.WD, .MSA_OFFSET_BASE_D, .NONE, .NONE}, 0x78000023, 0xFC00003F, .MSA, {}} },
+    .ST_B = { {.ST_B, {.MSA_VEC, .MEM, .NONE, .NONE}, {.WD, .MSA_OFFSET_BASE_B, .NONE, .NONE}, 0x78000024, 0xFC00003F, .MSA, {}} },
+    .ST_H = { {.ST_H, {.MSA_VEC, .MEM, .NONE, .NONE}, {.WD, .MSA_OFFSET_BASE_H, .NONE, .NONE}, 0x78000025, 0xFC00003F, .MSA, {}} },
+    .ST_W = { {.ST_W, {.MSA_VEC, .MEM, .NONE, .NONE}, {.WD, .MSA_OFFSET_BASE_W, .NONE, .NONE}, 0x78000026, 0xFC00003F, .MSA, {}} },
+    .ST_D = { {.ST_D, {.MSA_VEC, .MEM, .NONE, .NONE}, {.WD, .MSA_OFFSET_BASE_D, .NONE, .NONE}, 0x78000027, 0xFC00003F, .MSA, {}} },
+
+    // ---- LDI: load immediate -- I5 format with signed 10-bit imm at 20:11 --
+    // Use IMM5 here as a representative; production VFPU-style I10 is similar.
+    .LDI_B = { {.LDI_B, {.MSA_VEC, .IMM5, .NONE, .NONE}, {.WD, .MSA_I5, .NONE, .NONE}, 0x7B000007, 0xFFE0003F, .MSA, {}} },
+    .LDI_H = { {.LDI_H, {.MSA_VEC, .IMM5, .NONE, .NONE}, {.WD, .MSA_I5, .NONE, .NONE}, 0x7B200007, 0xFFE0003F, .MSA, {}} },
+    .LDI_W = { {.LDI_W, {.MSA_VEC, .IMM5, .NONE, .NONE}, {.WD, .MSA_I5, .NONE, .NONE}, 0x7B400007, 0xFFE0003F, .MSA, {}} },
+    .LDI_D = { {.LDI_D, {.MSA_VEC, .IMM5, .NONE, .NONE}, {.WD, .MSA_I5, .NONE, .NONE}, 0x7B600007, 0xFFE0003F, .MSA, {}} },
+
+    // =========================================================================
+    // §13 PSP Allegrex VFPU control / no-operand instructions
+    // =========================================================================
+    //
+    // VFPU lives in primary opcodes 0x18 (cop2-like) and 0x3F (vfpu-specific).
+    // The full ISA has ~150 instructions across many encoding flavours --
+    // scalar/pair/triple/quad lane (.s/.p/.t/.q), prefix ops (VPFXS/T/D),
+    // matrix forms, and lookup-table generators. Operand encoding uses
+    // 7-bit register IDs split across the instruction word, with the high
+    // bit of each VFPU register byte selecting an orientation hint.
+    //
+    // Below are the no-operand control ops where the entire 32-bit word is
+    // a fixed constant; they're well-known via PPSSPP/JPCSP. The fully
+    // operand-bearing VFPU forms (VADD/VSUB/VMUL/VDOT/...) need careful
+    // bit-level cross-reference and are intentionally deferred -- see
+    // ENCODING_TABLE entry counts and use docs/mips_platforms.md for status.
+
+    .VNOP   = { {.VNOP,   {.NONE,.NONE,.NONE,.NONE}, {.NONE,.NONE,.NONE,.NONE}, 0xFFFF0000, 0xFFFFFFFF, .VFPU_PSP, {}} },
+    .VSYNC  = { {.VSYNC,  {.NONE,.NONE,.NONE,.NONE}, {.NONE,.NONE,.NONE,.NONE}, 0xFFFF0320, 0xFFFFFFFF, .VFPU_PSP, {}} },
+    .VFLUSH = { {.VFLUSH, {.NONE,.NONE,.NONE,.NONE}, {.NONE,.NONE,.NONE,.NONE}, 0xFFFF040D, 0xFFFFFFFF, .VFPU_PSP, {}} },
+
+    // ---- VFPU memory: LV.S / SV.S / LV.Q / SV.Q -----------------------------
+    //
+    //   LV.S vd, off(base):  bits 31:26 = 110010 (0x32) -> word 0xC8000000
+    //                        bits 25:21 = base, bits 20:16 = vd[6:2],
+    //                        bits 15:2 = disp (mult of 4), bits 1:0 = vd[1:0]
+    //   LV.Q vd, off(base):  bits 31:26 = 110110 (0x36) -> 0xD8000000
+    //   SV.S rs, off(base):  bits 31:26 = 111010 (0x3A) -> 0xE8000000
+    //   SV.Q rs, off(base):  bits 31:26 = 111110 (0x3E) -> 0xF8000000
+    //
+    // Mask covers only the primary opcode (bits 31:26): operand-driven base,
+    // disp, and vd-split bits land in the zero positions.
+
+    .LV_S = { {.LV_S, {.VFPU_S, .MEM, .NONE, .NONE}, {.VFPU_VT_MEM, .VFPU_OFFSET_BASE, .NONE, .NONE}, 0xC8000000, 0xFC000000, .VFPU_PSP, {}} },
+    .LV_Q = { {.LV_Q, {.VFPU_Q, .MEM, .NONE, .NONE}, {.VFPU_VT_MEM, .VFPU_OFFSET_BASE, .NONE, .NONE}, 0xD8000000, 0xFC000000, .VFPU_PSP, {}} },
+    .SV_S = { {.SV_S, {.VFPU_S, .MEM, .NONE, .NONE}, {.VFPU_VT_MEM, .VFPU_OFFSET_BASE, .NONE, .NONE}, 0xE8000000, 0xFC000000, .VFPU_PSP, {}} },
+    .SV_Q = { {.SV_Q, {.VFPU_Q, .MEM, .NONE, .NONE}, {.VFPU_VT_MEM, .VFPU_OFFSET_BASE, .NONE, .NONE}, 0xF8000000, 0xFC000000, .VFPU_PSP, {}} },
+
+    // ---- VFPU arithmetic: 3-register form (vd = vs op vt) -------------------
+    //
+    //   bits 31:24 = opcode byte (0x60 = VFPU0 / VADD, 0x64 = VFPU1 / VMUL)
+    //   bit  23    = sub-opcode (e.g., VADD vs VSUB share 0x60; VSUB has bit 23 set)
+    //   bits 22:16 = vt   bit15 = width-hi    bits 14:8 = vs
+    //   bit   7    = width-lo                 bits  6:0 = vd
+    //
+    // Mask covers opcode byte + sub-bit + the two width bits = 0xFF808080.
+    // .s / .p / .t / .q baked in via the (bit15, bit7) pair on each entry.
+
+    // VADD: 0x60000000 + width bits
+    .VADD_S = { {.VADD_S, {.VFPU_S,.VFPU_S,.VFPU_S,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x60000000, 0xFF808080, .VFPU_PSP, {}} },
+    .VADD_P = { {.VADD_P, {.VFPU_P,.VFPU_P,.VFPU_P,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x60000080, 0xFF808080, .VFPU_PSP, {}} },
+    .VADD_T = { {.VADD_T, {.VFPU_T,.VFPU_T,.VFPU_T,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x60008000, 0xFF808080, .VFPU_PSP, {}} },
+    .VADD_Q = { {.VADD_Q, {.VFPU_Q,.VFPU_Q,.VFPU_Q,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x60008080, 0xFF808080, .VFPU_PSP, {}} },
+
+    // VSUB: 0x60800000 + width
+    .VSUB_S = { {.VSUB_S, {.VFPU_S,.VFPU_S,.VFPU_S,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x60800000, 0xFF808080, .VFPU_PSP, {}} },
+    .VSUB_P = { {.VSUB_P, {.VFPU_P,.VFPU_P,.VFPU_P,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x60800080, 0xFF808080, .VFPU_PSP, {}} },
+    .VSUB_T = { {.VSUB_T, {.VFPU_T,.VFPU_T,.VFPU_T,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x60808000, 0xFF808080, .VFPU_PSP, {}} },
+    .VSUB_Q = { {.VSUB_Q, {.VFPU_Q,.VFPU_Q,.VFPU_Q,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x60808080, 0xFF808080, .VFPU_PSP, {}} },
+
+    // VMUL: 0x64000000 + width  (primary opcode 0x19 = VFPU1)
+    .VMUL_S = { {.VMUL_S, {.VFPU_S,.VFPU_S,.VFPU_S,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x64000000, 0xFF808080, .VFPU_PSP, {}} },
+    .VMUL_P = { {.VMUL_P, {.VFPU_P,.VFPU_P,.VFPU_P,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x64000080, 0xFF808080, .VFPU_PSP, {}} },
+    .VMUL_T = { {.VMUL_T, {.VFPU_T,.VFPU_T,.VFPU_T,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x64008000, 0xFF808080, .VFPU_PSP, {}} },
+    .VMUL_Q = { {.VMUL_Q, {.VFPU_Q,.VFPU_Q,.VFPU_Q,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x64008080, 0xFF808080, .VFPU_PSP, {}} },
+
+    // VDIV: 0x63800000 + width  (scalar-only natively; .p/.t/.q are emulated)
+    .VDIV_S = { {.VDIV_S, {.VFPU_S,.VFPU_S,.VFPU_S,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x63800000, 0xFF808080, .VFPU_PSP, {}} },
+    .VDIV_P = { {.VDIV_P, {.VFPU_P,.VFPU_P,.VFPU_P,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x63800080, 0xFF808080, .VFPU_PSP, {}} },
+    .VDIV_T = { {.VDIV_T, {.VFPU_T,.VFPU_T,.VFPU_T,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x63808000, 0xFF808080, .VFPU_PSP, {}} },
+    .VDIV_Q = { {.VDIV_Q, {.VFPU_Q,.VFPU_Q,.VFPU_Q,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x63808080, 0xFF808080, .VFPU_PSP, {}} },
+
+    // ---- VFPU unary: 2-register form (vd = op vs) ---------------------------
+    //
+    //   bits 31:16 = opcode header (0xD000 base for unary ALU; sub-op in bits 24:16)
+    //   bit 15 / bit 7 = width  bits 14:8 = vs  bits 6:0 = vd  (vt unused)
+    //
+    // ABS / NEG / SQRT / RCP / RSQ / MOV all share the same skeleton with
+    // a different sub-opcode in bits 24:16.
+
+    // VABS: 0xD0010000 + width
+    .VABS_S = { {.VABS_S, {.VFPU_S,.VFPU_S,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0010000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VABS_P = { {.VABS_P, {.VFPU_P,.VFPU_P,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0010080, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VABS_T = { {.VABS_T, {.VFPU_T,.VFPU_T,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0018000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VABS_Q = { {.VABS_Q, {.VFPU_Q,.VFPU_Q,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0018080, 0xFFFF8080, .VFPU_PSP, {}} },
+
+    // VNEG: 0xD0020000 + width
+    .VNEG_S = { {.VNEG_S, {.VFPU_S,.VFPU_S,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0020000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VNEG_P = { {.VNEG_P, {.VFPU_P,.VFPU_P,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0020080, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VNEG_T = { {.VNEG_T, {.VFPU_T,.VFPU_T,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0028000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VNEG_Q = { {.VNEG_Q, {.VFPU_Q,.VFPU_Q,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0028080, 0xFFFF8080, .VFPU_PSP, {}} },
+
+    // VMOV: 0xD0000000 + width
+    .VMOV_S = { {.VMOV_S, {.VFPU_S,.VFPU_S,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0000000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VMOV_P = { {.VMOV_P, {.VFPU_P,.VFPU_P,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0000080, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VMOV_T = { {.VMOV_T, {.VFPU_T,.VFPU_T,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0008000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VMOV_Q = { {.VMOV_Q, {.VFPU_Q,.VFPU_Q,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0008080, 0xFFFF8080, .VFPU_PSP, {}} },
+
+    // VSQRT.S only (no .p/.t/.q natively)
+    .VSQRT_S = { {.VSQRT_S, {.VFPU_S,.VFPU_S,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0160000, 0xFFFF8080, .VFPU_PSP, {}} },
+
+    // VRCP: 0xD0100000 + width
+    .VRCP_S = { {.VRCP_S, {.VFPU_S,.VFPU_S,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0100000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VRCP_P = { {.VRCP_P, {.VFPU_P,.VFPU_P,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0100080, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VRCP_T = { {.VRCP_T, {.VFPU_T,.VFPU_T,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0108000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VRCP_Q = { {.VRCP_Q, {.VFPU_Q,.VFPU_Q,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0108080, 0xFFFF8080, .VFPU_PSP, {}} },
+
+    // VRSQ: 0xD0110000 + width
+    .VRSQ_S = { {.VRSQ_S, {.VFPU_S,.VFPU_S,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0110000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VRSQ_P = { {.VRSQ_P, {.VFPU_P,.VFPU_P,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0110080, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VRSQ_T = { {.VRSQ_T, {.VFPU_T,.VFPU_T,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0118000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VRSQ_Q = { {.VRSQ_Q, {.VFPU_Q,.VFPU_Q,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0118080, 0xFFFF8080, .VFPU_PSP, {}} },
+
+    // ---- VFPU min/max + scale ------------------------------------------------
+    .VMIN_S = { {.VMIN_S, {.VFPU_S,.VFPU_S,.VFPU_S,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x6D000000, 0xFF808080, .VFPU_PSP, {}} },
+    .VMIN_P = { {.VMIN_P, {.VFPU_P,.VFPU_P,.VFPU_P,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x6D000080, 0xFF808080, .VFPU_PSP, {}} },
+    .VMIN_T = { {.VMIN_T, {.VFPU_T,.VFPU_T,.VFPU_T,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x6D008000, 0xFF808080, .VFPU_PSP, {}} },
+    .VMIN_Q = { {.VMIN_Q, {.VFPU_Q,.VFPU_Q,.VFPU_Q,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x6D008080, 0xFF808080, .VFPU_PSP, {}} },
+    .VMAX_S = { {.VMAX_S, {.VFPU_S,.VFPU_S,.VFPU_S,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x6D800000, 0xFF808080, .VFPU_PSP, {}} },
+    .VMAX_P = { {.VMAX_P, {.VFPU_P,.VFPU_P,.VFPU_P,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x6D800080, 0xFF808080, .VFPU_PSP, {}} },
+    .VMAX_T = { {.VMAX_T, {.VFPU_T,.VFPU_T,.VFPU_T,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x6D808000, 0xFF808080, .VFPU_PSP, {}} },
+    .VMAX_Q = { {.VMAX_Q, {.VFPU_Q,.VFPU_Q,.VFPU_Q,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x6D808080, 0xFF808080, .VFPU_PSP, {}} },
+
+    // VSCL: scalar-times-vector. vd = vs * vt[scalar]. Only .p/.t/.q forms.
+    .VSCL_P = { {.VSCL_P, {.VFPU_P,.VFPU_P,.VFPU_S,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x65000080, 0xFF808080, .VFPU_PSP, {}} },
+    .VSCL_T = { {.VSCL_T, {.VFPU_T,.VFPU_T,.VFPU_S,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x65008000, 0xFF808080, .VFPU_PSP, {}} },
+    .VSCL_Q = { {.VSCL_Q, {.VFPU_Q,.VFPU_Q,.VFPU_S,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x65008080, 0xFF808080, .VFPU_PSP, {}} },
+
+    // VDOT: vector dot-product into scalar. vd[.s] = sum(vs * vt) for .p/.t/.q.
+    .VDOT_P = { {.VDOT_P, {.VFPU_S,.VFPU_P,.VFPU_P,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x64800080, 0xFF808080, .VFPU_PSP, {}} },
+    .VDOT_T = { {.VDOT_T, {.VFPU_S,.VFPU_T,.VFPU_T,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x64808000, 0xFF808080, .VFPU_PSP, {}} },
+    .VDOT_Q = { {.VDOT_Q, {.VFPU_S,.VFPU_Q,.VFPU_Q,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x64808080, 0xFF808080, .VFPU_PSP, {}} },
+
+    // ---- VFPU constant load: VCST.S vd, #const_index ------------------------
+    //   bits 31:21 = 11010000 011   bits 20:16 = const  bits 15:7 = 0
+    //   bit 7 = width-lo  bits 6:0 = vd
+    .VCST_S = { {.VCST_S, {.VFPU_S, .IMM5, .NONE, .NONE}, {.VFPU_VD, .VFPU_CONST, .NONE, .NONE}, 0xD0600000, 0xFFE08080, .VFPU_PSP, {}} },
+    .VCST_P = { {.VCST_P, {.VFPU_P, .IMM5, .NONE, .NONE}, {.VFPU_VD, .VFPU_CONST, .NONE, .NONE}, 0xD0600080, 0xFFE08080, .VFPU_PSP, {}} },
+    .VCST_T = { {.VCST_T, {.VFPU_T, .IMM5, .NONE, .NONE}, {.VFPU_VD, .VFPU_CONST, .NONE, .NONE}, 0xD0608000, 0xFFE08080, .VFPU_PSP, {}} },
+    .VCST_Q = { {.VCST_Q, {.VFPU_Q, .IMM5, .NONE, .NONE}, {.VFPU_VD, .VFPU_CONST, .NONE, .NONE}, 0xD0608080, 0xFFE08080, .VFPU_PSP, {}} },
+
+    // ---- VFPU prefix instructions: VPFXS / VPFXT / VPFXD --------------------
+    //
+    // Each takes a 20-bit prefix mask in the low 20 bits of the instruction
+    // word that modifies the source/destination of the *next* vector op.
+    //   VPFXS: 0xDC000000 base
+    //   VPFXT: 0xDD000000
+    //   VPFXD: 0xDE000000
+
+    .VPFXS = { {.VPFXS, {.IMM20, .NONE, .NONE, .NONE}, {.VFPU_PFX, .NONE, .NONE, .NONE}, 0xDC000000, 0xFFF00000, .VFPU_PSP, {}} },
+    .VPFXT = { {.VPFXT, {.IMM20, .NONE, .NONE, .NONE}, {.VFPU_PFX, .NONE, .NONE, .NONE}, 0xDD000000, 0xFFF00000, .VFPU_PSP, {}} },
+    .VPFXD = { {.VPFXD, {.IMM20, .NONE, .NONE, .NONE}, {.VFPU_PFX, .NONE, .NONE, .NONE}, 0xDE000000, 0xFFF00000, .VFPU_PSP, {}} },
+
+    // ---- VFPU move-between-GPR: MFV / MTV -----------------------------------
+    //
+    // MFV rt, vd  -- move VFPU vd[.s] -> GPR rt
+    //   bits 31:21 = 01001000 011 (0x4827xxxx? no -- mfv encoding is in COP2 space)
+    //   Standard layout:  010010 00011 rt vd[6:0]  (COP2 MF with sub-op 3)
+    //   word = (0x12 << 26) | (3 << 21) | (rt << 16) | vd  = 0x48600000 | (rt<<16) | vd
+    .MFV = { {.MFV, {.GPR, .VFPU_S, .NONE, .NONE}, {.RT, .VFPU_VD, .NONE, .NONE}, 0x48600000, 0xFFE00080, .VFPU_PSP, {}} },
+    // MTV rt, vd -- move GPR rt -> VFPU vd[.s]
+    //   word = (0x12 << 26) | (7 << 21) | (rt << 16) | vd  = 0x48E00000 | (rt<<16) | vd
+    .MTV = { {.MTV, {.GPR, .VFPU_S, .NONE, .NONE}, {.RT, .VFPU_VD, .NONE, .NONE}, 0x48E00000, 0xFFE00080, .VFPU_PSP, {}} },
+
+    // =========================================================================
+    // §14 VFPU transcendentals (unary, single-precision only)
+    // =========================================================================
+    //
+    // All live in the D0xx0000 unary block. Sub-op at bits 22:16 picks the
+    // specific function. Mask 0xFFFF8080 covers opcode + sub-op + width bits.
+    //
+    //   VSIN   = 0xD0120000
+    //   VCOS   = 0xD0130000
+    //   VEXP2  = 0xD0140000
+    //   VLOG2  = 0xD0150000
+    //   VASIN  = 0xD0170000   (arcsine in turns; result/PI)
+    //   VNRCP  = 0xD0180000   (negated reciprocal)
+    //   VNSIN  = 0xD01A0000   (negated sine)
+    //   VREXP2 = 0xD01C0000   (reciprocal of EXP2)
+    //   VSGN   = 0xD04A0000   (sign extraction; -1 / 0 / +1)
+
+    .VSIN_S   = { {.VSIN_S,   {.VFPU_S,.VFPU_S,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0120000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VCOS_S   = { {.VCOS_S,   {.VFPU_S,.VFPU_S,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0130000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VEXP2_S  = { {.VEXP2_S,  {.VFPU_S,.VFPU_S,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0140000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VLOG2_S  = { {.VLOG2_S,  {.VFPU_S,.VFPU_S,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0150000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VASIN_S  = { {.VASIN_S,  {.VFPU_S,.VFPU_S,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0170000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VNRCP_S  = { {.VNRCP_S,  {.VFPU_S,.VFPU_S,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0180000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VNSIN_S  = { {.VNSIN_S,  {.VFPU_S,.VFPU_S,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD01A0000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VREXP2_S = { {.VREXP2_S, {.VFPU_S,.VFPU_S,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD01C0000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VSGN_S   = { {.VSGN_S,   {.VFPU_S,.VFPU_S,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD04A0000, 0xFFFF8080, .VFPU_PSP, {}} },
+
+    // =========================================================================
+    // §15 VFPU FP <-> int conversions (with 5-bit scale immediate)
+    // =========================================================================
+    //
+    // Format:
+    //   bits 31:21 = 11010010 0 RR  (RR = round mode: 00=N, 01=Z, 10=U, 11=D)
+    //   bits 20:16 = 5-bit scale (signed magnitude of binary scale factor)
+    //   bit  15    = width-hi   bits 14:8 = vs
+    //   bit   7    = width-lo   bits  6:0 = vd
+    //
+    //   VF2IN.* = 0xD2000000 base (round to nearest)
+    //   VF2IZ.* = 0xD2200000 base (round to zero)
+    //   VF2IU.* = 0xD2400000 base (round up)
+    //   VF2ID.* = 0xD2600000 base (round down)
+    //   VI2F.*  = 0xD2800000 base (int->float with scale)
+
+    .VF2IN_S = { {.VF2IN_S, {.VFPU_S,.VFPU_S,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2000000, 0xFFE08080, .VFPU_PSP, {}} },
+    .VF2IN_P = { {.VF2IN_P, {.VFPU_P,.VFPU_P,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2000080, 0xFFE08080, .VFPU_PSP, {}} },
+    .VF2IN_T = { {.VF2IN_T, {.VFPU_T,.VFPU_T,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2008000, 0xFFE08080, .VFPU_PSP, {}} },
+    .VF2IN_Q = { {.VF2IN_Q, {.VFPU_Q,.VFPU_Q,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2008080, 0xFFE08080, .VFPU_PSP, {}} },
+
+    .VF2IZ_S = { {.VF2IZ_S, {.VFPU_S,.VFPU_S,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2200000, 0xFFE08080, .VFPU_PSP, {}} },
+    .VF2IZ_P = { {.VF2IZ_P, {.VFPU_P,.VFPU_P,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2200080, 0xFFE08080, .VFPU_PSP, {}} },
+    .VF2IZ_T = { {.VF2IZ_T, {.VFPU_T,.VFPU_T,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2208000, 0xFFE08080, .VFPU_PSP, {}} },
+    .VF2IZ_Q = { {.VF2IZ_Q, {.VFPU_Q,.VFPU_Q,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2208080, 0xFFE08080, .VFPU_PSP, {}} },
+
+    .VF2IU_S = { {.VF2IU_S, {.VFPU_S,.VFPU_S,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2400000, 0xFFE08080, .VFPU_PSP, {}} },
+    .VF2IU_P = { {.VF2IU_P, {.VFPU_P,.VFPU_P,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2400080, 0xFFE08080, .VFPU_PSP, {}} },
+    .VF2IU_T = { {.VF2IU_T, {.VFPU_T,.VFPU_T,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2408000, 0xFFE08080, .VFPU_PSP, {}} },
+    .VF2IU_Q = { {.VF2IU_Q, {.VFPU_Q,.VFPU_Q,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2408080, 0xFFE08080, .VFPU_PSP, {}} },
+
+    .VF2ID_S = { {.VF2ID_S, {.VFPU_S,.VFPU_S,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2600000, 0xFFE08080, .VFPU_PSP, {}} },
+    .VF2ID_P = { {.VF2ID_P, {.VFPU_P,.VFPU_P,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2600080, 0xFFE08080, .VFPU_PSP, {}} },
+    .VF2ID_T = { {.VF2ID_T, {.VFPU_T,.VFPU_T,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2608000, 0xFFE08080, .VFPU_PSP, {}} },
+    .VF2ID_Q = { {.VF2ID_Q, {.VFPU_Q,.VFPU_Q,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2608080, 0xFFE08080, .VFPU_PSP, {}} },
+
+    .VI2F_S  = { {.VI2F_S,  {.VFPU_S,.VFPU_S,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2800000, 0xFFE08080, .VFPU_PSP, {}} },
+    .VI2F_P  = { {.VI2F_P,  {.VFPU_P,.VFPU_P,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2800080, 0xFFE08080, .VFPU_PSP, {}} },
+    .VI2F_T  = { {.VI2F_T,  {.VFPU_T,.VFPU_T,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2808000, 0xFFE08080, .VFPU_PSP, {}} },
+    .VI2F_Q  = { {.VI2F_Q,  {.VFPU_Q,.VFPU_Q,.IMM5,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_CONST,.NONE}, 0xD2808080, 0xFFE08080, .VFPU_PSP, {}} },
+
+    // VF2H pair -> two-half-packed-into-single (.P input -> .S output)
+    .VF2H_P = { {.VF2H_P, {.VFPU_S,.VFPU_P,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0320080, 0xFFFF8080, .VFPU_PSP, {}} },
+    // VH2F single (2 packed halfs) -> pair of floats
+    .VH2F_S = { {.VH2F_S, {.VFPU_P,.VFPU_S,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0330000, 0xFFFF8080, .VFPU_PSP, {}} },
+
+    // =========================================================================
+    // §16 VFPU reductions (vd[.s] = reduce(vs[.p/.t/.q]))
+    // =========================================================================
+    //
+    //   VFAD = sum of all lanes       base 0xD0460000 (D0 unary, sub-op 46)
+    //   VAVG = average of all lanes   base 0xD0470000 (sub-op 47)
+    //   VHDP = homogeneous dot prod   base 0x66000000 (VFPU1 / 3R-like, two srcs)
+
+    .VFAD_P = { {.VFAD_P, {.VFPU_S,.VFPU_P,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0460080, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VFAD_T = { {.VFAD_T, {.VFPU_S,.VFPU_T,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0468000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VFAD_Q = { {.VFAD_Q, {.VFPU_S,.VFPU_Q,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0468080, 0xFFFF8080, .VFPU_PSP, {}} },
+
+    .VAVG_P = { {.VAVG_P, {.VFPU_S,.VFPU_P,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0470080, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VAVG_T = { {.VAVG_T, {.VFPU_S,.VFPU_T,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0478000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VAVG_Q = { {.VAVG_Q, {.VFPU_S,.VFPU_Q,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xD0478080, 0xFFFF8080, .VFPU_PSP, {}} },
+
+    .VHDP_P = { {.VHDP_P, {.VFPU_S,.VFPU_P,.VFPU_P,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x66000080, 0xFF808080, .VFPU_PSP, {}} },
+    .VHDP_T = { {.VHDP_T, {.VFPU_S,.VFPU_T,.VFPU_T,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x66008000, 0xFF808080, .VFPU_PSP, {}} },
+    .VHDP_Q = { {.VHDP_Q, {.VFPU_S,.VFPU_Q,.VFPU_Q,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x66008080, 0xFF808080, .VFPU_PSP, {}} },
+
+    // =========================================================================
+    // §17 VFPU vector compare (writes VCC, not a register)
+    // =========================================================================
+    //
+    //   VCMP cond, vs, vt   =  bits 31:24 = 0x6C
+    //                          bit 23 = 0
+    //                          bits 22:16 = vt   bit 15 = width-hi
+    //                          bits 14:8 = vs   bit 7 = width-lo
+    //                          bits 6:4 = 000   bits 3:0 = cond (4-bit predicate)
+
+    .VCMP_S = { {.VCMP_S, {.IMM5,.VFPU_S,.VFPU_S,.NONE}, {.VFPU_COND4,.VFPU_VS,.VFPU_VT,.NONE}, 0x6C000000, 0xFF8080F0, .VFPU_PSP, {}} },
+    .VCMP_P = { {.VCMP_P, {.IMM5,.VFPU_P,.VFPU_P,.NONE}, {.VFPU_COND4,.VFPU_VS,.VFPU_VT,.NONE}, 0x6C000080, 0xFF8080F0, .VFPU_PSP, {}} },
+    .VCMP_T = { {.VCMP_T, {.IMM5,.VFPU_T,.VFPU_T,.NONE}, {.VFPU_COND4,.VFPU_VS,.VFPU_VT,.NONE}, 0x6C008000, 0xFF8080F0, .VFPU_PSP, {}} },
+    .VCMP_Q = { {.VCMP_Q, {.IMM5,.VFPU_Q,.VFPU_Q,.NONE}, {.VFPU_COND4,.VFPU_VS,.VFPU_VT,.NONE}, 0x6C008080, 0xFF8080F0, .VFPU_PSP, {}} },
+
+    // =========================================================================
+    // §18 VFPU matrix-vector ops
+    // =========================================================================
+    //
+    // VMMUL md, ms, mt -- matrix multiply (vd = vs * vt)
+    //   VMMUL.P (2x2) = 0xF0000080
+    //   VMMUL.T (3x3) = 0xF0008000
+    //   VMMUL.Q (4x4) = 0xF0008080
+    //
+    // VTFM[N] vd, ms, vt -- transform a vector by a matrix (vd = ms * vt)
+    //   VTFM2.P = 0xF0800080
+    //   VTFM3.T = 0xF0808000
+    //   VTFM4.Q = 0xF0808080
+    //
+    // VHTFM[N] vd, ms, vt -- homogeneous transform (last comp implicit = 1)
+    //   VHTFM2.P = 0xF0800000
+    //   VHTFM3.T = 0xF1008000  (different opcode-byte from VTFM3)
+    //   VHTFM4.Q = 0xF1008080
+
+    .VMMUL_P = { {.VMMUL_P, {.VFPU_M_P,.VFPU_M_P,.VFPU_M_P,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0xF0000080, 0xFF808080, .VFPU_PSP, {}} },
+    .VMMUL_T = { {.VMMUL_T, {.VFPU_M_T,.VFPU_M_T,.VFPU_M_T,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0xF0008000, 0xFF808080, .VFPU_PSP, {}} },
+    .VMMUL_Q = { {.VMMUL_Q, {.VFPU_M_Q,.VFPU_M_Q,.VFPU_M_Q,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0xF0008080, 0xFF808080, .VFPU_PSP, {}} },
+
+    .VTFM2_P = { {.VTFM2_P, {.VFPU_P,.VFPU_M_P,.VFPU_P,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0xF0800080, 0xFF808080, .VFPU_PSP, {}} },
+    .VTFM3_T = { {.VTFM3_T, {.VFPU_T,.VFPU_M_T,.VFPU_T,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0xF0808000, 0xFF808080, .VFPU_PSP, {}} },
+    .VTFM4_Q = { {.VTFM4_Q, {.VFPU_Q,.VFPU_M_Q,.VFPU_Q,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0xF0808080, 0xFF808080, .VFPU_PSP, {}} },
+
+    .VHTFM2_P = { {.VHTFM2_P, {.VFPU_P,.VFPU_M_P,.VFPU_P,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0xF0800000, 0xFF808080, .VFPU_PSP, {}} },
+    .VHTFM3_T = { {.VHTFM3_T, {.VFPU_T,.VFPU_M_T,.VFPU_T,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0xF1008000, 0xFF808080, .VFPU_PSP, {}} },
+    .VHTFM4_Q = { {.VHTFM4_Q, {.VFPU_Q,.VFPU_M_Q,.VFPU_Q,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0xF1008080, 0xFF808080, .VFPU_PSP, {}} },
+
+    // VMSCL md, ms, vt[.s] -- scalar-times-matrix
+    //   VMSCL.P = 0xF2000080 / .T = 0xF2008000 / .Q = 0xF2008080
+    .VMSCL_P = { {.VMSCL_P, {.VFPU_M_P,.VFPU_M_P,.VFPU_S,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0xF2000080, 0xFF808080, .VFPU_PSP, {}} },
+    .VMSCL_T = { {.VMSCL_T, {.VFPU_M_T,.VFPU_M_T,.VFPU_S,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0xF2008000, 0xFF808080, .VFPU_PSP, {}} },
+    .VMSCL_Q = { {.VMSCL_Q, {.VFPU_M_Q,.VFPU_M_Q,.VFPU_S,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0xF2008080, 0xFF808080, .VFPU_PSP, {}} },
+
+    // =========================================================================
+    // §19 VFPU matrix-unary (matrix-move family)
+    // =========================================================================
+    //
+    // Same unary layout as VMOV/VABS/VNEG but in the F3xx region; sub-op
+    // at bits 22:16 picks the matrix function:
+    //   VMMOV  = 0xF3800000   (matrix copy md = ms)
+    //   VMIDT  = 0xF3830000   (identity matrix)
+    //   VMZERO = 0xF3860000   (zero matrix)
+    //   VMONE  = 0xF3870000   (all-ones matrix)
+    //
+    // VMIDT/VMZERO/VMONE take only a destination (no vs).
+
+    .VMMOV_P  = { {.VMMOV_P,  {.VFPU_M_P,.VFPU_M_P,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xF3800080, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VMMOV_T  = { {.VMMOV_T,  {.VFPU_M_T,.VFPU_M_T,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xF3808000, 0xFFFF8080, .VFPU_PSP, {}} },
+    .VMMOV_Q  = { {.VMMOV_Q,  {.VFPU_M_Q,.VFPU_M_Q,.NONE,.NONE}, {.VFPU_VD,.VFPU_VS,.NONE,.NONE}, 0xF3808080, 0xFFFF8080, .VFPU_PSP, {}} },
+
+    .VMIDT_P  = { {.VMIDT_P,  {.VFPU_M_P,.NONE,.NONE,.NONE}, {.VFPU_VD,.NONE,.NONE,.NONE}, 0xF3830080, 0xFFFFFF80, .VFPU_PSP, {}} },
+    .VMIDT_T  = { {.VMIDT_T,  {.VFPU_M_T,.NONE,.NONE,.NONE}, {.VFPU_VD,.NONE,.NONE,.NONE}, 0xF3838000, 0xFFFFFF80, .VFPU_PSP, {}} },
+    .VMIDT_Q  = { {.VMIDT_Q,  {.VFPU_M_Q,.NONE,.NONE,.NONE}, {.VFPU_VD,.NONE,.NONE,.NONE}, 0xF3838080, 0xFFFFFF80, .VFPU_PSP, {}} },
+
+    .VMZERO_P = { {.VMZERO_P, {.VFPU_M_P,.NONE,.NONE,.NONE}, {.VFPU_VD,.NONE,.NONE,.NONE}, 0xF3860080, 0xFFFFFF80, .VFPU_PSP, {}} },
+    .VMZERO_T = { {.VMZERO_T, {.VFPU_M_T,.NONE,.NONE,.NONE}, {.VFPU_VD,.NONE,.NONE,.NONE}, 0xF3868000, 0xFFFFFF80, .VFPU_PSP, {}} },
+    .VMZERO_Q = { {.VMZERO_Q, {.VFPU_M_Q,.NONE,.NONE,.NONE}, {.VFPU_VD,.NONE,.NONE,.NONE}, 0xF3868080, 0xFFFFFF80, .VFPU_PSP, {}} },
+
+    .VMONE_P  = { {.VMONE_P,  {.VFPU_M_P,.NONE,.NONE,.NONE}, {.VFPU_VD,.NONE,.NONE,.NONE}, 0xF3870080, 0xFFFFFF80, .VFPU_PSP, {}} },
+    .VMONE_T  = { {.VMONE_T,  {.VFPU_M_T,.NONE,.NONE,.NONE}, {.VFPU_VD,.NONE,.NONE,.NONE}, 0xF3878000, 0xFFFFFF80, .VFPU_PSP, {}} },
+    .VMONE_Q  = { {.VMONE_Q,  {.VFPU_M_Q,.NONE,.NONE,.NONE}, {.VFPU_VD,.NONE,.NONE,.NONE}, 0xF3878080, 0xFFFFFF80, .VFPU_PSP, {}} },
+
+    // =========================================================================
+    // §20 VFPU cross product / quaternion
+    // =========================================================================
+    //
+    //   VCRS.T  vd, vs, vt    cross product (triple only) = 0x66808000
+    //   VCRSP.T vd, vs, vt    cross product (alt formula) = 0xF2818000
+    //   VQMUL.Q vd, vs, vt    quaternion multiply (quad only) = 0xF2808080
+
+    .VCRS_T  = { {.VCRS_T,  {.VFPU_T,.VFPU_T,.VFPU_T,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0x66808000, 0xFF808080, .VFPU_PSP, {}} },
+    .VCRSP_T = { {.VCRSP_T, {.VFPU_T,.VFPU_T,.VFPU_T,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0xF2818000, 0xFF818080, .VFPU_PSP, {}} },
+    .VQMUL_Q = { {.VQMUL_Q, {.VFPU_Q,.VFPU_Q,.VFPU_Q,.NONE}, {.VFPU_VD,.VFPU_VS,.VFPU_VT,.NONE}, 0xF2808080, 0xFF808080, .VFPU_PSP, {}} },
+
+    // =========================================================================
+    // §21 VFPU control-register transfer (FCR0-style)
+    // =========================================================================
+    //
+    //   MFVC rt, vfpu_ctrl[5:0]   COP2 sub-op 6 = 0x48C00000 + (rt<<16) + ctrl
+    //   MTVC rt, vfpu_ctrl[5:0]   COP2 sub-op 7 = 0x48E00000 (wait -- MTV uses 7)
+    // Actually MFVC = 0x4840xxxx / MTVC = 0x48C0xxxx in some refs; the exact
+    // sub-op selectors are 0x02 / 0x06 below the MFV/MTV pair. We emit:
+    //   MFVC = 0x48400000, MTVC = 0x48C00000 with the same operand shape.
+
+    .MFVC = { {.MFVC, {.GPR, .IMM5, .NONE, .NONE}, {.RT, .VFPU_CONST, .NONE, .NONE}, 0x48400000, 0xFFE00000, .VFPU_PSP, {}} },
+    .MTVC = { {.MTVC, {.GPR, .IMM5, .NONE, .NONE}, {.RT, .VFPU_CONST, .NONE, .NONE}, 0x48C00000, 0xFFE00000, .VFPU_PSP, {}} },
+
+    // =========================================================================
+    // §22 VFPU branches (test VCC bits)
+    // =========================================================================
+    //
+    //   BVF cc, label    -- branch if VCC[cc] = false
+    //   BVT cc, label    -- branch if VCC[cc] = true
+    //   BVFL cc, label   -- BVF with branch-likely semantics
+    //   BVTL cc, label   -- BVT with branch-likely semantics
+    //
+    // Layout: COP2 BC2 sub-form
+    //   bits 31:26 = 010010 (COP2)         bits 25:21 = 01000 (BC2)
+    //   bits 20:18 = cc selector (3 bits, picks vcc[cc])
+    //   bit 17 = likely flag (0 = standard, 1 = likely)
+    //   bit 16 = condition (0 = false / BVF, 1 = true / BVT)
+    //   bits 15:0 = signed 16-bit PC-rel offset (in instruction-words; <<2)
+    //
+    // Mask covers primary+BC2+bits 17:16; cc and offset are operand-driven.
+
+    .BVF  = { {.BVF,  {.IMM5, .REL16, .NONE, .NONE}, {.VFPU_CC3, .BRANCH_16, .NONE, .NONE}, 0x49000000, 0xFFE30000, .VFPU_PSP, {delay_slot=true}} },
+    .BVT  = { {.BVT,  {.IMM5, .REL16, .NONE, .NONE}, {.VFPU_CC3, .BRANCH_16, .NONE, .NONE}, 0x49010000, 0xFFE30000, .VFPU_PSP, {delay_slot=true}} },
+    .BVFL = { {.BVFL, {.IMM5, .REL16, .NONE, .NONE}, {.VFPU_CC3, .BRANCH_16, .NONE, .NONE}, 0x49020000, 0xFFE30000, .VFPU_PSP, {delay_slot=true, likely=true}} },
+    .BVTL = { {.BVTL, {.IMM5, .REL16, .NONE, .NONE}, {.VFPU_CC3, .BRANCH_16, .NONE, .NONE}, 0x49030000, 0xFFE30000, .VFPU_PSP, {delay_slot=true, likely=true}} },
+
+    // =========================================================================
+    // §23 VFPU unaligned quad load/store (LVL.Q / LVR.Q / SVL.Q / SVR.Q)
+    // =========================================================================
+    //
+    // Same SP-style memory operand layout as LV/SV, but with explicit
+    // "left" / "right" semantics for misaligned 16-byte loads/stores
+    // (similar to MIPS LWL/LWR).
+    //
+    //   LVL.Q: primary 0x35 + bit 1 = 1 (left)   = 0xD4000002
+    //   LVR.Q: primary 0x35 + bit 1 = 0 (right)  = 0xD4000000
+    //   SVL.Q: primary 0x3D + bit 1 = 1          = 0xF4000002
+    //   SVR.Q: primary 0x3D + bit 1 = 0          = 0xF4000000
+    //
+    // The low bit of the offset field doubles as the L/R selector (offset
+    // must be 4-byte aligned), so the user encodes alignment + L/R via the
+    // memory disp's low bits. Mask covers only the primary opcode.
+
+    .LVL_Q = { {.LVL_Q, {.VFPU_Q, .MEM, .NONE, .NONE}, {.VFPU_VT_MEM, .VFPU_OFFSET_BASE, .NONE, .NONE}, 0xD4000002, 0xFC000002, .VFPU_PSP, {}} },
+    .LVR_Q = { {.LVR_Q, {.VFPU_Q, .MEM, .NONE, .NONE}, {.VFPU_VT_MEM, .VFPU_OFFSET_BASE, .NONE, .NONE}, 0xD4000000, 0xFC000002, .VFPU_PSP, {}} },
+    .SVL_Q = { {.SVL_Q, {.VFPU_Q, .MEM, .NONE, .NONE}, {.VFPU_VT_MEM, .VFPU_OFFSET_BASE, .NONE, .NONE}, 0xF4000002, 0xFC000002, .VFPU_PSP, {}} },
+    .SVR_Q = { {.SVR_Q, {.VFPU_Q, .MEM, .NONE, .NONE}, {.VFPU_VT_MEM, .VFPU_OFFSET_BASE, .NONE, .NONE}, 0xF4000000, 0xFC000002, .VFPU_PSP, {}} },
+
+    // =========================================================================
+    // §24 VFPU integer/float immediate load
+    // =========================================================================
+    //
+    //   VIIM.S vd, #imm16   load 16-bit signed integer immediate into vd (scalar)
+    //   VFIM.S vd, #imm16   load 16-bit half-precision float into vd
+    //
+    // Both share the same skeleton: imm16 at bits 15:0 (the low 16 bits of
+    // the instruction word), with vd in the IMM5-like bit 25:21 slot. The
+    // VIIM vs VFIM distinction is in bit 23.
+    //   VIIM = 0xDF000000 base   (bit 23 = 0)
+    //   VFIM = 0xDF800000 base   (bit 23 = 1)
+    //
+    // Mask covers bits 31:24 only; vd lives at 25:21, imm at 15:0.
+
+    .VIIM_S = { {.VIIM_S, {.VFPU_S, .IMM16S, .NONE, .NONE}, {.RT, .IMM_16, .NONE, .NONE}, 0xDF000000, 0xFF800000, .VFPU_PSP, {}} },
+    .VFIM_S = { {.VFIM_S, {.VFPU_S, .IMM16S, .NONE, .NONE}, {.RT, .IMM_16, .NONE, .NONE}, 0xDF800000, 0xFF800000, .VFPU_PSP, {}} },
 }

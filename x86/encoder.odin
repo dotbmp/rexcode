@@ -419,15 +419,24 @@ encode :: proc(
         // --- Opcode ---
         opcode := enc.opcode
 
-        // Handle +rb/+rw/+rd/+ro (register in opcode)
+        // Handle +rb/+rw/+rd/+ro (register in opcode). For x87 fixed-ModR/M
+        // forms (opcodes 0xD8..0xDF with ext >= 0xC0), the .OP_R index goes
+        // into the rm field of the fixed ModR/M byte instead of the opcode.
+        x87_fixed_modrm := opcode >= 0xD8 && opcode <= 0xDF && enc.ext >= 0xC0
+        opr_index: u8 = 0
+        opr_seen := false
         for i in 0..<4 {
             if enc.enc[i] == .OP_R {
                 user_op := get_user_op_inline(&inst, enc, i)
                 if user_op != nil && user_op.kind == .REGISTER {
-                    opcode += reg_hw(user_op.reg) & 0x07
+                    opr_index = reg_hw(user_op.reg) & 0x07
+                    opr_seen  = true
                 }
                 break
             }
+        }
+        if opr_seen && !x87_fixed_modrm {
+            opcode += opr_index
         }
 
         out[pos] = opcode
@@ -556,9 +565,17 @@ encode :: proc(
             }
         }
 
-        // Fixed ModR/M for special instructions
-        if enc.ext >= 0xC0 && !has_modrm && enc.flags.esc != .NONE {
-            out[pos] = enc.ext
+        // Fixed ModR/M for special instructions. Triggered for:
+        //   - 0F-escape forms (NOP-class, MONITOR/MWAIT, etc.)
+        //   - x87 ST(i) and special control instructions (opcodes 0xD8..0xDF)
+        is_x87_opcode := enc.opcode >= 0xD8 && enc.opcode <= 0xDF
+        if enc.ext >= 0xC0 && !has_modrm && (enc.flags.esc != .NONE || is_x87_opcode) {
+            modrm_byte := enc.ext
+            // For x87 ST(i) forms, OR the OP_R register index into the rm field
+            if x87_fixed_modrm && opr_seen {
+                modrm_byte = (modrm_byte & 0xF8) | opr_index
+            }
+            out[pos] = modrm_byte
             pos += 1
         }
 
@@ -650,20 +667,20 @@ encode :: proc(
         case .REL8:
             // x64 REL8: instruction ends 1 byte after the value field.
             next_pc := patch_offset + 1
-            if !isa.patch_pcrel_i8(code, patch_offset, target_offset, next_pc, relocation.addend) {
+            if !patch_pcrel_i8(code, patch_offset, target_offset, next_pc, relocation.addend) {
                 append(errors, Error{u32(relocation.inst_idx), .LABEL_OUT_OF_RANGE, {}})
                 has_errors = true
             }
 
         case .REL32:
             next_pc := patch_offset + 4
-            isa.patch_pcrel_i32(code, patch_offset, target_offset, next_pc, relocation.addend)
+            patch_pcrel_i32(code, patch_offset, target_offset, next_pc, relocation.addend)
 
         case .ABS32:
-            isa.patch_abs32(code, patch_offset, target_offset, base_address, relocation.addend)
+            patch_abs32(code, patch_offset, target_offset, base_address, relocation.addend)
 
         case .ABS64:
-            isa.patch_abs64(code, patch_offset, target_offset, base_address, relocation.addend)
+            patch_abs64(code, patch_offset, target_offset, base_address, relocation.addend)
         }
     }
 

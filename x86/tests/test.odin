@@ -1,6 +1,7 @@
 package x86_tests
 
 import x86 "../"
+import "../../isa"
 import "core:fmt"
 import "core:time"
 import "core:slice"
@@ -2952,8 +2953,8 @@ run_decode_only_tests :: proc() {
 run_label_map_tests :: proc() {
     // Test Label_Map with named labels
     lm: x86.Label_Map
-    x86.label_map_init(&lm)
-    defer x86.label_map_destroy(&lm)
+    isa.label_map_init(&lm)
+    defer isa.label_map_destroy(&lm)
 
     instructions: [dynamic]x86.Instruction
     defer delete(instructions)
@@ -2968,17 +2969,17 @@ run_label_map_tests :: proc() {
     //     ret
 
     // Reserve forward ref for "done"
-    done := x86.label_reserve(&lm, "done")
+    done := isa.label_reserve(&lm, "done")
 
     // Define "loop_start" at current position
-    loop_start := x86.label_named(&lm, "loop_start", &instructions)
+    loop_start := isa.label_named(&lm, "loop_start", &instructions)
 
     x86.emit_r(&instructions, .DEC, x86.RDI)
     x86.emit_rel(&instructions, .JNZ, loop_start)
     x86.emit_rel(&instructions, .JMP, done)
 
     // Define "done" position
-    x86.label_set(&lm, "done", &instructions)
+    isa.label_set(&lm, "done", &instructions)
     x86.emit_ri(&instructions, .MOV, x86.EAX, 42, 4)
     x86.emit_none(&instructions, .RET)
 
