@@ -1,4 +1,4 @@
-package main
+package arm32_tests
 
 import "core:fmt"
 import "core:os"
@@ -10,6 +10,7 @@ ok, fail: int
 // Helpers
 // =============================================================================
 
+@(private="file")
 check_bytes :: proc(name: string, inst: a.Instruction, want: []u8) {
     insts := []a.Instruction{inst}
     label_defs: [dynamic]a.Label_Definition
@@ -44,6 +45,7 @@ check_bytes :: proc(name: string, inst: a.Instruction, want: []u8) {
     ok += 1
 }
 
+@(private="file")
 check_decode :: proc(name: string, bytes: []u8, want_mn: a.Mnemonic, mode: a.Mode = .A32) {
     relocs := []a.Relocation{}
     insts: [dynamic]a.Instruction
@@ -66,6 +68,7 @@ check_decode :: proc(name: string, bytes: []u8, want_mn: a.Mnemonic, mode: a.Mod
     ok += 1
 }
 
+@(private="file")
 check_modimm_a32 :: proc(name: string, value: u32, want_field: u32, want_decoded: u32) {
     encoded, encoded_ok := a.encode_a32_modimm(value)
     if !encoded_ok {
@@ -88,6 +91,7 @@ check_modimm_a32 :: proc(name: string, value: u32, want_field: u32, want_decoded
     ok += 1
 }
 
+@(private="file")
 check_modimm_t32 :: proc(name: string, value: u32) {
     f12, encoded_ok := a.encode_t32_modimm(value)
     if !encoded_ok {
@@ -105,6 +109,7 @@ check_modimm_t32 :: proc(name: string, value: u32) {
     ok += 1
 }
 
+@(private="file")
 check_neon_modimm :: proc(name: string, value: u32) {
     form, encoded_ok := a.encode_neon_modimm(value)
     if !encoded_ok {
@@ -124,6 +129,7 @@ check_neon_modimm :: proc(name: string, value: u32) {
     ok += 1
 }
 
+@(private="file")
 check_vfp_imm8 :: proc(name: string, value: u32) {
     e, encoded_ok := a.encode_vfp_imm8_f32(value)
     if !encoded_ok {
@@ -142,6 +148,7 @@ check_vfp_imm8 :: proc(name: string, value: u32) {
     ok += 1
 }
 
+@(private="file")
 check_roundtrip :: proc(name: string, inst: a.Instruction) {
     // Encode -> decode -> verify the same mnemonic + operand kinds come back.
     insts := []a.Instruction{inst}
@@ -188,6 +195,7 @@ check_roundtrip :: proc(name: string, inst: a.Instruction) {
     ok += 1
 }
 
+@(private="file")
 alias_equivalent :: proc(want, got: a.Mnemonic) -> bool {
     // ARM UAL aliases: MOV Rd, Rm <=> LSL Rd, Rm, #0
     if want == .MOV && got == .LSL { return true }

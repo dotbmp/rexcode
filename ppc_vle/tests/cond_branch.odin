@@ -1,12 +1,11 @@
-package main
+package ppc_vle_tests
 
 import "core:fmt"
 import "core:os"
 import v ".."
 import "../../isa"
 
-ok_count, fail_count: int
-
+@(private="file")
 check :: proc(name: string, instructions: []v.Instruction, label_defs: []isa.Label_Definition, want: []u8) {
     code := make([]u8, 64, context.temp_allocator)
     relocs: [dynamic]v.Relocation
@@ -39,7 +38,7 @@ check :: proc(name: string, instructions: []v.Instruction, label_defs: []isa.Lab
     ok_count += 1
 }
 
-main :: proc() {
+run_cond_branch :: proc() {
     fmt.println("==== ppc_vle conditional branches with CR ====")
 
     // e_bc — BD15 form with BO=12 (branch if true), BI=0 (cr0[lt])

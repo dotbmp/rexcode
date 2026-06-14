@@ -51,7 +51,7 @@ encode :: proc(
     for i in 0..<n_inst {
         inst_pc[i] = pc
         inst := &instructions[i]
-        word, ilen, ok := encode_one(inst, pc, u16(i), relocs, errors)
+        word, ilen, ok := encode_one_inline(inst, pc, u16(i), relocs, errors)
         if !ok { return Result{byte_count = pc, success = false} }
         if ilen == 2 {
             write_u16_le(code, pc, u16(word))
@@ -89,7 +89,7 @@ encode :: proc(
     write_idx := pending_start
     for read_idx in pending_start..<n_relocs {
         r := relocs[read_idx]
-        if resolve_reloc(code, label_defs, &r, base_address, errors) {
+        if resolve_relocation_inline(code, label_defs, &r, base_address, errors) {
             continue
         }
         if write_idx != read_idx { relocs[write_idx] = r }
@@ -105,7 +105,7 @@ encode :: proc(
 // =============================================================================
 
 @(private="file")
-encode_one :: proc(
+encode_one_inline :: #force_inline proc(
     inst:     ^Instruction,
     pc:       u32,
     inst_idx: u16,
@@ -140,8 +140,8 @@ encode_one :: proc(
         f := &forms[inst.form_id - 1]
         if f.mode == inst.mode &&
            (want_len == 0 || inst_size_from_bits(f.bits, f.mode) == want_len) &&
-           shape_matches(inst, f) &&
-           inst.flags.setflags == f.flags.setflags &&
+           encoding_matches_inline(inst, f) &&
+           inst.flags.sets_flags == f.flags.sets_flags &&
            mem_mode_matches(inst, f) {
             form = f
         }
@@ -150,9 +150,9 @@ encode_one :: proc(
         for &f in forms {
             if f.mode != inst.mode { continue }
             if want_len > 0 && inst_size_from_bits(f.bits, f.mode) != want_len { continue }
-            if !shape_matches(inst, &f) { continue }
-            if inst.flags.setflags && !f.flags.setflags { continue }
-            if !inst.flags.setflags && f.flags.setflags { continue }
+            if !encoding_matches_inline(inst, &f) { continue }
+            if inst.flags.sets_flags && !f.flags.sets_flags { continue }
+            if !inst.flags.sets_flags && f.flags.sets_flags { continue }
             if !mem_mode_matches(inst, &f) { continue }
             form = &f
             break
@@ -173,10 +173,10 @@ encode_one :: proc(
         word = (word & 0x0FFFFFFF) | (u32(inst.cond) << 28)
     }
 
-    if form.enc[0] != .NONE { word |= pack_operand(&inst.ops[0], form.enc[0], pc, inst_idx, relocs, form) }
-    if form.enc[1] != .NONE { word |= pack_operand(&inst.ops[1], form.enc[1], pc, inst_idx, relocs, form) }
-    if form.enc[2] != .NONE { word |= pack_operand(&inst.ops[2], form.enc[2], pc, inst_idx, relocs, form) }
-    if form.enc[3] != .NONE { word |= pack_operand(&inst.ops[3], form.enc[3], pc, inst_idx, relocs, form) }
+    if form.enc[0] != .NONE { word |= pack_operand_inline(&inst.ops[0], form.enc[0], pc, inst_idx, relocs, form) }
+    if form.enc[1] != .NONE { word |= pack_operand_inline(&inst.ops[1], form.enc[1], pc, inst_idx, relocs, form) }
+    if form.enc[2] != .NONE { word |= pack_operand_inline(&inst.ops[2], form.enc[2], pc, inst_idx, relocs, form) }
+    if form.enc[3] != .NONE { word |= pack_operand_inline(&inst.ops[3], form.enc[3], pc, inst_idx, relocs, form) }
 
     return word, inst_size_from_bits(form.bits, form.mode), true
 }
@@ -234,15 +234,15 @@ mem_mode_matches :: #force_inline proc "contextless" (inst: ^Instruction, form: 
 }
 
 @(private="file")
-shape_matches :: #force_inline proc "contextless" (inst: ^Instruction, form: ^Encoding) -> bool {
-    return  op_matches(&inst.ops[0], form.ops[0]) &&
-            op_matches(&inst.ops[1], form.ops[1]) &&
-            op_matches(&inst.ops[2], form.ops[2]) &&
-            op_matches(&inst.ops[3], form.ops[3])
+encoding_matches_inline :: #force_inline proc "contextless" (inst: ^Instruction, form: ^Encoding) -> bool {
+    return  operand_matches_inline(&inst.ops[0], form.ops[0]) &&
+            operand_matches_inline(&inst.ops[1], form.ops[1]) &&
+            operand_matches_inline(&inst.ops[2], form.ops[2]) &&
+            operand_matches_inline(&inst.ops[3], form.ops[3])
 }
 
 @(private="file")
-op_matches :: #force_inline proc "contextless" (op: ^Operand, ot: Operand_Type) -> bool {
+operand_matches_inline :: #force_inline proc "contextless" (op: ^Operand, ot: Operand_Type) -> bool {
     #partial switch ot {
     case .NONE:        return op.kind == .NONE
     case .GPR, .GPR_NOPC, .GPR_NOSP, .GPR_LOW:
@@ -295,7 +295,7 @@ op_matches :: #force_inline proc "contextless" (op: ^Operand, ot: Operand_Type) 
 // =============================================================================
 
 @(private="file")
-pack_operand :: #force_inline proc(
+pack_operand_inline :: #force_inline proc(
     op:       ^Operand,
     enc:      Operand_Encoding,
     pc:       u32,
@@ -579,7 +579,7 @@ abs_i32 :: #force_inline proc "contextless" (v: i32) -> i32 {
 // =============================================================================
 
 @(private="file")
-resolve_reloc :: proc(
+resolve_relocation_inline :: #force_inline proc(
     code:         []u8,
     label_defs:   []Label_Definition,
     r:            ^Relocation,

@@ -1,4 +1,4 @@
-package main
+package ppc_tests
 
 import "core:fmt"
 import "core:os"
@@ -27,7 +27,7 @@ check_print :: proc(name: string, inst: p.Instruction, want_text: string) {
     p_ok += 1
 }
 
-main :: proc() {
+run_printer :: proc() {
     fmt.println("==== ppc printer ====")
     check_print("addi r3,r4,100", p.inst_r_r_i(.ADDI, p.R3, p.R4, 100), "    addi r3, r4, 100")
     check_print("add r3,r4,r5",   p.inst_r_r_r(.ADD,  p.R3, p.R4, p.R5),  "    add r3, r4, r5")

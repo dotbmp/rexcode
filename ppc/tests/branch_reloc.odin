@@ -1,4 +1,4 @@
-package main
+package ppc_tests
 
 import "core:fmt"
 import "core:os"
@@ -7,6 +7,7 @@ import "../../isa"
 
 ok, fail: int
 
+@(private="file")
 check :: proc(name: string, instructions: []p.Instruction, label_defs: []isa.Label_Definition, want_bytes: []u8) {
     code := make([]u8, 64, context.temp_allocator)
     relocs: [dynamic]p.Relocation
@@ -42,7 +43,7 @@ check :: proc(name: string, instructions: []p.Instruction, label_defs: []isa.Lab
     ok += 1
 }
 
-main :: proc() {
+run_branch_reloc :: proc() {
     fmt.println("==== ppc branch & relocation ====")
 
     // Test 1: forward unconditional branch

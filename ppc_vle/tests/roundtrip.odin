@@ -1,11 +1,9 @@
-package main
+package ppc_vle_tests
 
 import "core:fmt"
 import "core:os"
 import v ".."
 import "../../isa"
-
-ok_count, fail_count: int
 
 check_encode :: proc(name: string, inst: v.Instruction, want_bytes: []u8) {
     code := make([]u8, 16, context.temp_allocator)
@@ -72,7 +70,7 @@ check_encode :: proc(name: string, inst: v.Instruction, want_bytes: []u8) {
     ok_count += 1
 }
 
-main :: proc() {
+run_roundtrip :: proc() {
     fmt.println("==== ppc_vle encode/decode roundtrip ====")
 
     // 16-bit short instructions (2 bytes)

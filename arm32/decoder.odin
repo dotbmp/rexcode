@@ -157,8 +157,8 @@ find_and_decode :: proc(word: u32, mode: Mode, ilen: u32, inst: ^Instruction, in
         } else {
             inst.cond = 14    // AL / unconditional
         }
-        if e.flags.setflags {
-            inst.flags.setflags = true
+        if e.flags.sets_flags {
+            inst.flags.sets_flags = true
         }
 
         for k in 0..<4 {
@@ -223,11 +223,11 @@ unpack_operand :: proc(word: u32, enc: Operand_Encoding, ot: Operand_Type) -> Op
     #partial switch enc {
     // ---- GPR slots ----
     case .RD, .RT_A32, .RA_A32, .RDLO_A32:
-        return op_reg(Register(REG_GPR | u8((word >> 12) & 0xF)))
+        return op_reg(Register(REG_GPR | u16((word >> 12) & 0xF)))
     case .RT2_A32:
-        return op_reg(Register(REG_GPR | u8((word >> 16) & 0xF)))
+        return op_reg(Register(REG_GPR | u16((word >> 16) & 0xF)))
     case .RN_A32, .RDHI_A32:
-        reg := Register(REG_GPR | u8((word >> 16) & 0xF))
+        reg := Register(REG_GPR | u16((word >> 16) & 0xF))
         // Some atomics/exclusives use .MEM as the operand type with .RN_A32 as
         // the wire encoding (the assembly is `INSN Rd, Rt, [Rn]` — Rn appears
         // inside brackets). Wrap into a bare Memory operand so the encoder
@@ -235,7 +235,7 @@ unpack_operand :: proc(word: u32, enc: Operand_Encoding, ot: Operand_Type) -> Op
         if ot == .MEM { return op_mem(mem_imm(reg, 0)) }
         return op_reg(reg)
     case .RM_A32:
-        reg := Register(REG_GPR | u8(word & 0xF))
+        reg := Register(REG_GPR | u16(word & 0xF))
         #partial switch ot {
         case .GPR_RSR:
             // Register-shifted register: Rs in bits 11..8, shift type in 6..5,
@@ -257,30 +257,30 @@ unpack_operand :: proc(word: u32, enc: Operand_Encoding, ot: Operand_Type) -> Op
         }
         return op_reg(reg)
     case .RS_A32:
-        return op_reg(Register(REG_GPR | u8((word >> 8) & 0xF)))
+        return op_reg(Register(REG_GPR | u16((word >> 8) & 0xF)))
 
     case .RD_T32:
-        return op_reg(Register(REG_GPR | u8((word >> 8) & 0xF)))
+        return op_reg(Register(REG_GPR | u16((word >> 8) & 0xF)))
     case .RN_T32:
-        reg := Register(REG_GPR | u8((word >> 16) & 0xF))
+        reg := Register(REG_GPR | u16((word >> 16) & 0xF))
         if ot == .MEM { return op_mem(mem_imm(reg, 0)) }
         return op_reg(reg)
     case .RM_T32:
-        return op_reg(Register(REG_GPR | u8(word & 0xF)))
+        return op_reg(Register(REG_GPR | u16(word & 0xF)))
     case .RT_T32, .RA_T32:
-        return op_reg(Register(REG_GPR | u8((word >> 12) & 0xF)))
+        return op_reg(Register(REG_GPR | u16((word >> 12) & 0xF)))
     case .RT2_T32:
-        return op_reg(Register(REG_GPR | u8((word >> 8) & 0xF)))
+        return op_reg(Register(REG_GPR | u16((word >> 8) & 0xF)))
 
     case .RD_T16_LO:
-        return op_reg(Register(REG_GPR | u8(word & 0x7)))
+        return op_reg(Register(REG_GPR | u16(word & 0x7)))
     case .RM_T16_LO, .RN_T16_LO:
-        return op_reg(Register(REG_GPR | u8((word >> 3) & 0x7)))
+        return op_reg(Register(REG_GPR | u16((word >> 3) & 0x7)))
     case .RD_T16_HI:
         rd := (word & 0x7) | ((word >> 7) & 1) << 3
-        return op_reg(Register(REG_GPR | u8(rd)))
+        return op_reg(Register(REG_GPR | u16(rd)))
     case .RM_T16_HI:
-        return op_reg(Register(REG_GPR | u8((word >> 3) & 0xF)))
+        return op_reg(Register(REG_GPR | u16((word >> 3) & 0xF)))
 
     // ---- Modified immediates (decoded to their effective 32-bit value) ----
     case .A32_IMM_MOD, .A32_IMM12_ROT:
@@ -315,53 +315,53 @@ unpack_operand :: proc(word: u32, enc: Operand_Encoding, ot: Operand_Type) -> Op
     // ---- VFP/NEON split fields ----
     case .VD_S:
         n := ((word >> 12) & 0xF) << 1 | ((word >> 22) & 1)
-        return op_reg(Register(REG_SPR | u8(n)))
+        return op_reg(Register(REG_SPR | u16(n)))
     case .VN_S:
         n := ((word >> 16) & 0xF) << 1 | ((word >> 7) & 1)
-        return op_reg(Register(REG_SPR | u8(n)))
+        return op_reg(Register(REG_SPR | u16(n)))
     case .VM_S:
         n := (word & 0xF) << 1 | ((word >> 5) & 1)
-        return op_reg(Register(REG_SPR | u8(n)))
+        return op_reg(Register(REG_SPR | u16(n)))
     case .VD_D:
         n := ((word >> 22) & 1) << 4 | ((word >> 12) & 0xF)
-        return op_reg(Register(REG_DPR | u8(n)))
+        return op_reg(Register(REG_DPR | u16(n)))
     case .VN_D:
         n := ((word >> 7) & 1) << 4 | ((word >> 16) & 0xF)
-        return op_reg(Register(REG_DPR | u8(n)))
+        return op_reg(Register(REG_DPR | u16(n)))
     case .VM_D:
         n := ((word >> 5) & 1) << 4 | (word & 0xF)
-        return op_reg(Register(REG_DPR | u8(n)))
+        return op_reg(Register(REG_DPR | u16(n)))
     case .VD_Q:
         n := (((word >> 22) & 1) << 4 | ((word >> 12) & 0xF)) >> 1
-        return op_reg(Register(REG_QPR | u8(n)))
+        return op_reg(Register(REG_QPR | u16(n)))
     case .VN_Q:
         n := (((word >> 7) & 1) << 4 | ((word >> 16) & 0xF)) >> 1
-        return op_reg(Register(REG_QPR | u8(n)))
+        return op_reg(Register(REG_QPR | u16(n)))
     case .VM_Q:
         n := (((word >> 5) & 1) << 4 | (word & 0xF)) >> 1
-        return op_reg(Register(REG_QPR | u8(n)))
+        return op_reg(Register(REG_QPR | u16(n)))
 
     // ---- Memory ----
     case .MEM_IMM12_OFFSET:
-        base := Register(REG_GPR | u8((word >> 16) & 0xF))
+        base := Register(REG_GPR | u16((word >> 16) & 0xF))
         u_bit := (word >> 23) & 1
         disp := i32(word & 0xFFF)
         if u_bit == 0 { disp = -disp }
         return op_mem(mem_imm(base, disp))
     case .MEM_IMM8_OFFSET:
-        base := Register(REG_GPR | u8((word >> 16) & 0xF))
+        base := Register(REG_GPR | u16((word >> 16) & 0xF))
         u_bit := (word >> 23) & 1
         disp := i32(((word >> 8) & 0xF) << 4 | (word & 0xF))
         if u_bit == 0 { disp = -disp }
         return op_mem(mem_imm(base, disp))
     case .MEM_REG_OFFSET:
-        base := Register(REG_GPR | u8((word >> 16) & 0xF))
-        idx  := Register(REG_GPR | u8(word & 0xF))
+        base := Register(REG_GPR | u16((word >> 16) & 0xF))
+        idx  := Register(REG_GPR | u16(word & 0xF))
         sign: i8 = (word >> 23) & 1 != 0 ? 1 : -1
         return op_mem(mem_reg(base, idx, sign))
     case .MEM_DOUBLEREG:
-        base := Register(REG_GPR | u8((word >> 16) & 0xF))
-        idx  := Register(REG_GPR | u8(word & 0xF))
+        base := Register(REG_GPR | u16((word >> 16) & 0xF))
+        idx  := Register(REG_GPR | u16(word & 0xF))
         return op_mem(mem_reg(base, idx))
 
     // ---- Misc ----
@@ -374,8 +374,8 @@ unpack_operand :: proc(word: u32, enc: Operand_Encoding, ot: Operand_Type) -> Op
     case .COPROC_NUM_FIELD:  return op_imm(i64((word >> 8) & 0xF))
     case .COPROC_OPC1_FIELD: return op_imm(i64((word >> 20) & 0xF))
     case .COPROC_OPC2_FIELD: return op_imm(i64((word >> 5) & 0x7))
-    case .COPROC_CRN_FIELD:  return op_reg(Register(REG_COPROC | u8((word >> 16) & 0xF)))
-    case .COPROC_CRM_FIELD:  return op_reg(Register(REG_COPROC | u8(word & 0xF)))
+    case .COPROC_CRN_FIELD:  return op_reg(Register(REG_COPROC | u16((word >> 16) & 0xF)))
+    case .COPROC_CRM_FIELD:  return op_reg(Register(REG_COPROC | u16(word & 0xF)))
     case .COPROC_OPC_MCRR:   return op_imm(i64((word >> 4) & 0xF))
     case .NEON_CMODE:        return op_imm(i64((word >> 8) & 0xF))
     case .NEON_OP_BIT:       return op_imm(i64((word >> 5) & 1))
@@ -448,7 +448,7 @@ unpack_operand :: proc(word: u32, enc: Operand_Encoding, ot: Operand_Type) -> Op
 
     // ---- A32 RS shift (Rs register in bits 11:8) ----
     case .A32_RS_SHIFT:
-        return op_reg(Register(REG_GPR | u8((word >> 8) & 0xF)))
+        return op_reg(Register(REG_GPR | u16((word >> 8) & 0xF)))
 
     // ---- A32 COND ----
     case .A32_COND_FIELD: return op_imm(i64((word >> 28) & 0xF))
@@ -456,13 +456,13 @@ unpack_operand :: proc(word: u32, enc: Operand_Encoding, ot: Operand_Type) -> Op
     // ---- MVE Q-registers (3-bit indexed) ----
     case .QD_MVE:
         n := (word >> 13) & 0x7
-        return op_reg(Register(REG_QPR | u8(n)))
+        return op_reg(Register(REG_QPR | u16(n)))
     case .QN_MVE:
         n := ((word >> 17) & 0x7) | (((word >> 7) & 1) << 3)
-        return op_reg(Register(REG_QPR | u8(n & 0x7)))
+        return op_reg(Register(REG_QPR | u16(n & 0x7)))
     case .QM_MVE:
         n := (word >> 1) & 0x7
-        return op_reg(Register(REG_QPR | u8(n)))
+        return op_reg(Register(REG_QPR | u16(n)))
     case .MVE_SIZE_FIELD:      return op_imm(i64((word >> 20) & 0x3))
     case .MVE_VPT_MASK_FIELD:  return op_imm(i64((word >> 13) & 0xF))
     case .MVE_LOOP_IMM:
@@ -481,13 +481,13 @@ unpack_operand :: proc(word: u32, enc: Operand_Encoding, ot: Operand_Type) -> Op
     // addressing mode flag is set differently. We reconstruct the full Memory
     // operand here (base, disp, sign, mode).
     case .MEM_PRE_INDEX:
-        base := Register(REG_GPR | u8((word >> 16) & 0xF))
+        base := Register(REG_GPR | u16((word >> 16) & 0xF))
         u_bit := (word >> 23) & 1
         disp := i32(word & 0xFFF)
         if u_bit == 0 { disp = -disp }
         return op_mem(mem_imm_pre(base, disp))
     case .MEM_POST_INDEX:
-        base := Register(REG_GPR | u8((word >> 16) & 0xF))
+        base := Register(REG_GPR | u16((word >> 16) & 0xF))
         u_bit := (word >> 23) & 1
         disp := i32(word & 0xFFF)
         if u_bit == 0 { disp = -disp }

@@ -28,7 +28,7 @@ check :: proc(name: string, m: rv.Mnemonic, want_bits, want_mask: u32) {
         failures += 1
         return
     }
-    fmt.printfln("  [ok]   %-14s %08x / %08x (ext=%v)", name, e.bits, e.mask, e.ext)
+    fmt.printfln("  [ok]   %-14s %08x / %08x (feature=%v)", name, e.bits, e.mask, e.feature)
     passes += 1
 }
 

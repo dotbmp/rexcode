@@ -36,7 +36,7 @@ package arm32
 //   * Set-flags variants (ADDS, SUBS, ANDS, ...) are SEPARATE entries with
 //     bit 20 (S) set in `bits` and locked by `mask`. The mnemonic is shared
 //     with the non-flag-setting form -- the encoder picks based on the
-//     `setflags` flag on the user's Instruction.
+//     `sets_flags` flag on the user's Instruction.
 //
 //   * For T32 32-bit (Thumb-2) entries, `bits` packs (low_halfword |
 //     high_halfword << 16). E.g. a Thumb-2 encoding with low=0xF000 and
@@ -76,9 +76,9 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
         // ADD rsr: cond 0000 0100 S Rn Rd Rs 0 shift_type 1 Rm
         {.ADD, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00800010, 0x0FE00090, .BASE, .A32, {}},
         // ADDS variants
-        {.ADD, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02900000, 0x0FF00000, .BASE, .A32, {setflags=true}},
-        {.ADD, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00900000, 0x0FF00010, .BASE, .A32, {setflags=true}},
-        {.ADD, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00900010, 0x0FF00090, .BASE, .A32, {setflags=true}},
+        {.ADD, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02900000, 0x0FF00000, .BASE, .A32, {sets_flags=true}},
+        {.ADD, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00900000, 0x0FF00010, .BASE, .A32, {sets_flags=true}},
+        {.ADD, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00900010, 0x0FF00090, .BASE, .A32, {sets_flags=true}},
         // T16 Format 2 ADD reg (3-reg): 00011 00 Rm Rn Rd
         {.ADD, {.GPR_LOW, .GPR_LOW, .GPR_LOW, .NONE}, {.RD_T16_LO, .RN_T16_LO, .RM_T16_LO, .NONE}, 0x00001800, 0x0000FE00, .THUMB, .T32, {cond_in_28=false}},
         // T16 Format 2 ADD imm3: 00011 10 imm3 Rn Rd
@@ -96,9 +96,9 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
         {.ADC, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02A00000, 0x0FE00000, .BASE, .A32, {}},
         {.ADC, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00A00000, 0x0FE00010, .BASE, .A32, {}},
         {.ADC, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00A00010, 0x0FE00090, .BASE, .A32, {}},
-        {.ADC, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02B00000, 0x0FF00000, .BASE, .A32, {setflags=true}},
-        {.ADC, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00B00000, 0x0FF00010, .BASE, .A32, {setflags=true}},
-        {.ADC, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00B00010, 0x0FF00090, .BASE, .A32, {setflags=true}},
+        {.ADC, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02B00000, 0x0FF00000, .BASE, .A32, {sets_flags=true}},
+        {.ADC, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00B00000, 0x0FF00010, .BASE, .A32, {sets_flags=true}},
+        {.ADC, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00B00010, 0x0FF00090, .BASE, .A32, {sets_flags=true}},
         // T16 Format 4 ADC: 010000 0101 Rm Rd
         {.ADC, {.GPR_LOW, .GPR_LOW, .NONE, .NONE}, {.RD_T16_LO, .RM_T16_LO, .NONE, .NONE}, 0x00004140, 0x0000FFC0, .THUMB, .T32, {cond_in_28=false}},
         // T32 ADC imm/reg (op=1010)
@@ -109,9 +109,9 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
         {.SUB, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02400000, 0x0FE00000, .BASE, .A32, {}},
         {.SUB, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00400000, 0x0FE00010, .BASE, .A32, {}},
         {.SUB, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00400010, 0x0FE00090, .BASE, .A32, {}},
-        {.SUB, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02500000, 0x0FF00000, .BASE, .A32, {setflags=true}},
-        {.SUB, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00500000, 0x0FF00010, .BASE, .A32, {setflags=true}},
-        {.SUB, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00500010, 0x0FF00090, .BASE, .A32, {setflags=true}},
+        {.SUB, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02500000, 0x0FF00000, .BASE, .A32, {sets_flags=true}},
+        {.SUB, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00500000, 0x0FF00010, .BASE, .A32, {sets_flags=true}},
+        {.SUB, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00500010, 0x0FF00090, .BASE, .A32, {sets_flags=true}},
         // T16 Format 2 SUB reg (3-reg): 00011 01 Rm Rn Rd
         {.SUB, {.GPR_LOW, .GPR_LOW, .GPR_LOW, .NONE}, {.RD_T16_LO, .RN_T16_LO, .RM_T16_LO, .NONE}, 0x00001A00, 0x0000FE00, .THUMB, .T32, {cond_in_28=false}},
         // T16 Format 2 SUB imm3: 00011 11 imm3 Rn Rd
@@ -125,9 +125,9 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
         {.SBC, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02C00000, 0x0FE00000, .BASE, .A32, {}},
         {.SBC, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00C00000, 0x0FE00010, .BASE, .A32, {}},
         {.SBC, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00C00010, 0x0FE00090, .BASE, .A32, {}},
-        {.SBC, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02D00000, 0x0FF00000, .BASE, .A32, {setflags=true}},
-        {.SBC, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00D00000, 0x0FF00010, .BASE, .A32, {setflags=true}},
-        {.SBC, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00D00010, 0x0FF00090, .BASE, .A32, {setflags=true}},
+        {.SBC, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02D00000, 0x0FF00000, .BASE, .A32, {sets_flags=true}},
+        {.SBC, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00D00000, 0x0FF00010, .BASE, .A32, {sets_flags=true}},
+        {.SBC, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00D00010, 0x0FF00090, .BASE, .A32, {sets_flags=true}},
         // T16 Format 4 SBC: 010000 0110 Rm Rd
         {.SBC, {.GPR_LOW, .GPR_LOW, .NONE, .NONE}, {.RD_T16_LO, .RM_T16_LO, .NONE, .NONE}, 0x00004180, 0x0000FFC0, .THUMB, .T32, {cond_in_28=false}},
         // T32 SBC imm/reg (op=1011)
@@ -138,9 +138,9 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
         {.RSB, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02600000, 0x0FE00000, .BASE, .A32, {}},
         {.RSB, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00600000, 0x0FE00010, .BASE, .A32, {}},
         {.RSB, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00600010, 0x0FE00090, .BASE, .A32, {}},
-        {.RSB, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02700000, 0x0FF00000, .BASE, .A32, {setflags=true}},
-        {.RSB, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00700000, 0x0FF00010, .BASE, .A32, {setflags=true}},
-        {.RSB, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00700010, 0x0FF00090, .BASE, .A32, {setflags=true}},
+        {.RSB, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02700000, 0x0FF00000, .BASE, .A32, {sets_flags=true}},
+        {.RSB, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00700000, 0x0FF00010, .BASE, .A32, {sets_flags=true}},
+        {.RSB, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00700010, 0x0FF00090, .BASE, .A32, {sets_flags=true}},
         // T32 RSB imm/reg (op=1110)
         {.RSB, {.GPR, .GPR, .IMM_T32_MOD, .NONE}, {.RD_T32, .RN_T32, .T32_IMM_MOD, .NONE}, 0xF1C00000, 0xFBE08000, .V6T2, .T32, {thumb32=true, cond_in_28=false}},
         {.RSB, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD_T32, .RN_T32, .RM_T32, .NONE}, 0xEBC00000, 0xFFE08000, .V6T2, .T32, {thumb32=true, cond_in_28=false}},
@@ -149,33 +149,33 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
         {.RSC, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02E00000, 0x0FE00000, .BASE, .A32, {}},
         {.RSC, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00E00000, 0x0FE00010, .BASE, .A32, {}},
         {.RSC, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00E00010, 0x0FE00090, .BASE, .A32, {}},
-        {.RSC, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02F00000, 0x0FF00000, .BASE, .A32, {setflags=true}},
-        {.RSC, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00F00000, 0x0FF00010, .BASE, .A32, {setflags=true}},
-        {.RSC, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00F00010, 0x0FF00090, .BASE, .A32, {setflags=true}},
+        {.RSC, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02F00000, 0x0FF00000, .BASE, .A32, {sets_flags=true}},
+        {.RSC, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00F00000, 0x0FF00010, .BASE, .A32, {sets_flags=true}},
+        {.RSC, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00F00010, 0x0FF00090, .BASE, .A32, {sets_flags=true}},
     },
     .AND = {
         {.AND, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02000000, 0x0FE00000, .BASE, .A32, {}},
         {.AND, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00000000, 0x0FE00010, .BASE, .A32, {}},
         {.AND, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00000010, 0x0FE00090, .BASE, .A32, {}},
-        {.AND, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02100000, 0x0FF00000, .BASE, .A32, {setflags=true}},
-        {.AND, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00100000, 0x0FF00010, .BASE, .A32, {setflags=true}},
-        {.AND, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00100010, 0x0FF00090, .BASE, .A32, {setflags=true}},
+        {.AND, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02100000, 0x0FF00000, .BASE, .A32, {sets_flags=true}},
+        {.AND, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00100000, 0x0FF00010, .BASE, .A32, {sets_flags=true}},
+        {.AND, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00100010, 0x0FF00090, .BASE, .A32, {sets_flags=true}},
         // T16 Format 4 AND: 010000 0000 Rm Rd
         {.AND, {.GPR_LOW, .GPR_LOW, .NONE, .NONE}, {.RD_T16_LO, .RM_T16_LO, .NONE, .NONE}, 0x00004000, 0x0000FFC0, .THUMB, .T32, {cond_in_28=false}},
         // T32 AND imm12: high=11110 i 0 0000 S Rn  low=0 imm3 Rd imm8
         {.AND, {.GPR, .GPR, .IMM_T32_MOD, .NONE}, {.RD_T32, .RN_T32, .T32_IMM_MOD, .NONE}, 0xF0000000, 0xFBE08000, .V6T2, .T32, {thumb32=true, cond_in_28=false}},
-        {.AND, {.GPR, .GPR, .IMM_T32_MOD, .NONE}, {.RD_T32, .RN_T32, .T32_IMM_MOD, .NONE}, 0xF0100000, 0xFBE08000, .V6T2, .T32, {thumb32=true, cond_in_28=false, setflags=true}},
+        {.AND, {.GPR, .GPR, .IMM_T32_MOD, .NONE}, {.RD_T32, .RN_T32, .T32_IMM_MOD, .NONE}, 0xF0100000, 0xFBE08000, .V6T2, .T32, {thumb32=true, cond_in_28=false, sets_flags=true}},
         // T32 AND reg: high=11101 01 0000 S Rn  low=imm3 Rd imm2 type Rm
         {.AND, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD_T32, .RN_T32, .RM_T32, .NONE}, 0xEA000000, 0xFFE08000, .V6T2, .T32, {thumb32=true, cond_in_28=false}},
-        {.AND, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD_T32, .RN_T32, .RM_T32, .NONE}, 0xEA100000, 0xFFE08000, .V6T2, .T32, {thumb32=true, cond_in_28=false, setflags=true}},
+        {.AND, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD_T32, .RN_T32, .RM_T32, .NONE}, 0xEA100000, 0xFFE08000, .V6T2, .T32, {thumb32=true, cond_in_28=false, sets_flags=true}},
     },
     .EOR = {
         {.EOR, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02200000, 0x0FE00000, .BASE, .A32, {}},
         {.EOR, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00200000, 0x0FE00010, .BASE, .A32, {}},
         {.EOR, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00200010, 0x0FE00090, .BASE, .A32, {}},
-        {.EOR, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02300000, 0x0FF00000, .BASE, .A32, {setflags=true}},
-        {.EOR, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00300000, 0x0FF00010, .BASE, .A32, {setflags=true}},
-        {.EOR, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00300010, 0x0FF00090, .BASE, .A32, {setflags=true}},
+        {.EOR, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x02300000, 0x0FF00000, .BASE, .A32, {sets_flags=true}},
+        {.EOR, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00300000, 0x0FF00010, .BASE, .A32, {sets_flags=true}},
+        {.EOR, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x00300010, 0x0FF00090, .BASE, .A32, {sets_flags=true}},
         // T16 Format 4 EOR: 010000 0001 Rm Rd
         {.EOR, {.GPR_LOW, .GPR_LOW, .NONE, .NONE}, {.RD_T16_LO, .RM_T16_LO, .NONE, .NONE}, 0x00004040, 0x0000FFC0, .THUMB, .T32, {cond_in_28=false}},
         // T32 EOR imm/reg
@@ -186,9 +186,9 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
         {.ORR, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x03800000, 0x0FE00000, .BASE, .A32, {}},
         {.ORR, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x01800000, 0x0FE00010, .BASE, .A32, {}},
         {.ORR, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x01800010, 0x0FE00090, .BASE, .A32, {}},
-        {.ORR, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x03900000, 0x0FF00000, .BASE, .A32, {setflags=true}},
-        {.ORR, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x01900000, 0x0FF00010, .BASE, .A32, {setflags=true}},
-        {.ORR, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x01900010, 0x0FF00090, .BASE, .A32, {setflags=true}},
+        {.ORR, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x03900000, 0x0FF00000, .BASE, .A32, {sets_flags=true}},
+        {.ORR, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x01900000, 0x0FF00010, .BASE, .A32, {sets_flags=true}},
+        {.ORR, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x01900010, 0x0FF00090, .BASE, .A32, {sets_flags=true}},
         // T16 Format 4 ORR: 010000 1100 Rm Rd
         {.ORR, {.GPR_LOW, .GPR_LOW, .NONE, .NONE}, {.RD_T16_LO, .RM_T16_LO, .NONE, .NONE}, 0x00004300, 0x0000FFC0, .THUMB, .T32, {cond_in_28=false}},
         // T32 ORR imm/reg (op=0010)
@@ -199,9 +199,9 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
         {.BIC, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x03C00000, 0x0FE00000, .BASE, .A32, {}},
         {.BIC, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x01C00000, 0x0FE00010, .BASE, .A32, {}},
         {.BIC, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x01C00010, 0x0FE00090, .BASE, .A32, {}},
-        {.BIC, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x03D00000, 0x0FF00000, .BASE, .A32, {setflags=true}},
-        {.BIC, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x01D00000, 0x0FF00010, .BASE, .A32, {setflags=true}},
-        {.BIC, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x01D00010, 0x0FF00090, .BASE, .A32, {setflags=true}},
+        {.BIC, {.GPR, .GPR, .IMM_MOD, .NONE},     {.RD, .RN_A32, .A32_IMM_MOD,   .NONE}, 0x03D00000, 0x0FF00000, .BASE, .A32, {sets_flags=true}},
+        {.BIC, {.GPR, .GPR, .GPR_SHIFTED, .NONE}, {.RD, .RN_A32, .RM_A32,         .NONE}, 0x01D00000, 0x0FF00010, .BASE, .A32, {sets_flags=true}},
+        {.BIC, {.GPR, .GPR, .GPR_RSR, .NONE},     {.RD, .RN_A32, .RM_A32,         .NONE}, 0x01D00010, 0x0FF00090, .BASE, .A32, {sets_flags=true}},
         // T16 Format 4 BIC: 010000 1110 Rm Rd
         {.BIC, {.GPR_LOW, .GPR_LOW, .NONE, .NONE}, {.RD_T16_LO, .RM_T16_LO, .NONE, .NONE}, 0x00004380, 0x0000FFC0, .THUMB, .T32, {cond_in_28=false}},
         // T32 BIC imm/reg (op=0001)
@@ -215,27 +215,27 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
         {.MOV, {.GPR, .IMM_MOD, .NONE, .NONE},     {.RD, .A32_IMM_MOD, .NONE, .NONE}, 0x03A00000, 0x0FEF0000, .BASE, .A32, {}},
         {.MOV, {.GPR, .GPR_SHIFTED, .NONE, .NONE}, {.RD, .RM_A32,       .NONE, .NONE}, 0x01A00000, 0x0FEF0010, .BASE, .A32, {}},
         {.MOV, {.GPR, .GPR_RSR, .NONE, .NONE},     {.RD, .RM_A32,       .NONE, .NONE}, 0x01A00010, 0x0FEF0090, .BASE, .A32, {}},
-        {.MOV, {.GPR, .IMM_MOD, .NONE, .NONE},     {.RD, .A32_IMM_MOD, .NONE, .NONE}, 0x03B00000, 0x0FFF0000, .BASE, .A32, {setflags=true}},
-        {.MOV, {.GPR, .GPR_SHIFTED, .NONE, .NONE}, {.RD, .RM_A32,       .NONE, .NONE}, 0x01B00000, 0x0FFF0010, .BASE, .A32, {setflags=true}},
-        {.MOV, {.GPR, .GPR_RSR, .NONE, .NONE},     {.RD, .RM_A32,       .NONE, .NONE}, 0x01B00010, 0x0FFF0090, .BASE, .A32, {setflags=true}},
+        {.MOV, {.GPR, .IMM_MOD, .NONE, .NONE},     {.RD, .A32_IMM_MOD, .NONE, .NONE}, 0x03B00000, 0x0FFF0000, .BASE, .A32, {sets_flags=true}},
+        {.MOV, {.GPR, .GPR_SHIFTED, .NONE, .NONE}, {.RD, .RM_A32,       .NONE, .NONE}, 0x01B00000, 0x0FFF0010, .BASE, .A32, {sets_flags=true}},
+        {.MOV, {.GPR, .GPR_RSR, .NONE, .NONE},     {.RD, .RM_A32,       .NONE, .NONE}, 0x01B00010, 0x0FFF0090, .BASE, .A32, {sets_flags=true}},
         // T16 Format 3 MOV imm8: 00100 Rd imm8
         {.MOV, {.GPR_LOW, .IMM8, .NONE, .NONE}, {.RD_T16_HI, .NONE, .NONE, .NONE}, 0x00002000, 0x0000F800, .THUMB, .T32, {cond_in_28=false}},
         // T16 Format 5 hi-reg MOV: 010001 10 H1 H2 Rm Rd
         {.MOV, {.GPR, .GPR, .NONE, .NONE}, {.RD_T16_HI, .RM_T16_HI, .NONE, .NONE}, 0x00004600, 0x0000FF00, .THUMB, .T32, {cond_in_28=false}},
         // T32 MOV imm12-mod (encoding T2): high=11110 i 0 0010 S 1111  low=0 imm3 Rd imm8
         {.MOV, {.GPR, .IMM_T32_MOD, .NONE, .NONE}, {.RD_T32, .T32_IMM_MOD, .NONE, .NONE}, 0xF04F0000, 0xFBEF8000, .V6T2, .T32, {thumb32=true, cond_in_28=false}},
-        {.MOV, {.GPR, .IMM_T32_MOD, .NONE, .NONE}, {.RD_T32, .T32_IMM_MOD, .NONE, .NONE}, 0xF05F0000, 0xFBEF8000, .V6T2, .T32, {thumb32=true, cond_in_28=false, setflags=true}},
+        {.MOV, {.GPR, .IMM_T32_MOD, .NONE, .NONE}, {.RD_T32, .T32_IMM_MOD, .NONE, .NONE}, 0xF05F0000, 0xFBEF8000, .V6T2, .T32, {thumb32=true, cond_in_28=false, sets_flags=true}},
         // T32 MOV reg (encoding T3): high=11101 01 0010 S 1111  low=0 imm3 Rd imm2 00 Rm
         {.MOV, {.GPR, .GPR, .NONE, .NONE}, {.RD_T32, .RM_T32, .NONE, .NONE}, 0xEA4F0000, 0xFFEF8000, .V6T2, .T32, {thumb32=true, cond_in_28=false}},
-        {.MOV, {.GPR, .GPR, .NONE, .NONE}, {.RD_T32, .RM_T32, .NONE, .NONE}, 0xEA5F0000, 0xFFEF8000, .V6T2, .T32, {thumb32=true, cond_in_28=false, setflags=true}},
+        {.MOV, {.GPR, .GPR, .NONE, .NONE}, {.RD_T32, .RM_T32, .NONE, .NONE}, 0xEA5F0000, 0xFFEF8000, .V6T2, .T32, {thumb32=true, cond_in_28=false, sets_flags=true}},
     },
     .MVN = {
         {.MVN, {.GPR, .IMM_MOD, .NONE, .NONE},     {.RD, .A32_IMM_MOD, .NONE, .NONE}, 0x03E00000, 0x0FEF0000, .BASE, .A32, {}},
         {.MVN, {.GPR, .GPR_SHIFTED, .NONE, .NONE}, {.RD, .RM_A32,       .NONE, .NONE}, 0x01E00000, 0x0FEF0010, .BASE, .A32, {}},
         {.MVN, {.GPR, .GPR_RSR, .NONE, .NONE},     {.RD, .RM_A32,       .NONE, .NONE}, 0x01E00010, 0x0FEF0090, .BASE, .A32, {}},
-        {.MVN, {.GPR, .IMM_MOD, .NONE, .NONE},     {.RD, .A32_IMM_MOD, .NONE, .NONE}, 0x03F00000, 0x0FFF0000, .BASE, .A32, {setflags=true}},
-        {.MVN, {.GPR, .GPR_SHIFTED, .NONE, .NONE}, {.RD, .RM_A32,       .NONE, .NONE}, 0x01F00000, 0x0FFF0010, .BASE, .A32, {setflags=true}},
-        {.MVN, {.GPR, .GPR_RSR, .NONE, .NONE},     {.RD, .RM_A32,       .NONE, .NONE}, 0x01F00010, 0x0FFF0090, .BASE, .A32, {setflags=true}},
+        {.MVN, {.GPR, .IMM_MOD, .NONE, .NONE},     {.RD, .A32_IMM_MOD, .NONE, .NONE}, 0x03F00000, 0x0FFF0000, .BASE, .A32, {sets_flags=true}},
+        {.MVN, {.GPR, .GPR_SHIFTED, .NONE, .NONE}, {.RD, .RM_A32,       .NONE, .NONE}, 0x01F00000, 0x0FFF0010, .BASE, .A32, {sets_flags=true}},
+        {.MVN, {.GPR, .GPR_RSR, .NONE, .NONE},     {.RD, .RM_A32,       .NONE, .NONE}, 0x01F00010, 0x0FFF0090, .BASE, .A32, {sets_flags=true}},
         // T16 Format 4 MVN: 010000 1111 Rm Rd
         {.MVN, {.GPR_LOW, .GPR_LOW, .NONE, .NONE}, {.RD_T16_LO, .RM_T16_LO, .NONE, .NONE}, 0x000043C0, 0x0000FFC0, .THUMB, .T32, {cond_in_28=false}},
         // T32 MVN imm/reg (op=0011, Rn=15)
@@ -312,7 +312,7 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
 
     .MUL = {
         {.MUL, {.GPR, .GPR, .GPR, .NONE}, {.RN_A32, .RM_A32, .RS_A32, .NONE}, 0x00000090, 0x0FE000F0, .BASE, .A32, {}},
-        {.MUL, {.GPR, .GPR, .GPR, .NONE}, {.RN_A32, .RM_A32, .RS_A32, .NONE}, 0x00100090, 0x0FF000F0, .BASE, .A32, {setflags=true}},
+        {.MUL, {.GPR, .GPR, .GPR, .NONE}, {.RN_A32, .RM_A32, .RS_A32, .NONE}, 0x00100090, 0x0FF000F0, .BASE, .A32, {sets_flags=true}},
         // T16 Format 4 MUL: 010000 1101 Rm Rd
         {.MUL, {.GPR_LOW, .GPR_LOW, .NONE, .NONE}, {.RD_T16_LO, .RM_T16_LO, .NONE, .NONE}, 0x00004340, 0x0000FFC0, .THUMB, .T32, {cond_in_28=false}},
         // T32 MUL: high=11111011 0000 Rn  low=1111 Rd 0000 Rm
@@ -320,7 +320,7 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
     },
     .MLA = {
         {.MLA, {.GPR, .GPR, .GPR, .GPR}, {.RN_A32, .RM_A32, .RS_A32, .RD}, 0x00200090, 0x0FE000F0, .BASE, .A32, {}},
-        {.MLA, {.GPR, .GPR, .GPR, .GPR}, {.RN_A32, .RM_A32, .RS_A32, .RD}, 0x00300090, 0x0FF000F0, .BASE, .A32, {setflags=true}},
+        {.MLA, {.GPR, .GPR, .GPR, .GPR}, {.RN_A32, .RM_A32, .RS_A32, .RD}, 0x00300090, 0x0FF000F0, .BASE, .A32, {sets_flags=true}},
         // T32 MLA: high=11111011 0000 Rn  low=Ra Rd 0000 Rm
         {.MLA, {.GPR, .GPR, .GPR, .GPR}, {.RD_T32, .RN_T32, .RM_T32, .RA_T32}, 0xFB000000, 0xFFF000F0, .V6T2, .T32, {thumb32=true, cond_in_28=false}},
     },
@@ -331,25 +331,25 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
     },
     .UMULL = {
         {.UMULL, {.GPR, .GPR, .GPR, .GPR}, {.RDLO_A32, .RDHI_A32, .RM_A32, .RS_A32}, 0x00800090, 0x0FE000F0, .BASE, .A32, {}},
-        {.UMULL, {.GPR, .GPR, .GPR, .GPR}, {.RDLO_A32, .RDHI_A32, .RM_A32, .RS_A32}, 0x00900090, 0x0FF000F0, .BASE, .A32, {setflags=true}},
+        {.UMULL, {.GPR, .GPR, .GPR, .GPR}, {.RDLO_A32, .RDHI_A32, .RM_A32, .RS_A32}, 0x00900090, 0x0FF000F0, .BASE, .A32, {sets_flags=true}},
         // T32 UMULL: high=11111011 1010 Rn  low=RdLo RdHi 0000 Rm
         {.UMULL, {.GPR, .GPR, .GPR, .GPR}, {.RT_T32, .RD_T32, .RN_T32, .RM_T32}, 0xFBA00000, 0xFFF000F0, .V6T2, .T32, {thumb32=true, cond_in_28=false}},
     },
     .UMLAL = {
         {.UMLAL, {.GPR, .GPR, .GPR, .GPR}, {.RDLO_A32, .RDHI_A32, .RM_A32, .RS_A32}, 0x00A00090, 0x0FE000F0, .BASE, .A32, {}},
-        {.UMLAL, {.GPR, .GPR, .GPR, .GPR}, {.RDLO_A32, .RDHI_A32, .RM_A32, .RS_A32}, 0x00B00090, 0x0FF000F0, .BASE, .A32, {setflags=true}},
+        {.UMLAL, {.GPR, .GPR, .GPR, .GPR}, {.RDLO_A32, .RDHI_A32, .RM_A32, .RS_A32}, 0x00B00090, 0x0FF000F0, .BASE, .A32, {sets_flags=true}},
         // T32 UMLAL: high=11111011 1110 Rn  low=RdLo RdHi 0000 Rm
         {.UMLAL, {.GPR, .GPR, .GPR, .GPR}, {.RT_T32, .RD_T32, .RN_T32, .RM_T32}, 0xFBE00000, 0xFFF000F0, .V6T2, .T32, {thumb32=true, cond_in_28=false}},
     },
     .SMULL = {
         {.SMULL, {.GPR, .GPR, .GPR, .GPR}, {.RDLO_A32, .RDHI_A32, .RM_A32, .RS_A32}, 0x00C00090, 0x0FE000F0, .BASE, .A32, {}},
-        {.SMULL, {.GPR, .GPR, .GPR, .GPR}, {.RDLO_A32, .RDHI_A32, .RM_A32, .RS_A32}, 0x00D00090, 0x0FF000F0, .BASE, .A32, {setflags=true}},
+        {.SMULL, {.GPR, .GPR, .GPR, .GPR}, {.RDLO_A32, .RDHI_A32, .RM_A32, .RS_A32}, 0x00D00090, 0x0FF000F0, .BASE, .A32, {sets_flags=true}},
         // T32 SMULL: high=11111011 1000 Rn  low=RdLo RdHi 0000 Rm
         {.SMULL, {.GPR, .GPR, .GPR, .GPR}, {.RT_T32, .RD_T32, .RN_T32, .RM_T32}, 0xFB800000, 0xFFF000F0, .V6T2, .T32, {thumb32=true, cond_in_28=false}},
     },
     .SMLAL = {
         {.SMLAL, {.GPR, .GPR, .GPR, .GPR}, {.RDLO_A32, .RDHI_A32, .RM_A32, .RS_A32}, 0x00E00090, 0x0FE000F0, .BASE, .A32, {}},
-        {.SMLAL, {.GPR, .GPR, .GPR, .GPR}, {.RDLO_A32, .RDHI_A32, .RM_A32, .RS_A32}, 0x00F00090, 0x0FF000F0, .BASE, .A32, {setflags=true}},
+        {.SMLAL, {.GPR, .GPR, .GPR, .GPR}, {.RDLO_A32, .RDHI_A32, .RM_A32, .RS_A32}, 0x00F00090, 0x0FF000F0, .BASE, .A32, {sets_flags=true}},
         // T32 SMLAL: high=11111011 1100 Rn  low=RdLo RdHi 0000 Rm
         {.SMLAL, {.GPR, .GPR, .GPR, .GPR}, {.RT_T32, .RD_T32, .RN_T32, .RM_T32}, 0xFBC00000, 0xFFF000F0, .V6T2, .T32, {thumb32=true, cond_in_28=false}},
     },

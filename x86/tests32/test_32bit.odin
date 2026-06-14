@@ -1,7 +1,7 @@
 package x86_tests32
 
 // Focused smoke tests for the i386 (Mode._32) encode/decode paths.
-// Run from rexcode root with:   odin run x64/tests32
+// Run from rexcode root with:   odin run x86/tests32
 
 import "core:fmt"
 import "core:os"

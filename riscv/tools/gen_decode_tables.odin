@@ -34,7 +34,7 @@ Entry :: struct {
     enc:        [4]rv.Operand_Encoding,
     bits:       u32,
     mask:       u32,
-    ext:        rv.Ext,
+    feature: rv.Feature,
     flags:      rv.Encoding_Flags,
     primary_op: u8,
     sub_key:    u8,    // funct7 for opcode 0x53
@@ -62,7 +62,7 @@ main :: proc() {
                 enc      = f.enc,
                 bits     = f.bits,
                 mask     = f.mask,
-                ext      = f.ext,
+                feature  = f.feature,
                 flags    = f.flags,
                 is_rvc   = ilen == 2,
             }
@@ -163,7 +163,7 @@ Decode_Entry :: struct #packed {
     enc:      [4]Operand_Encoding,
     bits:     u32,
     mask:     u32,
-    ext:      Ext,
+    feature: Feature,
     flags:    Encoding_Flags,
 }
 #assert(size_of(Decode_Entry) == 20)
@@ -186,7 +186,7 @@ emit_entries :: proc(sb: ^strings.Builder, entries: []Entry) {
             e.mnemonic,
             e.ops[0], e.ops[1], e.ops[2], e.ops[3],
             e.enc[0], e.enc[1], e.enc[2], e.enc[3],
-            e.bits, e.mask, e.ext, flags_str)
+            e.bits, e.mask, e.feature, flags_str)
     }
     strings.write_string(sb, "}\n\n")
 }

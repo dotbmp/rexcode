@@ -40,6 +40,7 @@ Error            :: isa.Error
 Error_Code       :: isa.Error_Code
 Label_Definition :: isa.Label_Definition
 LABEL_UNDEFINED  :: isa.LABEL_UNDEFINED
+Label_Map        :: isa.Label_Map
 
 // Architectural feature this entry requires (for filtering and tagging
 // at decode/print time).

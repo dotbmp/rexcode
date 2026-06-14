@@ -19,7 +19,8 @@ import "../isa"
 
 Instruction_Info :: struct {
     offset:       u32,
-    decode_entry: u32,    // index into DECODE_ENTRIES (or 0 for no-match)
+    decode_entry: u16,    // index into DECODE_ENTRIES (or 0 for no-match)
+    _pad:         u16,
 }
 #assert(size_of(Instruction_Info) == 8)
 
@@ -136,7 +137,7 @@ try_bucket :: proc(word, prefix: u32, prefixed: bool, mode: Mode, r: Decode_Inde
         inst.mnemonic      = e.mnemonic
         inst.operand_count = 0
         inst.form_id       = DECODE_FORM_IDX[entry_idx] + 1
-        info.decode_entry  = u32(entry_idx)
+        info.decode_entry  = u16(entry_idx)
 
         if e.flags.sets_cr0 && (word & 1) != 0       { inst.flags.sets_cr0 = true }
         if e.flags.has_oe   && ((word >> 10) & 1) != 0 { inst.flags.has_oe = true }

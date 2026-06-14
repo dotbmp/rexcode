@@ -54,6 +54,7 @@ Error            :: isa.Error
 Error_Code       :: isa.Error_Code
 Label_Definition :: isa.Label_Definition
 LABEL_UNDEFINED  :: isa.LABEL_UNDEFINED
+Label_Map        :: isa.Label_Map
 
 // ---- Mode -------------------------------------------------------------------
 
@@ -139,7 +140,7 @@ Feature :: enum u8 {
 // ---- Encoding flags --------------------------------------------------------
 
 Encoding_Flags :: bit_field u8 {
-    setflags:    bool | 1,   // sets APSR.NZCV (S=1)
+    sets_flags:    bool | 1,   // sets APSR.NZCV (S=1)
     cond_in_28:  bool | 1,   // INFORMATIONAL. A32 cond field at bits 31:28 is
                              // operand-supplied. The encoder/decoder don't rely
                              // on this flag — they use mask-based detection:
@@ -437,7 +438,7 @@ SHIFT_RRX :: u32(3)   // encoded as ROR #0
 
 // Convenience: build an Encoding_Flags with named fields.
 encoding_flags :: #force_inline proc "contextless" (
-    setflags:    bool = false,
+    sets_flags:    bool = false,
     cond_in_28:  bool = true,    // default: conditional execution allowed (A32)
     branch:      bool = false,
     cond_branch: bool = false,
@@ -446,7 +447,7 @@ encoding_flags :: #force_inline proc "contextless" (
     deprecated:  bool = false,
 ) -> Encoding_Flags {
     return Encoding_Flags{
-        setflags = setflags, cond_in_28 = cond_in_28,
+        sets_flags = sets_flags, cond_in_28 = cond_in_28,
         branch = branch, cond_branch = cond_branch,
         writes_pc = writes_pc, thumb32 = thumb32,
         deprecated = deprecated,

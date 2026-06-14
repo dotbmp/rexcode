@@ -22,19 +22,20 @@ package arm32
 // The hw number is masked to 5 bits, giving 32 possible regs per class
 // (sufficient for VFPv3+'s D0..D31 and NEON's S0..S31 / Q0..Q15).
 
-Register :: distinct u8
+Register :: distinct u16
 
-REG_GPR    : u8 : 0 << 5
-REG_SPR    : u8 : 1 << 5
-REG_DPR    : u8 : 2 << 5
-REG_QPR    : u8 : 3 << 5
-REG_SREG   : u8 : 4 << 5
-REG_FPSC   : u8 : 5 << 5
-REG_BANKED : u8 : 6 << 5
-REG_COPROC : u8 : 7 << 5
+REG_NONE   : u16 : 0x0000
+REG_GPR    : u16 : 0x1000
+REG_SPR    : u16 : 0x2000
+REG_DPR    : u16 : 0x3000
+REG_QPR    : u16 : 0x4000
+REG_SREG   : u16 : 0x5000
+REG_FPSC   : u16 : 0x6000
+REG_BANKED : u16 : 0x7000
+REG_COPROC : u16 : 0x8000
 
-REG_CLASS_MASK :: u8(0xE0)
-REG_HW_MASK    :: u8(0x1F)
+REG_CLASS_MASK :: u16(0xF000)
+REG_HW_MASK    :: u16(0x0FFF)
 
 // ---- GPR ---------------------------------------------------------------------
 R0  :: Register(REG_GPR | 0)
@@ -165,12 +166,12 @@ MVFR0 :: Register(REG_FPSC | 7)
 FPEXC :: Register(REG_FPSC | 8)
 
 // ---- Helpers ----------------------------------------------------------------
-reg_class :: #force_inline proc "contextless" (r: Register) -> u8 {
-    return u8(r) & REG_CLASS_MASK
+reg_class :: #force_inline proc "contextless" (r: Register) -> u16 {
+    return u16(r) & REG_CLASS_MASK
 }
 
-reg_hw :: #force_inline proc "contextless" (r: Register) -> u8 {
-    return u8(r) & REG_HW_MASK
+reg_hw :: #force_inline proc "contextless" (r: Register) -> u16 {
+    return u16(r) & REG_HW_MASK
 }
 
 is_gpr    :: #force_inline proc "contextless" (r: Register) -> bool { return reg_class(r) == REG_GPR }

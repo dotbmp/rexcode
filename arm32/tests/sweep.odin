@@ -1,4 +1,4 @@
-package main
+package arm32_tests
 
 import "core:fmt"
 import a "../"
@@ -167,6 +167,7 @@ run_sweep_tests :: proc() {
 //
 // Distinct registers per role so a mis-shifted field corrupts the output
 // instead of accidentally aliasing another register's slot.
+@(private="file")
 sweep_safe_fill :: proc(enc: a.Operand_Encoding) -> u32 {
     #partial switch enc {
     // ---- A32 GPR slots ----

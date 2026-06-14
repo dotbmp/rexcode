@@ -260,7 +260,7 @@ Encoding_Flags :: bit_field u32 {
 }
 
 // -----------------------------------------------------------------------------
-// SECTION: 6.6 Encoding STruct (Encoding)
+// SECTION: 6.6 Encoding struct
 // -----------------------------------------------------------------------------
 
 Encoding :: struct #packed {
@@ -313,7 +313,7 @@ encoding_flags :: #force_inline proc "contextless" (
 }
 
 // -----------------------------------------------------------------------------
-// SECTION: 6.11 Operand Type Size Helper
+// SECTION: 6.8 Operand Type Size Helper
 // -----------------------------------------------------------------------------
 
 op_type_to_size :: proc(op_type: Operand_Type) -> u8 {

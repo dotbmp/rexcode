@@ -20,6 +20,7 @@ Error            :: isa.Error
 Error_Code       :: isa.Error_Code
 Label_Definition :: isa.Label_Definition
 LABEL_UNDEFINED  :: isa.LABEL_UNDEFINED
+Label_Map        :: isa.Label_Map
 
 Mode :: enum u8 {
     PPC32_VLE = 0,

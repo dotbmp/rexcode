@@ -1,4 +1,4 @@
-package main
+package ppc_tests
 
 // Full encode→decode→re-encode sweep across the entire ENCODING_TABLE.
 //
@@ -23,7 +23,7 @@ Stats :: struct {
 
 stats: Stats
 
-main :: proc() {
+run_full_sweep :: proc() {
     fmt.println("==== ppc full encode→decode→re-encode sweep ====")
 
     fail_samples: [dynamic]string

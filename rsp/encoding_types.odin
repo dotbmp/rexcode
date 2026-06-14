@@ -35,6 +35,7 @@ Error            :: isa.Error
 Error_Code       :: isa.Error_Code
 Label_Definition :: isa.Label_Definition
 LABEL_UNDEFINED  :: isa.LABEL_UNDEFINED
+Label_Map        :: isa.Label_Map
 // Relocation and Relocation_Type live in reloc.odin (per-arch by design).
 
 // N64 is big-endian; carry the same Endianness enum as mips/ for
@@ -45,7 +46,7 @@ Endianness :: enum u8 {
     BIG    = 1,
 }
 
-ISA :: enum u8 {
+Feature :: enum u8 {
     RSP_SCALAR,    // scalar MIPS subset on the RSP core
     RSP_VU,        // RSP vector unit (COP2 with CO=1)
     RSP_VLS,       // RSP vector load/store (op=0x32/0x3A)
@@ -107,7 +108,7 @@ Encoding :: struct #packed {
     enc:      [4]Operand_Encoding,
     bits:     u32,
     mask:     u32,
-    isa:      ISA,
+    feature: Feature,
     flags:    Encoding_Flags,
 }
 #assert(size_of(Encoding) == 20)

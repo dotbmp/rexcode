@@ -1,10 +1,14 @@
 package x86
 
-// SECTION: 8. INSTRUCTION ENCODING TABLE (ENCODING_TABLE)
 // =============================================================================
+// x86 ENCODING_TABLE
+// =============================================================================
+//
+// Indexed by Mnemonic. Each entry is a slice of Encoding forms, one per
+// operand-shape variant. Encoding shape: {mnemonic, ops[4], enc[4], opcode,
+// ext, flags}. The matcher walks the slice and picks the first form whose
+// Operand_Type list satisfies the user's Instruction operands.
 
-// The master encoding table - indexed by Mnemonic for O(1) lookup
-// Each entry is a slice of encoding forms for that mnemonic
 ENCODING_TABLE: [Mnemonic][]Encoding = {
     .INVALID = {},
 

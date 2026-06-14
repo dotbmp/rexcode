@@ -40,7 +40,7 @@ encode :: proc(
     for i in 0..<n_inst {
         inst_pc[i] = pc
         inst := &instructions[i]
-        ok := encode_one(inst, pc, code, u16(i), relocs, errors)
+        ok := encode_one_inline(inst, pc, code, u16(i), relocs, errors)
         if !ok { return Result{byte_count = pc, success = false} }
         pc += u32(inst.length)
     }
@@ -64,7 +64,7 @@ encode :: proc(
     write_idx := pending_start
     for read_idx in pending_start..<n_relocs {
         r := relocs[read_idx]
-        if resolve_reloc(code, label_defs, &r, base_address, errors) {
+        if resolve_relocation_inline(code, label_defs, &r, base_address, errors) {
             continue
         }
         if write_idx != read_idx { relocs[write_idx] = r }
@@ -76,7 +76,7 @@ encode :: proc(
 }
 
 @(private="file")
-encode_one :: proc(
+encode_one_inline :: #force_inline proc(
     inst:     ^Instruction,
     pc:       u32,
     code:     []u8,
@@ -101,7 +101,7 @@ encode_one :: proc(
 
     for k in 0..<4 {
         if form.enc[k] != .NONE {
-            word |= pack_operand(&inst.ops[k], form.enc[k], pc, inst_idx, relocs)
+            word |= pack_operand_inline(&inst.ops[k], form.enc[k], pc, inst_idx, relocs)
         }
     }
 
@@ -125,7 +125,7 @@ encode_vle16_reg :: #force_inline proc "contextless" (r: Register) -> u32 {
 }
 
 @(private="file")
-pack_operand :: #force_inline proc(
+pack_operand_inline :: #force_inline proc(
     op:       ^Operand,
     enc:      Operand_Encoding,
     pc:       u32,
@@ -213,7 +213,7 @@ pack_operand :: #force_inline proc(
 }
 
 @(private="file")
-resolve_reloc :: proc(
+resolve_relocation_inline :: #force_inline proc(
     code:         []u8,
     label_defs:   []Label_Definition,
     r:            ^Relocation,

@@ -5,7 +5,7 @@ package mips
 // =============================================================================
 //
 // Indexed by Mnemonic. Each entry is a slice of Encoding forms (most have
-// exactly one; a handful have alternate forms across ISA revisions).
+// exactly one; a handful have alternate forms across Feature revisions).
 //
 // Entry shape:
 //   {mnemonic, {ops4}, {enc4}, bits, mask, isa, flags}
@@ -548,7 +548,7 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
     // NB: opcode 0x1F conflicts with modern MIPS SPECIAL3. PS2 predates
     // SPECIAL3 so on a PS2 target SPECIAL3 doesn't exist and on a
     // modern MIPS target SQ doesn't exist -- the decoder should select
-    // based on target ISA. For encoding we list both; the user picks.
+    // based on target Feature. For encoding we list both; the user picks.
 
     // 128-bit GPR load/store.
     .LQ = { {.LQ, {.GPR,.MEM,.NONE,.NONE}, {.RT,.OFFSET_BASE,.NONE,.NONE}, 0x78000000, 0xFC000000, .MMI_PS2, {}} },
@@ -688,7 +688,7 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
     // genuinely new ones. Conflicting opcodes (BC at 0x32 vs LWC2;
     // BALC at 0x3A vs SWC2; JIC at 0x36 vs LDC2; JIALC at 0x3E vs SDC2;
     // AUI at 0x0F overlaps LUI's slot) must be disambiguated by target
-    // ISA -- both forms live in the table, consumer picks.
+    // Feature -- both forms live in the table, consumer picks.
 
     // Unconditional compact (26-bit PC-relative, no delay slot).
     .BC   = { {.BC,   {.REL26,.NONE,.NONE,.NONE}, {.IMM_26,.NONE,.NONE,.NONE}, 0xC8000000, 0xFC000000, .MIPS32_R6, {compact=true}} },
@@ -874,7 +874,7 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
     // the bits include only the group+minor; df=01 sets bit 21, etc.
     //
     // NOTE: opcode 0x1E conflicts with PS2 LQ (R5900). Consumers select by
-    // target ISA flag; both forms can coexist in the dispatch table because
+    // target Feature flag; both forms can coexist in the dispatch table because
     // the mask of LQ (which is an I-type with no funct field) differs from
     // any MSA 3R-format mask.
 
@@ -1028,7 +1028,7 @@ ENCODING_TABLE: [Mnemonic][]Encoding = #partial {
     // =========================================================================
     //
     // VFPU lives in primary opcodes 0x18 (cop2-like) and 0x3F (vfpu-specific).
-    // The full ISA has ~150 instructions across many encoding flavours --
+    // The full Feature has ~150 instructions across many encoding flavours --
     // scalar/pair/triple/quad lane (.s/.p/.t/.q), prefix ops (VPFXS/T/D),
     // matrix forms, and lookup-table generators. Operand encoding uses
     // 7-bit register IDs split across the instruction word, with the high

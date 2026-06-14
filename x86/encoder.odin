@@ -460,7 +460,7 @@ encode :: proc(
             rm: u8 = 0
             has_sib := false
             sib: u8 = 0
-            displacement: i32 = 0
+            disp: i32 = 0
             displacement_size: u8 = 0
 
             // Reg field
@@ -486,19 +486,19 @@ encode :: proc(
                         if mem_is_rip_relative(m) {
                             mod = 0b00
                             rm = 0b101
-                            displacement = m.displacement
+                            disp = m.disp
                             displacement_size = 4
                         } else if !mem_has_base(m) && !mem_has_index(m) {
                             mod = 0b00
                             rm = 0b100
                             has_sib = true
                             sib = 0b00_100_101
-                            displacement = m.displacement
+                            disp = m.disp
                             displacement_size = 4
                         } else {
                             base_hw := m.base_hw
                             has_index := mem_has_index(m)
-                            disp_value := m.displacement
+                            disp_value := m.disp
 
                             needs_sib := has_index || (base_hw & 0x07) == 4
 
@@ -522,27 +522,27 @@ encode :: proc(
                                 sib = (scale << 6) | (idx << 3) | base_sib
 
                                 if mem_has_base(m) && (base_hw & 0x07) == 5 && disp_value == 0 {
-                                    mod = 0b01; displacement = 0; displacement_size = 1
+                                    mod = 0b01; disp = 0; displacement_size = 1
                                 } else if !mem_has_base(m) {
-                                    mod = 0b00; displacement = disp_value; displacement_size = 4
+                                    mod = 0b00; disp = disp_value; displacement_size = 4
                                 } else if disp_value == 0 {
                                     mod = 0b00
                                 } else if disp_value >= -128 && disp_value <= 127 {
-                                    mod = 0b01; displacement = disp_value; displacement_size = 1
+                                    mod = 0b01; disp = disp_value; displacement_size = 1
                                 } else {
-                                    mod = 0b10; displacement = disp_value; displacement_size = 4
+                                    mod = 0b10; disp = disp_value; displacement_size = 4
                                 }
                             } else {
                                 rm = base_hw & 0x07
 
                                 if (base_hw & 0x07) == 5 && disp_value == 0 {
-                                    mod = 0b01; displacement = 0; displacement_size = 1
+                                    mod = 0b01; disp = 0; displacement_size = 1
                                 } else if disp_value == 0 {
                                     mod = 0b00
                                 } else if disp_value >= -128 && disp_value <= 127 {
-                                    mod = 0b01; displacement = disp_value; displacement_size = 1
+                                    mod = 0b01; disp = disp_value; displacement_size = 1
                                 } else {
-                                    mod = 0b10; displacement = disp_value; displacement_size = 4
+                                    mod = 0b10; disp = disp_value; displacement_size = 4
                                 }
                             }
                         }
@@ -559,8 +559,8 @@ encode :: proc(
             }
 
             for i in 0..<displacement_size {
-                out[pos] = u8(displacement & 0xFF)
-                displacement >>= 8
+                out[pos] = u8(disp & 0xFF)
+                disp >>= 8
                 pos += 1
             }
         }

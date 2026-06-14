@@ -1,4 +1,4 @@
-package main
+package ppc_tests
 
 import "core:fmt"
 import "core:os"
@@ -6,6 +6,7 @@ import p ".."
 
 ok_count, fail_count: int
 
+@(private="file")
 check :: proc(name: string, mn: p.Mnemonic, idx: int, want_bits, want_mask: u32) {
     enc := p.ENCODING_TABLE[mn]
     if idx >= len(enc) {
@@ -25,7 +26,7 @@ check :: proc(name: string, mn: p.Mnemonic, idx: int, want_bits, want_mask: u32)
     ok_count += 1
 }
 
-main :: proc() {
+run_smoke :: proc() {
     fmt.println("==== ppc ENCODING_TABLE smoke test ====")
 
     // ---- Branch ----
@@ -40,4 +41,13 @@ main :: proc() {
 
     fmt.printf("\n==> ppc table: %d passed, %d failed\n", ok_count, fail_count)
     if fail_count > 0 { os.exit(1) }
+}
+
+main :: proc() {
+    run_decode_sweep()
+    run_full_sweep()
+    run_printer()
+    run_roundtrip()
+    run_smoke()
+    run_branch_reloc()
 }

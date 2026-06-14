@@ -1,12 +1,10 @@
-package main
+package ppc_vle_tests
 
 import "core:fmt"
 import "core:os"
 import "core:strings"
 import v ".."
 import "../../isa"
-
-ok_count, fail_count: int
 
 check_print :: proc(name: string, inst: v.Instruction, want_text: string) {
     instructions := []v.Instruction{inst}
@@ -26,7 +24,7 @@ check_print :: proc(name: string, inst: v.Instruction, want_text: string) {
     ok_count += 1
 }
 
-main :: proc() {
+run_printer :: proc() {
     fmt.println("==== ppc_vle printer ====")
 
     check_print("se_illegal", v.inst_none(.SE_ILLEGAL), "    se_illegal")

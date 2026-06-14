@@ -4,8 +4,9 @@ package ppc
 // PowerPC REGISTERS
 // =============================================================================
 //
-// Register classes (high byte of the 16-bit Register value selects the class,
-// low byte holds the hardware index):
+// Register classes — top nibble of the u16 Register value selects the class,
+// low 12 bits hold the hardware index. The wider hw field is needed because
+// SPR values run up to 1023 (10-bit field on the wire) — see e.g. TBL=268.
 //
 //   GPR    r0..r31         32 general-purpose (32-bit on PPC32, 64-bit on PPC64)
 //   FPR    f0..f31         32 floating-point
@@ -16,27 +17,31 @@ package ppc
 //   CRF    cr0..cr7        the 8 4-bit CR fields, addressed individually.
 //   SPR    LR/CTR/XER/...  numbered special-purpose registers (10-bit SPR field
 //          on wire; the high and low 5 bits are SWAPPED in encoded form)
+//   VR128  vr0..vr127      VMX128 vector registers (7-bit hw index)
 //
 // PPC convention: r0 in the "RA" slot of D-form load/store/addi means *literal
 // zero*, not r0's value. The Operand_Type GPR_OR_ZERO opts into this; the
 // encoder/decoder treat r0-in-RA as the zero source unless the form is a
 // "real" GPR-only form.
+//
+// Sibling package `ppc_vle` uses the same scheme so register values are
+// interchangeable for shared-mnemonic ops.
 
 Register :: distinct u16
 
 REG_NONE  :: 0x0000
-REG_GPR   :: 0x0100
-REG_FPR   :: 0x0200
-REG_VR    :: 0x0300
-REG_VSR   :: 0x0400
-REG_CR    :: 0x0500   // CRF: cr0..cr7 in low 3 bits
-REG_SPR   :: 0x0600   // SPR number in low 10 bits
-REG_VR128 :: 0x0700   // VMX128 vector register (vr0..vr127, 7-bit hw index)
+REG_GPR   :: 0x1000
+REG_FPR   :: 0x2000
+REG_VR    :: 0x3000
+REG_VSR   :: 0x4000
+REG_CR    :: 0x5000   // CRF: cr0..cr7 in low 3 bits
+REG_SPR   :: 0x6000   // SPR number in low 10 bits (0..1023)
+REG_VR128 :: 0x7000   // VMX128 vector register (vr0..vr127, 7-bit hw index)
 
 NONE :: Register(0xFFFF)
 
-reg_hw    :: #force_inline proc "contextless" (r: Register) -> u16 { return u16(r) & 0x00FF }
-reg_class :: #force_inline proc "contextless" (r: Register) -> u16 { return u16(r) & 0xFF00 }
+reg_hw    :: #force_inline proc "contextless" (r: Register) -> u16 { return u16(r) & 0x0FFF }
+reg_class :: #force_inline proc "contextless" (r: Register) -> u16 { return u16(r) & 0xF000 }
 
 reg_is_gpr   :: #force_inline proc "contextless" (r: Register) -> bool { return reg_class(r) == REG_GPR }
 reg_is_fpr   :: #force_inline proc "contextless" (r: Register) -> bool { return reg_class(r) == REG_FPR }

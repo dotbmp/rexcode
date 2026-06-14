@@ -1,12 +1,11 @@
-package main
+package ppc_tests
 
 import "core:fmt"
 import "core:os"
 import p ".."
 import "../../isa"
 
-ok_count, fail_count: int
-
+@(private="file")
 check_roundtrip :: proc(name: string, inst: p.Instruction, want_bytes: []u8) {
     code := make([]u8, 16, context.temp_allocator)
     label_defs: []isa.Label_Definition
@@ -74,7 +73,7 @@ check_roundtrip :: proc(name: string, inst: p.Instruction, want_bytes: []u8) {
     ok_count += 1
 }
 
-main :: proc() {
+run_roundtrip :: proc() {
     fmt.println("==== ppc encode/decode roundtrip ====")
 
     // addi r3, r4, 100 -> 38 64 00 64

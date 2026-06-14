@@ -1,4 +1,4 @@
-package main
+package ppc_vle_tests
 
 import "core:fmt"
 import "core:os"
@@ -7,7 +7,7 @@ import "../../isa"
 
 stats: struct { ok, mn_alias, byte_mismatch, encode_fail, decode_fail: int }
 
-main :: proc() {
+run_full_sweep :: proc() {
     fmt.println("==== ppc_vle full sweep ====")
 
     for mn in v.Mnemonic {

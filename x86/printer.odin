@@ -97,7 +97,8 @@ register_name :: proc(r: Register, lowercase: bool) -> string {
 // 9.3 Internal Mnemonic Printing
 // -----------------------------------------------------------------------------
 
-print_mnemonic :: proc(sb: ^strings.Builder, inst: ^Instruction, options: ^Print_Options) {
+@(private="file")
+write_mnemonic :: proc(sb: ^strings.Builder, inst: ^Instruction, options: ^Print_Options) {
     strings.write_string(sb, mnemonic_to_string(inst.mnemonic, !options.uppercase))
     for i in 0..<inst.operand_count {
         if inst.ops[i].kind == .MEMORY {
@@ -111,6 +112,7 @@ print_mnemonic :: proc(sb: ^strings.Builder, inst: ^Instruction, options: ^Print
     }
 }
 
+@(private="file")
 size_to_suffix :: proc(size: u8) -> u8 {
     switch size {
     case 1:  return 'b'
@@ -128,13 +130,14 @@ size_to_suffix :: proc(size: u8) -> u8 {
 // 9.4 Internal Operand Printing
 // -----------------------------------------------------------------------------
 
-print_operand :: proc(sb: ^strings.Builder, op: ^Operand, options: ^Print_Options) {
+@(private="file")
+write_operand :: proc(sb: ^strings.Builder, op: ^Operand, options: ^Print_Options) {
     switch op.kind {
     case .NONE:      // Nothing
-    case .REGISTER:  print_register(sb, op.reg, options)
-    case .MEMORY:    print_memory(sb, op.mem, options)
-    case .IMMEDIATE: print_immediate(sb, op.immediate, op.size, options)
-    case .RELATIVE:  print_relative(sb, op.relative, op.size, options)
+    case .REGISTER:  write_register(sb, op.reg, options)
+    case .MEMORY:    write_memory(sb, op.mem, options)
+    case .IMMEDIATE: write_immediate(sb, op.immediate, op.size, options)
+    case .RELATIVE:  write_relative(sb, op.relative, op.size, options)
     }
 }
 
@@ -142,7 +145,8 @@ print_operand :: proc(sb: ^strings.Builder, op: ^Operand, options: ^Print_Option
 // 9.5 Internal Register Printing
 // -----------------------------------------------------------------------------
 
-print_register :: proc(sb: ^strings.Builder, r: Register, options: ^Print_Options) {
+@(private="file")
+write_register :: proc(sb: ^strings.Builder, r: Register, options: ^Print_Options) {
     strings.write_string(sb, register_name(r, !options.uppercase))
 }
 
@@ -150,7 +154,8 @@ print_register :: proc(sb: ^strings.Builder, r: Register, options: ^Print_Option
 // 9.6 Internal Memory Operand Printing
 // -----------------------------------------------------------------------------
 
-print_memory :: proc(sb: ^strings.Builder, m: Memory, options: ^Print_Options) {
+@(private="file")
+write_memory :: proc(sb: ^strings.Builder, m: Memory, options: ^Print_Options) {
     strings.write_byte(sb, '[')
 
     has_content := false
@@ -164,21 +169,21 @@ print_memory :: proc(sb: ^strings.Builder, m: Memory, options: ^Print_Options) {
         }
         has_content = true
 
-        displacement := m.displacement
-        if displacement != 0 {
-            if displacement > 0 {
+        disp := m.disp
+        if disp != 0 {
+            if disp > 0 {
                 strings.write_string(sb, " + ")
-                print_hex(sb, u64(displacement), options)
+                print_hex(sb, u64(disp), options)
             } else {
                 strings.write_string(sb, " - ")
-                print_hex(sb, u64(-displacement), options)
+                print_hex(sb, u64(-disp), options)
             }
         }
     } else {
         // Base register
         if mem_has_base(m) {
             base := mem_base(m)
-            print_register(sb, base, options)
+            write_register(sb, base, options)
             has_content = true
         }
 
@@ -188,7 +193,7 @@ print_memory :: proc(sb: ^strings.Builder, m: Memory, options: ^Print_Options) {
                 strings.write_string(sb, " + ")
             }
             index := mem_index(m)
-            print_register(sb, index, options)
+            write_register(sb, index, options)
 
             scale := mem_scale(m)
             if scale > 1 {
@@ -199,19 +204,19 @@ print_memory :: proc(sb: ^strings.Builder, m: Memory, options: ^Print_Options) {
         }
 
         // Displacement
-        displacement := m.displacement
-        if displacement != 0 || !has_content {
+        disp := m.disp
+        if disp != 0 || !has_content {
             if has_content {
-                if displacement > 0 {
+                if disp > 0 {
                     strings.write_string(sb, " + ")
-                    print_hex(sb, u64(displacement), options)
+                    print_hex(sb, u64(disp), options)
                 } else {
                     strings.write_string(sb, " - ")
-                    print_hex(sb, u64(-displacement), options)
+                    print_hex(sb, u64(-disp), options)
                 }
             } else {
                 // Absolute address
-                print_hex(sb, u64(transmute(u32)displacement), options)
+                print_hex(sb, u64(transmute(u32)disp), options)
                 has_content = true
             }
         }
@@ -224,7 +229,8 @@ print_memory :: proc(sb: ^strings.Builder, m: Memory, options: ^Print_Options) {
 // 9.7 Internal Immediate and Relative Printing
 // -----------------------------------------------------------------------------
 
-print_immediate :: proc(sb: ^strings.Builder, immediate: i64, size: u8, options: ^Print_Options) {
+@(private="file")
+write_immediate :: proc(sb: ^strings.Builder, immediate: i64, size: u8, options: ^Print_Options) {
     // Small positive values: print as decimal
     if immediate >= 0 && immediate < 10 {
         strings.write_byte(sb, '0' + u8(immediate))
@@ -247,7 +253,8 @@ print_immediate :: proc(sb: ^strings.Builder, immediate: i64, size: u8, options:
     }
 }
 
-print_relative :: proc(sb: ^strings.Builder, relative: i64, size: u8, options: ^Print_Options) {
+@(private="file")
+write_relative :: proc(sb: ^strings.Builder, relative: i64, size: u8, options: ^Print_Options) {
     // Relative offset - print as signed hex offset
     if relative >= 0 {
         strings.write_byte(sb, '+')
@@ -273,18 +280,9 @@ sbprint :: proc(
     label_defs:   []Label_Definition,
     tokens:       ^[dynamic]Token = nil,
     options:      ^Print_Options = nil,
-    label_names:  ^map[string]u32 = nil,  // Optional: for named label output
+    label_names:  ^map[u32]string = nil,  // Optional: for named label output (id → name)
 ) {
     options := options != nil ? options^ : DEFAULT_PRINT_OPTIONS
-
-    // Build reverse map from label ID to name if names provided
-    id_to_name: map[u32]string
-    if label_names != nil {
-        id_to_name = make(map[u32]string, len(label_names), context.temp_allocator)
-        for name, id in label_names {
-            id_to_name[id] = name
-        }
-    }
 
     emit_token :: proc(tokens: ^[dynamic]Token, sb: ^strings.Builder, kind: Token_Kind, instruction_index: u16, start: int) {
         if tokens != nil {
@@ -309,7 +307,7 @@ sbprint :: proc(
             if label_defs[label_id] != LABEL_UNDEFINED && u32(label_defs[label_id]) == info.offset {
                 // Print label definition
                 start := strings.builder_len(sb^)
-                if name, ok := id_to_name[label_id]; ok {
+                if name, ok := label_names^[label_id]; ok {
                     strings.write_string(sb, name)
                 } else {
                     strings.write_string(sb, options.label_prefix)
@@ -344,7 +342,7 @@ sbprint :: proc(
         // Print mnemonic
         {
             start := strings.builder_len(sb^)
-            print_mnemonic(sb, inst, &options)
+            write_mnemonic(sb, inst, &options)
             emit_token(tokens, sb, .MNEMONIC, u16(instruction_index), start)
         }
 
@@ -369,16 +367,16 @@ sbprint :: proc(
             #partial switch op.kind {
             case .REGISTER:
                 start := strings.builder_len(sb^)
-                print_register(sb, op.reg, &options)
+                write_register(sb, op.reg, &options)
                 emit_token(tokens, sb, .REGISTER, u16(instruction_index), start)
 
             case .IMMEDIATE:
                 start := strings.builder_len(sb^)
-                print_immediate(sb, op.immediate, op.size, &options)
+                write_immediate(sb, op.immediate, op.size, &options)
                 emit_token(tokens, sb, .IMMEDIATE, u16(instruction_index), start)
 
             case .MEMORY:
-                print_memory_with_tokens(sb, op.mem, &options, tokens, u16(instruction_index))
+                write_memory_with_tokens(sb, op.mem, &options, tokens, u16(instruction_index))
 
             case .RELATIVE:
                 // Compute absolute target and check if it matches a label
@@ -398,7 +396,7 @@ sbprint :: proc(
 
                 if found_label_valid {
                     start := strings.builder_len(sb^)
-                    if name, ok := id_to_name[found_label]; ok {
+                    if name, ok := label_names^[found_label]; ok {
                         strings.write_string(sb, name)
                     } else {
                         strings.write_string(sb, options.label_prefix)
@@ -407,7 +405,7 @@ sbprint :: proc(
                     emit_token(tokens, sb, .LABEL_REF, u16(instruction_index), start)
                 } else {
                     start := strings.builder_len(sb^)
-                    print_relative(sb, op.relative, op.size, &options)
+                    write_relative(sb, op.relative, op.size, &options)
                     emit_token(tokens, sb, .IMMEDIATE, u16(instruction_index), start)
                 }
             }
@@ -422,8 +420,9 @@ sbprint :: proc(
     }
 }
 
-// print_memory_with_tokens: Print memory operand with token metadata
-print_memory_with_tokens :: proc(
+// write_memory_with_tokens: Print memory operand with token metadata
+@(private="file")
+write_memory_with_tokens :: proc(
     sb: ^strings.Builder,
     m: Memory,
     options: ^Print_Options,
@@ -461,10 +460,10 @@ print_memory_with_tokens :: proc(
         emit_token(tokens, sb, .REGISTER, instruction_index, start)
         has_content = true
 
-        displacement := m.displacement
-        if displacement != 0 {
+        disp := m.disp
+        if disp != 0 {
             start = strings.builder_len(sb^)
-            if displacement > 0 {
+            if disp > 0 {
                 strings.write_string(sb, " + ")
             } else {
                 strings.write_string(sb, " - ")
@@ -472,7 +471,7 @@ print_memory_with_tokens :: proc(
             emit_token(tokens, sb, .MEMORY_OPERATOR, instruction_index, start)
 
             start = strings.builder_len(sb^)
-            print_hex(sb, u64(displacement > 0 ? displacement : -displacement), options)
+            print_hex(sb, u64(disp > 0 ? disp : -disp), options)
             emit_token(tokens, sb, .MEMORY_DISP, instruction_index, start)
         }
     } else {
@@ -480,7 +479,7 @@ print_memory_with_tokens :: proc(
         if mem_has_base(m) {
             base := mem_base(m)
             start = strings.builder_len(sb^)
-            print_register(sb, base, options)
+            write_register(sb, base, options)
             emit_token(tokens, sb, .REGISTER, instruction_index, start)
             has_content = true
         }
@@ -495,7 +494,7 @@ print_memory_with_tokens :: proc(
 
             index := mem_index(m)
             start = strings.builder_len(sb^)
-            print_register(sb, index, options)
+            write_register(sb, index, options)
             emit_token(tokens, sb, .REGISTER, instruction_index, start)
 
             scale := mem_scale(m)
@@ -512,11 +511,11 @@ print_memory_with_tokens :: proc(
         }
 
         // Displacement
-        displacement := m.displacement
-        if displacement != 0 || !has_content {
+        disp := m.disp
+        if disp != 0 || !has_content {
             if has_content {
                 start = strings.builder_len(sb^)
-                if displacement > 0 {
+                if disp > 0 {
                     strings.write_string(sb, " + ")
                 } else {
                     strings.write_string(sb, " - ")
@@ -524,12 +523,12 @@ print_memory_with_tokens :: proc(
                 emit_token(tokens, sb, .MEMORY_OPERATOR, instruction_index, start)
 
                 start = strings.builder_len(sb^)
-                print_hex(sb, u64(displacement > 0 ? displacement : -displacement), options)
+                print_hex(sb, u64(disp > 0 ? disp : -disp), options)
                 emit_token(tokens, sb, .MEMORY_DISP, instruction_index, start)
             } else {
                 // Absolute address
                 start = strings.builder_len(sb^)
-                print_hex(sb, u64(transmute(u32)displacement), options)
+                print_hex(sb, u64(transmute(u32)disp), options)
                 emit_token(tokens, sb, .MEMORY_DISP, instruction_index, start)
             }
         }
@@ -552,7 +551,7 @@ sbprintln :: proc(
     label_defs:   []Label_Definition,
     tokens:       ^[dynamic]Token = nil,
     options:      ^Print_Options = nil,
-    label_names:  ^map[string]u32 = nil,
+    label_names:  ^map[u32]string = nil,
 ) {
     #force_inline sbprint(sb, instructions, inst_info, label_defs, tokens, options, label_names)
     strings.write_byte(sb, '\n')
@@ -565,7 +564,7 @@ print :: proc(
     label_defs:   []Label_Definition,
     tokens:       ^[dynamic]Token = nil,
     options:      ^Print_Options = nil,
-    label_names:  ^map[string]u32 = nil,
+    label_names:  ^map[u32]string = nil,
 ) {
     sb := strings.builder_make(context.temp_allocator)
     #force_inline sbprint(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
@@ -580,7 +579,7 @@ println :: proc(
     label_defs:   []Label_Definition,
     tokens:       ^[dynamic]Token = nil,
     options:      ^Print_Options = nil,
-    label_names:  ^map[string]u32 = nil,
+    label_names:  ^map[u32]string = nil,
 ) {
     sb := strings.builder_make(context.temp_allocator)
     #force_inline sbprintln(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
@@ -595,7 +594,7 @@ aprint :: proc(
     label_defs:   []Label_Definition,
     tokens:       ^[dynamic]Token = nil,
     options:      ^Print_Options = nil,
-    label_names:  ^map[string]u32 = nil,
+    label_names:  ^map[u32]string = nil,
     allocator := context.allocator,
 ) -> string {
     sb := strings.builder_make(allocator)
@@ -611,7 +610,7 @@ aprintln :: proc(
     label_defs:   []Label_Definition,
     tokens:       ^[dynamic]Token = nil,
     options:      ^Print_Options = nil,
-    label_names:  ^map[string]u32 = nil,
+    label_names:  ^map[u32]string = nil,
     allocator := context.allocator,
 ) -> string {
     sb := strings.builder_make(allocator)
@@ -627,7 +626,7 @@ tprint :: proc(
     label_defs:   []Label_Definition,
     tokens:       ^[dynamic]Token = nil,
     options:      ^Print_Options = nil,
-    label_names:  ^map[string]u32 = nil,
+    label_names:  ^map[u32]string = nil,
     allocator := context.temp_allocator,
 ) -> string {
     sb := strings.builder_make(allocator)
@@ -643,7 +642,7 @@ tprintln :: proc(
     label_defs:   []Label_Definition,
     tokens:       ^[dynamic]Token = nil,
     options:      ^Print_Options = nil,
-    label_names:  ^map[string]u32 = nil,
+    label_names:  ^map[u32]string = nil,
     allocator := context.temp_allocator,
 ) -> string {
     sb := strings.builder_make(allocator)
@@ -660,7 +659,7 @@ bprint :: #force_inline proc(
     label_defs:   []Label_Definition,
     tokens:       ^[dynamic]Token = nil,
     options:      ^Print_Options = nil,
-    label_names:  ^map[string]u32 = nil,
+    label_names:  ^map[u32]string = nil,
 ) -> string {
     sb := strings.builder_from_slice(buf)
     #force_inline sbprint(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
@@ -676,7 +675,7 @@ bprintln :: proc(
     label_defs:   []Label_Definition,
     tokens:       ^[dynamic]Token = nil,
     options:      ^Print_Options = nil,
-    label_names:  ^map[string]u32 = nil,
+    label_names:  ^map[u32]string = nil,
 ) -> string {
     sb := strings.builder_from_slice(buf)
     #force_inline sbprintln(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
@@ -692,7 +691,7 @@ fprint :: proc(
     label_defs:   []Label_Definition,
     tokens:       ^[dynamic]Token = nil,
     options:      ^Print_Options = nil,
-    label_names:  ^map[string]u32 = nil,
+    label_names:  ^map[u32]string = nil,
 ) {
     sb := strings.builder_make(context.temp_allocator)
     #force_inline sbprint(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
@@ -708,7 +707,7 @@ fprintln :: proc(
     label_defs:   []Label_Definition,
     tokens:       ^[dynamic]Token = nil,
     options:      ^Print_Options = nil,
-    label_names:  ^map[string]u32 = nil,
+    label_names:  ^map[u32]string = nil,
 ) {
     sb := strings.builder_make(context.temp_allocator)
     #force_inline sbprintln(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
@@ -724,7 +723,7 @@ wprint :: #force_inline proc(
     label_defs:   []Label_Definition,
     tokens:       ^[dynamic]Token = nil,
     options:      ^Print_Options = nil,
-    label_names:  ^map[string]u32 = nil,
+    label_names:  ^map[u32]string = nil,
 ) {
     sb := strings.builder_make(context.temp_allocator)
     sbprint(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
@@ -740,7 +739,7 @@ wprintln :: #force_inline proc(
     label_defs:   []Label_Definition,
     tokens:       ^[dynamic]Token = nil,
     options:      ^Print_Options = nil,
-    label_names:  ^map[string]u32 = nil,
+    label_names:  ^map[u32]string = nil,
 ) {
     sb := strings.builder_make(context.temp_allocator)
     sbprintln(&sb, instructions, inst_info, label_defs, tokens, options, label_names)

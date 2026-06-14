@@ -1,4 +1,4 @@
-package main
+package arm32_tests
 
 import "core:fmt"
 import "core:os"
@@ -6,6 +6,7 @@ import a "../"
 
 ok_count, fail_count: int
 
+@(private="file")
 check :: proc(name: string, mn: a.Mnemonic, idx: int, want_bits, want_mask: u32) {
     enc := a.ENCODING_TABLE[mn]
     if idx >= len(enc) {
@@ -25,7 +26,7 @@ check :: proc(name: string, mn: a.Mnemonic, idx: int, want_bits, want_mask: u32)
     ok_count += 1
 }
 
-main :: proc() {
+run_smoke :: proc() {
     fmt.println("==== arm32 ENCODING_TABLE smoke test ====")
 
     // ---- A32 data processing ----
@@ -570,4 +571,10 @@ main :: proc() {
     run_sweep_tests()
 
     if fail_count > 0 || fail > 0 { os.exit(1) }
+}
+
+main :: proc() {
+    run_pipeline_tests()
+    run_smoke()
+    run_sweep_tests()
 }

@@ -13,7 +13,7 @@ package arm32
 // documented in encoding_types.odin.
 
 Instruction_Flags :: bit_field u8 {
-    setflags: bool | 1,   // S bit (writes APSR.NZCV)
+    sets_flags: bool | 1,   // S bit (writes APSR.NZCV)
     wide:     bool | 1,   // force T32 wide form when both T16 + T32 exist
     _pad:     u8   | 6,
 }
@@ -117,6 +117,6 @@ inst_set_cond :: #force_inline proc "contextless" (inst: Instruction, cond: u8) 
 // Set S flag (sets APSR.NZCV)
 inst_set_flags :: #force_inline proc "contextless" (inst: Instruction) -> Instruction {
     out := inst
-    out.flags.setflags = true
+    out.flags.sets_flags = true
     return out
 }

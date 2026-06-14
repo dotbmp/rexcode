@@ -49,9 +49,10 @@ Operand :: struct #packed {
         relative:  i64,        // label id (pre) or signed byte offset (post)
     },
     kind: Operand_Kind,
-    _pad: [3]u8,
+    size: u8,                  // operand size in bytes (4 = word, 8 = dword)
+    _pad: [2]u8,
 }
-// raw_union size = max(2, 12, 8, 8) = 12; + 1 kind + 3 pad = 16 bytes
+// raw_union size = max(2, 12, 8, 8) = 12; + 1 kind + 1 size + 2 pad = 16 bytes
 
 op_reg :: #force_inline proc "contextless" (r: Register) -> Operand {
     return Operand{reg = r, kind = .REGISTER}

@@ -337,7 +337,7 @@ encode_flags_literal :: proc(f: a.Encoding_Flags) -> string {
         strings.write_string(sb, s)
         first^ = false
     }
-    if f.setflags     { write(&sb, &first, "setflags=true")     }
+    if f.sets_flags     { write(&sb, &first, "sets_flags=true")     }
     if f.cond_in_28   { write(&sb, &first, "cond_in_28=true")   }
     if f.branch       { write(&sb, &first, "branch=true")       }
     if f.cond_branch  { write(&sb, &first, "cond_branch=true")  }

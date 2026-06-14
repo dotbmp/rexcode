@@ -1,12 +1,11 @@
-package main
+package ppc_vle_tests
 
 import "core:fmt"
 import "core:os"
 import v ".."
 import "../../isa"
 
-ok_count, fail_count: int
-
+@(private="file")
 check :: proc(name: string, inst: v.Instruction, want_bytes: []u8) {
     code := make([]u8, 16, context.temp_allocator)
     label_defs: []isa.Label_Definition
@@ -43,7 +42,7 @@ check :: proc(name: string, inst: v.Instruction, want_bytes: []u8) {
     ok_count += 1
 }
 
-main :: proc() {
+run_operand_test :: proc() {
     fmt.println("==== ppc_vle operand encoding ====")
 
     // se_neg r3 — SE_R form, RX=3 → SE_R(0, 3) | 3 = 0x33

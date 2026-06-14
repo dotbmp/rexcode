@@ -2,6 +2,8 @@ package ppc
 
 import "core:strings"
 import "core:fmt"
+import "core:io"
+import "core:os"
 import "core:reflect"
 import "../isa"
 
@@ -110,16 +112,185 @@ sbprint :: proc(
     }
 }
 
-print_to_string :: proc(
+sbprintln :: proc(
+    sb:           ^strings.Builder,
     instructions: []Instruction,
     inst_info:    []Instruction_Info,
     label_defs:   []Label_Definition,
-    options:      ^Print_Options = nil,
+    tokens:       ^[dynamic]Token = nil,
+    options:      ^Print_Options  = nil,
+    label_names:  ^map[u32]string = nil,
+) {
+    sbprint(sb, instructions, inst_info, label_defs, tokens, options, label_names)
+    strings.write_byte(sb, '\n')
+}
+
+// =============================================================================
+// Sink wrappers
+// =============================================================================
+
+print :: proc(
+    instructions: []Instruction,
+    inst_info:    []Instruction_Info,
+    label_defs:   []Label_Definition,
+    tokens:       ^[dynamic]Token = nil,
+    options:      ^Print_Options  = nil,
+    label_names:  ^map[u32]string = nil,
+) {
+    sb := strings.builder_make(context.temp_allocator)
+    sbprint(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
+    os.write_string(os.stdout, strings.to_string(sb))
+}
+
+println :: proc(
+    instructions: []Instruction,
+    inst_info:    []Instruction_Info,
+    label_defs:   []Label_Definition,
+    tokens:       ^[dynamic]Token = nil,
+    options:      ^Print_Options  = nil,
+    label_names:  ^map[u32]string = nil,
+) {
+    sb := strings.builder_make(context.temp_allocator)
+    sbprintln(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
+    os.write_string(os.stdout, strings.to_string(sb))
+}
+
+aprint :: proc(
+    instructions: []Instruction,
+    inst_info:    []Instruction_Info,
+    label_defs:   []Label_Definition,
+    tokens:       ^[dynamic]Token = nil,
+    options:      ^Print_Options  = nil,
+    label_names:  ^map[u32]string = nil,
     allocator := context.allocator,
 ) -> string {
     sb := strings.builder_make(allocator)
-    sbprint(&sb, instructions, inst_info, label_defs, nil, options, nil)
+    sbprint(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
     return strings.to_string(sb)
+}
+
+aprintln :: proc(
+    instructions: []Instruction,
+    inst_info:    []Instruction_Info,
+    label_defs:   []Label_Definition,
+    tokens:       ^[dynamic]Token = nil,
+    options:      ^Print_Options  = nil,
+    label_names:  ^map[u32]string = nil,
+    allocator := context.allocator,
+) -> string {
+    sb := strings.builder_make(allocator)
+    sbprintln(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
+    return strings.to_string(sb)
+}
+
+tprint :: proc(
+    instructions: []Instruction,
+    inst_info:    []Instruction_Info,
+    label_defs:   []Label_Definition,
+    tokens:       ^[dynamic]Token = nil,
+    options:      ^Print_Options  = nil,
+    label_names:  ^map[u32]string = nil,
+) -> string {
+    sb := strings.builder_make(context.temp_allocator)
+    sbprint(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
+    return strings.to_string(sb)
+}
+
+tprintln :: proc(
+    instructions: []Instruction,
+    inst_info:    []Instruction_Info,
+    label_defs:   []Label_Definition,
+    tokens:       ^[dynamic]Token = nil,
+    options:      ^Print_Options  = nil,
+    label_names:  ^map[u32]string = nil,
+) -> string {
+    sb := strings.builder_make(context.temp_allocator)
+    sbprintln(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
+    return strings.to_string(sb)
+}
+
+bprint :: proc(
+    buf:          []u8,
+    instructions: []Instruction,
+    inst_info:    []Instruction_Info,
+    label_defs:   []Label_Definition,
+    tokens:       ^[dynamic]Token = nil,
+    options:      ^Print_Options  = nil,
+    label_names:  ^map[u32]string = nil,
+) -> string {
+    sb := strings.builder_from_bytes(buf)
+    sbprint(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
+    return strings.to_string(sb)
+}
+
+bprintln :: proc(
+    buf:          []u8,
+    instructions: []Instruction,
+    inst_info:    []Instruction_Info,
+    label_defs:   []Label_Definition,
+    tokens:       ^[dynamic]Token = nil,
+    options:      ^Print_Options  = nil,
+    label_names:  ^map[u32]string = nil,
+) -> string {
+    sb := strings.builder_from_bytes(buf)
+    sbprintln(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
+    return strings.to_string(sb)
+}
+
+fprint :: proc(
+    fd:           ^os.File,
+    instructions: []Instruction,
+    inst_info:    []Instruction_Info,
+    label_defs:   []Label_Definition,
+    tokens:       ^[dynamic]Token = nil,
+    options:      ^Print_Options  = nil,
+    label_names:  ^map[u32]string = nil,
+) {
+    sb := strings.builder_make(context.temp_allocator)
+    sbprint(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
+    os.write_string(fd, strings.to_string(sb))
+}
+
+fprintln :: proc(
+    fd:           ^os.File,
+    instructions: []Instruction,
+    inst_info:    []Instruction_Info,
+    label_defs:   []Label_Definition,
+    tokens:       ^[dynamic]Token = nil,
+    options:      ^Print_Options  = nil,
+    label_names:  ^map[u32]string = nil,
+) {
+    sb := strings.builder_make(context.temp_allocator)
+    sbprintln(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
+    os.write_string(fd, strings.to_string(sb))
+}
+
+wprint :: proc(
+    w:            io.Writer,
+    instructions: []Instruction,
+    inst_info:    []Instruction_Info,
+    label_defs:   []Label_Definition,
+    tokens:       ^[dynamic]Token = nil,
+    options:      ^Print_Options  = nil,
+    label_names:  ^map[u32]string = nil,
+) {
+    sb := strings.builder_make(context.temp_allocator)
+    sbprint(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
+    io.write_string(w, strings.to_string(sb))
+}
+
+wprintln :: proc(
+    w:            io.Writer,
+    instructions: []Instruction,
+    inst_info:    []Instruction_Info,
+    label_defs:   []Label_Definition,
+    tokens:       ^[dynamic]Token = nil,
+    options:      ^Print_Options  = nil,
+    label_names:  ^map[u32]string = nil,
+) {
+    sb := strings.builder_make(context.temp_allocator)
+    sbprintln(&sb, instructions, inst_info, label_defs, tokens, options, label_names)
+    io.write_string(w, strings.to_string(sb))
 }
 
 // =============================================================================

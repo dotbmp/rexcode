@@ -38,6 +38,7 @@ Error            :: isa.Error
 Error_Code       :: isa.Error_Code
 Label_Definition :: isa.Label_Definition
 LABEL_UNDEFINED  :: isa.LABEL_UNDEFINED
+Label_Map        :: isa.Label_Map
 // Relocation and Relocation_Type live in reloc.odin (per-arch by design).
 
 // Endianness flag (controls how the encoder serialises 32-bit words to bytes).
@@ -50,7 +51,7 @@ Endianness :: enum u8 {
 // ISA version + extension classification. Metadata: the matcher can
 // optionally restrict picks to a chosen ISA level, and the printer can
 // label disassembly with the introducing extension.
-ISA :: enum u8 {
+Feature :: enum u8 {
     MIPS_I,
     MIPS_II,
     MIPS_III,
@@ -246,7 +247,7 @@ Encoding :: struct #packed {
     enc:      [4]Operand_Encoding, // 4 bytes
     bits:     u32,                 // 4 bytes — static bit pattern
     mask:     u32,                 // 4 bytes — which bits are static
-    isa:      ISA,                 // 1 byte  — metadata
+    feature: Feature,                 // 1 byte  — metadata
     flags:    Encoding_Flags,      // 1 byte
 }
 #assert(size_of(Encoding) == 20)

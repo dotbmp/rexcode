@@ -1,4 +1,4 @@
-package main
+package ppc_vle_tests
 
 import "core:fmt"
 import "core:os"
@@ -6,8 +6,7 @@ import "core:strings"
 import v ".."
 import "../../isa"
 
-ok_count, fail_count: int
-
+@(private="file")
 check :: proc(name: string, ok: bool) {
     if ok {
         fmt.printf("  [ok]   %s\n", name)
@@ -18,7 +17,7 @@ check :: proc(name: string, ok: bool) {
     }
 }
 
-main :: proc() {
+run_extension :: proc() {
     fmt.println("==== ppc_vle extensions test ====")
 
     // ----- ELF reloc type numbers ------------------------------------------

@@ -26,7 +26,7 @@ check :: proc(name: string, m: rsp.Mnemonic, want_bits, want_mask: u32) {
         failures += 1
         return
     }
-    fmt.printfln("  [ok]   %-10s %08x / %08x (isa=%v)", name, e.bits, e.mask, e.isa)
+    fmt.printfln("  [ok]   %-10s %08x / %08x (feature=%v)", name, e.bits, e.mask, e.feature)
     passes += 1
 }
 

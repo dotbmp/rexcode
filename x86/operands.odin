@@ -30,14 +30,14 @@ Memory :: bit_field u64 {
     index_hw:           u8   | 5,
     index_ext:          bool | 1,
     scale_enc:          u8   | 2,
-    displacement:       i32  | 32,
+    disp:               i32  | 32,
     segment:            u8   | 3,
     addr_size_override: bool | 1,
     base_class:         u8   | 5,
     index_class:        u8   | 5,
 }
 
-mem_make :: proc "contextless" (base: Register, index: Register, scale: u8, displacement: i32, segment: Register) -> Memory {
+mem_make :: proc "contextless" (base: Register, index: Register, scale: u8, disp: i32, segment: Register) -> Memory {
     mem: Memory = ---
     mem.base_hw = MEM_BASE_NONE
     mem.base_ext = false
@@ -72,7 +72,7 @@ mem_make :: proc "contextless" (base: Register, index: Register, scale: u8, disp
         mem.segment = reg_hw(segment) + 1
     }
 
-    mem.displacement = displacement
+    mem.disp = disp
 
     return mem
 }
@@ -137,7 +137,7 @@ mem_rip_disp :: #force_inline proc "contextless" (disp: i32) -> Memory {
 }
 
 // -----------------------------------------------------------------------------
-// SECTION: 2.5 Operand STruct and Flags
+// SECTION: 2.5 Operand struct and Flags
 // -----------------------------------------------------------------------------
 
 // The unified Operand type
@@ -190,10 +190,10 @@ op_mem_from_parts :: #force_inline proc "contextless" (
     base: Register,
     index: Register,
     scale: u8,
-    displacement: i32,
+    disp: i32,
     size: u8,
 ) -> Operand {
-    return op_mem(mem_make(base, index, scale, displacement, NONE), size)
+    return op_mem(mem_make(base, index, scale, disp, NONE), size)
 }
 
 // Generic immediate constructor — value + explicit byte size. The typed

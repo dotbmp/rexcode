@@ -33,6 +33,7 @@ Error            :: isa.Error
 Error_Code       :: isa.Error_Code
 Label_Definition :: isa.Label_Definition
 LABEL_UNDEFINED  :: isa.LABEL_UNDEFINED
+Label_Map        :: isa.Label_Map
 
 Encoding_Flags :: bit_field u8 {
     branch:      bool | 1,   // unconditional change of control flow
@@ -99,10 +100,10 @@ Operand_Encoding :: enum u8 {
 
 Encoding :: struct #packed {
     mnemonic: Mnemonic,             // 2
-    ops:      [2]Operand_Type,      // 2
-    enc:      [2]Operand_Encoding,  // 2
+    ops:      [4]Operand_Type,      // 4
+    enc:      [4]Operand_Encoding,  // 4
     opcode:   u8,                   // 1
     length:   u8,                   // 1
     flags:    Encoding_Flags,       // 1
 }
-#assert(size_of(Encoding) == 9)
+#assert(size_of(Encoding) == 13)

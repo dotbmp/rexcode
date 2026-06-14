@@ -34,7 +34,8 @@ Operand :: struct #packed {
         relative:  i64,
     },
     kind: Operand_Kind,
-    _pad: [3]u8,
+    size: u8,
+    _pad: [2]u8,
 }
 
 op_reg :: #force_inline proc "contextless" (r: Register) -> Operand {

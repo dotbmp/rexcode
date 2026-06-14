@@ -34,9 +34,10 @@ Error            :: isa.Error
 Error_Code       :: isa.Error_Code
 Label_Definition :: isa.Label_Definition
 LABEL_UNDEFINED  :: isa.LABEL_UNDEFINED
+Label_Map        :: isa.Label_Map
 
 // Extension this entry belongs to (metadata, not used by the matcher).
-Ext :: enum u8 {
+Feature :: enum u8 {
     I,           // RV32I / RV64I base integer
     M,           // multiply / divide
     A,           // atomics
@@ -145,7 +146,7 @@ Encoding :: struct #packed {
     enc:      [4]Operand_Encoding, // 4
     bits:     u32,                 // 4 -- static bit pattern
     mask:     u32,                 // 4 -- which bits are static
-    ext:      Ext,                 // 1
+    feature: Feature,                 // 1
     flags:    Encoding_Flags,      // 1
 }
 #assert(size_of(Encoding) == 20)

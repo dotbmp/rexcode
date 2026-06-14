@@ -14,7 +14,7 @@ Decode_Entry :: struct #packed {
     enc:      [4]Operand_Encoding,
     bits:     u32,
     mask:     u32,
-    isa:      ISA,
+    feature: Feature,
     flags:    Encoding_Flags,
 }
 #assert(size_of(Decode_Entry) == 20)

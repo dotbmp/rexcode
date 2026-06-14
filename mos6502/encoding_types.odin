@@ -30,6 +30,7 @@ Error            :: isa.Error
 Error_Code       :: isa.Error_Code
 Label_Definition :: isa.Label_Definition
 LABEL_UNDEFINED  :: isa.LABEL_UNDEFINED
+Label_Map        :: isa.Label_Map
 // Relocation and Relocation_Type live in reloc.odin (per-arch by design).
 
 CPU :: enum u8 {
@@ -84,13 +85,16 @@ Operand_Encoding :: enum u8 {
 }
 
 // A single instruction encoding form. The opcode byte is always at offset 0.
+//
+// ops/enc are [4] for cross-arch parity even though no real 6502 instruction
+// uses more than 3 operands (HuC6280's block-transfer ops).
 Encoding :: struct #packed {
     mnemonic: Mnemonic,             // 2
-    ops:      [3]Operand_Type,      // 3
-    enc:      [3]Operand_Encoding,  // 3
+    ops:      [4]Operand_Type,      // 4
+    enc:      [4]Operand_Encoding,  // 4
     opcode:   u8,                   // 1
     length:   u8,                   // 1
     cpu:      CPU,                  // 1
     flags:    Encoding_Flags,       // 1
 }
-#assert(size_of(Encoding) == 12)
+#assert(size_of(Encoding) == 14)

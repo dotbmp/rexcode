@@ -11,7 +11,8 @@ import "../isa"
 
 Instruction_Info :: struct {
     offset:       u32,
-    decode_entry: u32,
+    decode_entry: u16,
+    _pad:         u16,
 }
 #assert(size_of(Instruction_Info) == 8)
 
@@ -106,7 +107,7 @@ try_decode :: proc(word: u32, want_short: bool, inst: ^Instruction, info: ^Instr
         inst.mnemonic      = e.mnemonic
         inst.operand_count = 0
         inst.form_id       = DECODE_FORM_IDX[entry_idx] + 1
-        info.decode_entry  = u32(entry_idx)
+        info.decode_entry  = u16(entry_idx)
 
         for k in 0..<4 {
             if e.enc[k] == .NONE && e.ops[k] == .NONE { break }

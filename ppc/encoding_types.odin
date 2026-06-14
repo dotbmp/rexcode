@@ -70,6 +70,7 @@ Error            :: isa.Error
 Error_Code       :: isa.Error_Code
 Label_Definition :: isa.Label_Definition
 LABEL_UNDEFINED  :: isa.LABEL_UNDEFINED
+Label_Map        :: isa.Label_Map
 
 // Execution mode. PPC32 chips ignore the high half of 64-bit GPRs and lack
 // 64-bit instructions (ld/std/mulld/rldicl/etc.). PPC64 implies PPC32.

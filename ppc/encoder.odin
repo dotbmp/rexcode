@@ -51,7 +51,7 @@ encode :: proc(
     for i in 0..<n_inst {
         inst_pc[i] = pc
         inst := &instructions[i]
-        ok := encode_one(inst, pc, code, u16(i), relocs, errors)
+        ok := encode_one_inline(inst, pc, code, u16(i), relocs, errors)
         if !ok {
             return Result{byte_count = pc, success = false}
         }
@@ -79,7 +79,7 @@ encode :: proc(
     write_idx := pending_start
     for read_idx in pending_start..<n_relocs {
         r := relocs[read_idx]
-        if resolve_reloc(code, label_defs, &r, base_address, errors) {
+        if resolve_relocation_inline(code, label_defs, &r, base_address, errors) {
             continue
         }
         if write_idx != read_idx { relocs[write_idx] = r }
@@ -95,7 +95,7 @@ encode :: proc(
 // =============================================================================
 
 @(private="file")
-encode_one :: proc(
+encode_one_inline :: #force_inline proc(
     inst:     ^Instruction,
     pc:       u32,
     code:     []u8,
@@ -114,11 +114,11 @@ encode_one :: proc(
     // Form-id hint from the decoder's roundtrip (1-based).
     if inst.form_id != 0 && int(inst.form_id) - 1 < len(forms) {
         f := &forms[inst.form_id - 1]
-        if form_matches(inst, f) { form = f }
+        if encoding_matches_inline(inst, f) { form = f }
     }
     if form == nil {
         for &f in forms {
-            if form_matches(inst, &f) { form = &f; break }
+            if encoding_matches_inline(inst, &f) { form = &f; break }
         }
     }
     if form == nil {
@@ -131,7 +131,7 @@ encode_one :: proc(
     // Pack operand bits.
     for k in 0..<4 {
         if form.enc[k] != .NONE {
-            word |= pack_operand(&inst.ops[k], form.enc[k], pc, inst_idx, relocs, form)
+            word |= pack_operand_inline(&inst.ops[k], form.enc[k], pc, inst_idx, relocs, form)
         }
     }
 
@@ -161,17 +161,17 @@ encode_one :: proc(
 // =============================================================================
 
 @(private="file")
-form_matches :: #force_inline proc "contextless" (inst: ^Instruction, form: ^Encoding) -> bool {
+encoding_matches_inline :: #force_inline proc "contextless" (inst: ^Instruction, form: ^Encoding) -> bool {
     // PPC32 entries are usable in either mode; PPC64 entries require .PPC64.
     if form.mode == .PPC64 && inst.mode == .PPC32 { return false }
-    return op_matches(&inst.ops[0], form.ops[0]) &&
-           op_matches(&inst.ops[1], form.ops[1]) &&
-           op_matches(&inst.ops[2], form.ops[2]) &&
-           op_matches(&inst.ops[3], form.ops[3])
+    return operand_matches_inline(&inst.ops[0], form.ops[0]) &&
+           operand_matches_inline(&inst.ops[1], form.ops[1]) &&
+           operand_matches_inline(&inst.ops[2], form.ops[2]) &&
+           operand_matches_inline(&inst.ops[3], form.ops[3])
 }
 
 @(private="file")
-op_matches :: #force_inline proc "contextless" (op: ^Operand, ot: Operand_Type) -> bool {
+operand_matches_inline :: #force_inline proc "contextless" (op: ^Operand, ot: Operand_Type) -> bool {
     #partial switch ot {
     case .NONE:        return op.kind == .NONE
     case .GPR, .GPR_OR_ZERO:
@@ -205,7 +205,7 @@ op_matches :: #force_inline proc "contextless" (op: ^Operand, ot: Operand_Type) 
 // =============================================================================
 
 @(private="file")
-pack_operand :: #force_inline proc(
+pack_operand_inline :: #force_inline proc(
     op:       ^Operand,
     enc:      Operand_Encoding,
     pc:       u32,
@@ -345,7 +345,7 @@ pack_operand :: #force_inline proc(
         }
         return 0
 
-    // ---- Flag bits packed via packer (the encode_one() flag pass handles
+    // ---- Flag bits packed via packer (the encode_one_inline() flag pass handles
     //      these for user-set values; included here for completeness) ----
     case .AA_FLAG:     return 0
     case .LK_FLAG:     return 0
@@ -360,7 +360,7 @@ pack_operand :: #force_inline proc(
 // =============================================================================
 
 @(private="file")
-resolve_reloc :: proc(
+resolve_relocation_inline :: #force_inline proc(
     code:         []u8,
     label_defs:   []Label_Definition,
     r:            ^Relocation,

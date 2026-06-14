@@ -1,4 +1,4 @@
-package main
+package ppc_vle_tests
 
 import "core:fmt"
 import "core:os"
@@ -6,6 +6,7 @@ import v "../"
 
 ok_count, fail_count: int
 
+@(private="file")
 check :: proc(name: string, mn: v.Mnemonic, idx: int, want_bits, want_mask: u32) {
     enc := v.ENCODING_TABLE[mn]
     if idx >= len(enc) {
@@ -24,7 +25,7 @@ check :: proc(name: string, mn: v.Mnemonic, idx: int, want_bits, want_mask: u32)
     ok_count += 1
 }
 
-main :: proc() {
+run_smoke :: proc() {
     fmt.println("==== ppc_vle ENCODING_TABLE smoke test ====")
 
     // 16-bit short instructions
@@ -43,4 +44,16 @@ main :: proc() {
     fmt.printf("\n[TOTAL entries] %d\n", total)
     fmt.printf("==> ppc_vle: %d passed, %d failed\n", ok_count, fail_count)
     if fail_count > 0 { os.exit(1) }
+}
+
+main :: proc() {
+    run_cond_branch()
+    run_e2e()
+    run_extension()
+    run_full_sweep()
+    run_operand_test()
+    run_printer()
+    run_roundtrip()
+    run_smoke()
+    run_branch_test()
 }

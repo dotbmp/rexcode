@@ -64,7 +64,7 @@ Memory :: struct #packed {
     sign:       i8,          // +1 or -1 (U bit)
     disp:       i32,         // immediate displacement (sign-extended)
 }
-#assert(size_of(Memory) == 10)
+#assert(size_of(Memory) == 12)
 
 mem_imm     :: #force_inline proc "contextless" (base: Register, disp: i32) -> Memory {
     return Memory{base = base, disp = disp, sign = 1, mode = .OFFSET}

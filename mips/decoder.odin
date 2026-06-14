@@ -35,7 +35,7 @@ import "../isa"
 //
 // `offset`        -- byte offset within `data` where this instruction starts.
 // `decode_entry`  -- index into DECODE_ENTRIES of the matched form; lets a
-//                    printer query the ISA tag / flags without re-scanning.
+//                    printer query the Feature tag / flags without re-scanning.
 Instruction_Info :: struct {
     offset:       u32,
     decode_entry: u16,

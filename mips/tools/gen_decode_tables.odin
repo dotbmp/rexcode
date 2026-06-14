@@ -48,7 +48,7 @@ Entry :: struct {
     enc:        [4]mips.Operand_Encoding,
     bits:       u32,
     mask:       u32,
-    isa:        mips.ISA,
+    feature: mips.Feature,
     flags:      mips.Encoding_Flags,
     primary_op: u8,
     sub_key:    u8,
@@ -85,7 +85,7 @@ main :: proc() {
                 enc        = f.enc,
                 bits       = f.bits,
                 mask       = f.mask,
-                isa        = f.isa,
+                feature   = f.feature,
                 flags      = f.flags,
                 primary_op = primary,
                 sub_key    = sub,
@@ -186,7 +186,7 @@ Decode_Entry :: struct #packed {
     enc:      [4]Operand_Encoding, // 4
     bits:     u32,                 // 4
     mask:     u32,                 // 4
-    isa:      ISA,                 // 1
+    feature: Feature,                 // 1
     flags:    Encoding_Flags,      // 1
 }
 #assert(size_of(Decode_Entry) == 20)
@@ -209,7 +209,7 @@ emit_entries :: proc(sb: ^strings.Builder, entries: []Entry) {
             e.mnemonic,
             e.ops[0], e.ops[1], e.ops[2], e.ops[3],
             e.enc[0], e.enc[1], e.enc[2], e.enc[3],
-            e.bits, e.mask, e.isa, flags_str)
+            e.bits, e.mask, e.feature, flags_str)
     }
     strings.write_string(sb, "}\n\n")
 }

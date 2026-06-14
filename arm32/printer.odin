@@ -127,7 +127,7 @@ sbprint :: proc(
             dt_suffix = infer_dt_suffix_from_inst(inst)
         }
 
-        write_mnemonic(sb, inst.mnemonic, inst.cond, inst.flags.setflags, opts.uppercase)
+        write_mnemonic(sb, inst.mnemonic, inst.cond, inst.flags.sets_flags, opts.uppercase)
         if dt_suffix != "" {
             strings.write_string(sb, dt_suffix)
         }
@@ -398,7 +398,7 @@ wprintln :: proc(
 // =============================================================================
 
 @(private="file")
-write_mnemonic :: proc(sb: ^strings.Builder, m: Mnemonic, cond: u8, setflags: bool, uppercase: bool) {
+write_mnemonic :: proc(sb: ^strings.Builder, m: Mnemonic, cond: u8, sets_flags: bool, uppercase: bool) {
     name, _ := reflect.enum_name_from_value(m)
     if uppercase {
         strings.write_string(sb, name)
@@ -408,7 +408,7 @@ write_mnemonic :: proc(sb: ^strings.Builder, m: Mnemonic, cond: u8, setflags: bo
             else                    { strings.write_rune(sb, r) }
         }
     }
-    if setflags {
+    if sets_flags {
         strings.write_string(sb, uppercase ? "S" : "s")
     }
     if cond != 14 && cond != 15 {

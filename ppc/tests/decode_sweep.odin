@@ -1,4 +1,4 @@
-package main
+package ppc_tests
 
 import "core:fmt"
 import "core:os"
@@ -9,7 +9,7 @@ import p ".."
 // SOME mnemonic. Stronger check: the decoder finds the SAME mnemonic
 // (modulo bake-everything entries where many mnemonics share bit patterns).
 
-main :: proc() {
+run_decode_sweep :: proc() {
     fmt.println("==== ppc decode sweep ====")
 
     ok_total, missing_mn_total, wrong_mn_total: int

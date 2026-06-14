@@ -858,7 +858,7 @@ decode_memory_operand :: proc(state: ^Decoder_State, modrm_info: ModRM_Info,
     base_reg := NONE
     index_reg := NONE
     scale: u8 = 1
-    displacement: i32 = 0
+    disp: i32 = 0
 
     // Address-register width: 32-bit in i386, 64-bit in long mode.
     addr_reg_from_num :: #force_inline proc(num: u8, mode: Mode) -> Register {
@@ -892,7 +892,7 @@ decode_memory_operand :: proc(state: ^Decoder_State, modrm_info: ModRM_Info,
         // Simple addressing with ModR/M.rm as base
         if modrm_info.mod == 0 && modrm_info.rm == 5 {
             // In long mode this is [RIP + disp32]; in i386 it's [disp32]
-            // (RIP doesn't exist) -- leave base as NONE, displacement
+            // (RIP doesn't exist) -- leave base as NONE, disp
             // carries the absolute address.
             if state.mode == ._64 {
                 base_reg = RIP
@@ -908,18 +908,18 @@ decode_memory_operand :: proc(state: ^Decoder_State, modrm_info: ModRM_Info,
         }
     }
 
-    // Read displacement
+    // Read disp
     if modrm_info.disp_size == 1 {
         if state.position >= len(state.data) {
             return {}, .BUFFER_TOO_SHORT
         }
-        displacement = i32(i8(state.data[state.position]))
+        disp = i32(i8(state.data[state.position]))
         state.position += 1
     } else if modrm_info.disp_size == 4 {
         if state.position + 4 > len(state.data) {
             return {}, .BUFFER_TOO_SHORT
         }
-        displacement = i32(u32(state.data[state.position]) |
+        disp = i32(u32(state.data[state.position]) |
                    u32(state.data[state.position+1]) << 8 |
                    u32(state.data[state.position+2]) << 16 |
                    u32(state.data[state.position+3]) << 24)
@@ -929,7 +929,7 @@ decode_memory_operand :: proc(state: ^Decoder_State, modrm_info: ModRM_Info,
     // Determine operand size from op_type
     size := op_type_to_size(op_type)
 
-    mem := mem_make(base_reg, index_reg, scale, displacement, NONE)
+    mem := mem_make(base_reg, index_reg, scale, disp, NONE)
 
     return op_mem(mem, size), .NONE
 }
